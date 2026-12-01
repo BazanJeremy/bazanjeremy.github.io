@@ -181,15 +181,49 @@ runs:
       shell: bash
       run: npm run build
 
+    # The runner's DISTRIBUTION identity, which feeds the cache key below. Not
+    # an approximation: Playwright computes its host platform by reading `ID`
+    # and `VERSION_ID` from /etc/os-release (`getLinuxDistributionInfoSync`),
+    # then picks the matching build - `ubuntu26.04-x64` downloads
+    # `webkit-ubuntu-26.04.zip`. Keying the cache on those two fields is keying
+    # it on the exact input that decides which binary Playwright installs.
+    - name: Identify the runner distribution
+      id: distro
+      shell: bash
+      run: |
+        if [ -r /etc/os-release ]; then
+          . /etc/os-release
+          TAG="${ID}${VERSION_ID}"
+        else
+          TAG="$RUNNER_OS"
+        fi
+        echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+        echo "runner distribution: $TAG"
+
     - name: Restore Playwright browsers
       id: pw-cache
       uses: actions/cache@v4
       with:
         path: ~/.cache/ms-playwright
-        # The lock file pins the exact @playwright/test version, and browser
-        # builds are tied 1:1 to it. The browser list is in the key so a
-        # chromium-only cache cannot satisfy a firefox+webkit run.
-        key: pw-${{ runner.os }}-${{ inputs.browsers }}-${{ hashFiles('package-lock.json') }}
+        # THREE dimensions, and the third was missing until T55. The lock file
+        # pins the exact @playwright/test version, and browser builds are tied
+        # 1:1 to it. The browser list is in the key so a chromium-only cache
+        # cannot satisfy a firefox+webkit run. And the DISTRIBUTION is in the
+        # key because the binaries are linked against the image's system
+        # libraries: `ubuntu-latest` rolled from Ubuntu 24.04 to 26.04 on
+        # 16.11.2026, the cache kept serving the 24.04 WebKit, and all 128
+        # `gate-webkit` tests failed at launch on a missing `libicudata.so.74`
+        # - fifteen nights running, blocking nobody, since the blocking set is
+        # chromium only. The key encoded what varies in the repository, not
+        # what varies in the runner.
+        #
+        # Deliberately the DISTRIBUTION and not the image version
+        # (`20261122.9`): keying finer than Playwright itself would invalidate
+        # the cache on every weekly image rollout, so >100 MB of download each
+        # time, while the binary choice only changes with `ID`+`VERSION_ID`.
+        # The accepted residual risk is a system-library bump WITHIN one
+        # distribution version.
+        key: pw-${{ runner.os }}-${{ steps.distro.outputs.tag }}-${{ inputs.browsers }}-${{ hashFiles('package-lock.json') }}
 
     # Browsers come from the cache (the expensive part, >100 MB). The apt
     # libraries cannot be cached, so they are reinstalled either way.

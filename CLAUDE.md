@@ -142,6 +142,14 @@ runners are less contended », mais les trois derniers runs `schedule` sont tomb
 écrite dans le workflow n'est donc pas confirmée par les faits, et GitHub ne garantit pas
 l'heure d'un cron. Conséquence pratique : **ne pas conclure à une panne du nocturne parce qu'il
 manque à 05:00 UTC**, et ne pas attendre son résultat avant la mi-journée.
+⚠️ **Et le nocturne a été ROUGE QUINZE NUITS DE SUITE, du 16.11 au 30.11 (runs n° 41 à 55),
+sans que rien ne le signale.** Cause unique, mesurée en T55 : le changement d'image
+d'`ubuntu-latest` contre une clé de cache qui ignorait la distribution — détail complet dans le
+gotcha « image du runner ». **Ce qui compte ici, c'est le mode de panne** : seul `gate-webkit`
+tombait, l'ensemble bloquant est chromium seul, donc **aucune PR et aucun déploiement n'ont été
+empêchés** — et personne n'a rien vu pendant deux semaines. Un étage non bloquant qui meurt ne
+produit aucune réclamation : **c'est Jérémy qui l'a repéré à l'œil dans la liste des runs**, pas
+un signal. **Rien n'alerte aujourd'hui sur un nocturne rouge** — point ouvert ci-dessous.
 **Le job `verdict` tourne en CI depuis le 13.10** (mesuré le 16.11 par `gh run view`) : T39 l'a
 introduit le 12.10, et son premier passage est le nocturne n° 5 (run `38392562377`, 13.10 à
 11:46Z, `success`), et il figure dans les 35 nocturnes sur 35 du 13.10 au 16.11, tous en
@@ -349,6 +357,28 @@ lui** : ce dépôt est en « maintenance mode, smallest targeted fix only ».
 d'`anomaly-sentinel` (`fintech_v1.2`, `medtech_v1.1`) attend un premier run en mode LLM ; toute version
 ajoutée au test paramétré change le nombre de tests (184 au 15.11 ; il n'est plus publié dans l'article T19, retiré en T50).
 
+**Point ouvert au 01.12 (source : ligne T55 du journal), décision de Jérémy** : **rien n'alerte
+sur un nocturne rouge.** Mesuré en T55 — les runs n° 41 à 55 ont échoué **quinze nuits de
+suite** et c'est Jérémy qui l'a vu à l'œil dans la liste des runs, pas un signal. Le mode de
+panne est structurel, pas accidentel : le nocturne est **délibérément non bloquant** (c'est
+l'instrument, pas le gate), donc son rouge n'arrête personne — et un étage qui n'arrête personne
+ne produit aucune réclamation quand il meurt. Le coût n'est pas théorique : la couverture
+WebKit a été absente du CI du 16.11 au 30.11, et ce fichier affirmait pendant ce temps que
+« Chromium **et WebKit** la supportent tous les deux et passent » pour l'assertion CSSOM de
+`reveal-css` — vrai en local (remesuré le 01.12), **non exercé en CI** pendant deux semaines.
+**L'arbitrage est le SIEN, et l'état de départ est INCONNU** : GitHub documente un e-mail
+d'échec au propriétaire du workflow pour un `schedule`, mais **je n'ai mesuré ni si une
+notification a été envoyée, ni si elle est activée sur ce compte**. Ce qui est mesuré, c'est que
+quinze rouges n'ont déclenché aucune action. **Donc la première chose à regarder est le réglage
+de notifications Actions du compte, avant d'ajouter quoi que ce soit** — inutile de construire
+une alerte si celle qui existe est seulement coupée. Ensuite, les options ne se valent pas —
+réactiver la notification Actions (gratuit, mais noie dans le bruit des autres dépôts), un job
+final qui échoue
+explicitement (rend le nocturne rouge « pour de vrai », ce qui est déjà le cas), ou une étape
+qui ouvre une issue au premier rouge (visible, mais il faut la refermer à la main). **Ne rien
+poser sans lui** : rendre le nocturne bloquant serait contraire à la décision écrite dans
+`qa-nightly.yml` (« JAMAIS BLOQUANT »), qui reste bonne.
+
 **T20 — `main` de `ReleaseGuard` est protégée depuis le 09.10** (décision de Jérémy), ce qui
 ferme le point ouvert du 29.09 : l'article T20 et le README écrivaient que l'outil « est le verrou
 de sortie du projet » alors que rien n'empêchait un merge par-dessus un NO GO. Posé puis **relu**
@@ -393,9 +423,12 @@ mais ici **aucune commande ne la vérifiait** : le `grep -c "🔄 PR ouverte"` n
 grep -c "^\*\*Point ouvert" CLAUDE.md
 ```
 
-Le résultat attendu est le nombre de points **réellement** ouverts — au 12.10, après T40 :
-**3**, les 10 nœuds de contraste inconnus, les prompts d'`anomaly-sentinel`, et l'invariant
-ASCII de ReleaseGuard sur des noms de tests non-ASCII. ⚠️ **Le compte n'a pas bougé mais sa
+Le résultat attendu est le nombre de points **réellement** ouverts — au 01.12, après T55 :
+**4**, les 10 nœuds de contraste inconnus, les prompts d'`anomaly-sentinel`, l'invariant
+ASCII de ReleaseGuard sur des noms de tests non-ASCII, et l'absence d'alerte sur un nocturne
+rouge. ⚠️ **Il était de 3 du 12.10 au 01.12** ; T55 l'a fait monter à 4 en demandant un
+arbitrage neuf, pas en laissant survivre un point fermé — c'est la distinction que le
+paragraphe suivant demande de vérifier. ⚠️ **Le compte n'a pas bougé mais sa
 composition a changé** : T40 a fermé la jonction d'identité FlakySense ↔ ReleaseGuard et ouvert
 le point ASCII. Donc un compteur stable ne prouve rien — **lire les trois titres**, pas
 seulement le nombre. S'il monte sans qu'un nouvel arbitrage ait été demandé, c'est qu'un point
@@ -553,6 +586,43 @@ Vaut aussi pour les commentaires de PR et les issues.
   10 pages classées « écart réel » à tort, 0 une fois les `\r` retirés).
 
 ## Gotchas
+
+- **L'IMAGE DU RUNNER EST UNE DIMENSION DU CACHE DES NAVIGATEURS, et l'oublier a tué WebKit
+  quinze nuits.** Mesuré en T55, chaîne complète : `ubuntu-latest` est passé de
+  `ubuntu24/20261111.370` (nocturne n° 38, 15.11, vert) à `ubuntu26/20261111.196` (n° 41, 16.11,
+  **rouge**) ; Ubuntu 26 « resolute » porte **`libicu78`**, pas `libicu74` ; la clé du cache
+  Playwright était `pw-${{ runner.os }}-…`, où `runner.os` vaut seulement `Linux`, **sans version
+  d'image** ; le cache était donc **touché** et servait le WebKit construit sur 24.04 ; et sur un
+  cache touché l'action ne lance que `install-deps`, jamais `install --with-deps`, donc **aucun
+  téléchargement n'a jamais eu lieu**. Résultat : `MiniBrowser: error while loading shared
+  libraries: libicudata.so.74`, sortie **127**, et **128 échecs, tous dans `gate-webkit`, zéro
+  ailleurs** — des échecs de `browserType.launch`, pas d'assertion. `gate-firefox` passait depuis
+  le même cache périmé : seul WebKit est lié à ICU de cette façon.
+  ⚠️ **Les deux verts du 16.11 (n° 39 et 40) ne contredisent pas la date** : lancés à la main,
+  ils prennent le défaut `chromium` du `workflow_dispatch` et **n'ont jamais lancé WebKit**. Seul
+  le `schedule` monte les trois moteurs.
+  **Le correctif est la clé, et il est suffisant — mesuré, pas supposé** : la table de
+  `playwright-core` 1.64.0 installée porte `"ubuntu26.04-x64":
+  "builds/webkit/%s/webkit-ubuntu-26.04.zip"`, donc un cache froid télécharge le bon binaire. **Il
+  n'y avait donc PAS à épingler le runner sur `ubuntu-24.04` ni à monter Playwright**, et c'est la
+  mesure qui l'a dit : l'hypothèse inverse était ouverte avant de lire cette table.
+  La clé porte désormais `ID`+`VERSION_ID` de `/etc/os-release`, **parce que c'est exactement ce
+  que Playwright lit** (`getLinuxDistributionInfoSync`) pour choisir le binaire — pas une
+  approximation du problème, la même entrée. Volontairement la distribution et **non** la version
+  d'image : keyer plus fin que Playwright invaliderait >100 MB à chaque image hebdomadaire, alors
+  que le choix du binaire ne bouge qu'avec ces deux champs. **Risque résiduel assumé** : un bump
+  de bibliothèque système à l'intérieur d'une même version de distribution.
+  ⚠️ **Ce qui n'est PAS mesuré** : le correctif n'a pas tourné sur un vrai runner — ça demande un
+  nocturne après le merge. Vérifié en local seulement : le YAML parse, l'étape `distro` précède
+  bien `pw-cache`, et le sourcing rend `ubuntu26.04` / `ubuntu24.04` sans guillemets (Ubuntu
+  écrit `VERSION_ID="26.04"`, le `.` du sourcing les retire). **Le signe qui conclura, au prochain
+  nocturne : `Cache not found for input keys: pw-Linux-ubuntu26.04-…` suivi d'un
+  `install --with-deps`.** Un cache touché voudrait dire que la clé n'a pas changé de forme.
+  ⚠️ **Et la leçon générale, qui vaut au-delà de Playwright** : un cache dont la clé n'encode
+  que ce qui varie dans le dépôt sert des octets périmés dès que l'environnement bouge, et **un
+  cache touché ne vérifie jamais que ce qu'il restaure fonctionne**. Le commentaire au-dessus de
+  cette clé raisonnait sur deux dimensions (version de Playwright, liste de navigateurs) et
+  concluait correctement sur les deux ; la troisième n'était pas fausse, elle était **absente**.
 
 - CI = `.github/workflows/deploy.yml`, `withastro/action` **avec `node-version: 22`**
   (Astro 7 exige ≥ 22.12 ; l'action est en Node 20 par défaut). **L'action reste intacte** : la
