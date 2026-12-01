@@ -149,7 +149,9 @@ gotcha « image du runner ». **Ce qui compte ici, c'est le mode de panne** : se
 tombait, l'ensemble bloquant est chromium seul, donc **aucune PR et aucun déploiement n'ont été
 empêchés** — et personne n'a rien vu pendant deux semaines. Un étage non bloquant qui meurt ne
 produit aucune réclamation : **c'est Jérémy qui l'a repéré à l'œil dans la liste des runs**, pas
-un signal. **Rien n'alerte aujourd'hui sur un nocturne rouge** — point ouvert ci-dessous.
+un signal. **Réparé et vérifié le 01.12** (T55, #105 mergée) : le nocturne n° 56, lancé à la main
+sur les trois moteurs, est vert sur ses quatre jobs. **Mais rien n'alerte toujours sur un
+nocturne rouge** — point ouvert ci-dessous, et c'est le vrai enseignement de l'incident.
 **Le job `verdict` tourne en CI depuis le 13.10** (mesuré le 16.11 par `gh run view`) : T39 l'a
 introduit le 12.10, et son premier passage est le nocturne n° 5 (run `38392562377`, 13.10 à
 11:46Z, `success`), et il figure dans les 35 nocturnes sur 35 du 13.10 au 16.11, tous en
@@ -612,12 +614,20 @@ Vaut aussi pour les commentaires de PR et les issues.
   d'image : keyer plus fin que Playwright invaliderait >100 MB à chaque image hebdomadaire, alors
   que le choix du binaire ne bouge qu'avec ces deux champs. **Risque résiduel assumé** : un bump
   de bibliothèque système à l'intérieur d'une même version de distribution.
-  ⚠️ **Ce qui n'est PAS mesuré** : le correctif n'a pas tourné sur un vrai runner — ça demande un
-  nocturne après le merge. Vérifié en local seulement : le YAML parse, l'étape `distro` précède
-  bien `pw-cache`, et le sourcing rend `ubuntu26.04` / `ubuntu24.04` sans guillemets (Ubuntu
-  écrit `VERSION_ID="26.04"`, le `.` du sourcing les retire). **Le signe qui conclura, au prochain
-  nocturne : `Cache not found for input keys: pw-Linux-ubuntu26.04-…` suivi d'un
-  `install --with-deps`.** Un cache touché voudrait dire que la clé n'a pas changé de forme.
+  ✅ **CONFIRMÉ sur un vrai runner le 01.12, et le signe annoncé est tombé exactement.** Le
+  nocturne n° 56 (run `46608756164`, `workflow_dispatch` forcé sur les trois moteurs) est **vert
+  sur ses quatre jobs** en 4 min 17 : `Fresh build` 545 passés / 3 sautés, `Production` 8 passés,
+  soit les 556 tests mesurés en local. Le log donne `runner distribution: ubuntu26.04`, la clé
+  `pw-Linux-ubuntu26.04-chromium firefox webkit-…`, `Cache not found for input keys:` sur cette
+  clé, puis **`Downloading WebKit 27.2 … /builds/webkit/2370/webkit-ubuntu-26.04.zip`** — le
+  binaire exact que la table promettait —, et `Cache saved` sous la nouvelle clé.
+  **`libicudata` a 0 occurrence dans tout le log**, et `gate-webkit` a bien tourné (152 mentions)
+  — ce n'est donc pas un vert par absence, le piège des runs n° 39 et 40.
+  ⚠️ **Et ce log explique l'asymétrie qui n'était jusque-là qu'observée** : sur `ubuntu26.04`,
+  Playwright télécharge **`firefox-ubuntu-24.04.zip`** — un seul build sert les deux
+  distributions. Le Firefox du cache périmé était donc **déjà le bon artefact**, et c'est la
+  raison pour laquelle `gate-firefox` passait pendant que `gate-webkit` mourait. WebKit, lui, a
+  un build par distribution. L'asymétrie n'était pas un hasard : elle était dans la table.
   ⚠️ **Et la leçon générale, qui vaut au-delà de Playwright** : un cache dont la clé n'encode
   que ce qui varie dans le dépôt sert des octets périmés dès que l'environnement bouge, et **un
   cache touché ne vérifie jamais que ce qu'il restaure fonctionne**. Le commentaire au-dessus de
