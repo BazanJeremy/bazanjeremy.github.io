@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 05.11 (T45), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **528 tests, 9 projets**. **Ensemble bloquant : 228 tests, 228 passés,
-sortie 0, 1,2 min** — c'est la mesure qui engage, parce que c'est celle que la CI applique, et
-elle est verte, `a11y-axe` compris sur les **30 pages**. ⚠️ **Les chiffres précédents
+**État de la suite QA au 01.12 (T54), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **556 tests, 9 projets**. **Ensemble bloquant : 240 tests, 240 passés,
+sortie 0, 56,8 s** — c'est la mesure qui engage, parce que c'est celle que la CI applique, et
+elle est verte, `a11y-axe` compris sur les **32 pages**. ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
 suite** : les quatre projets bloquants sont paramétrés sur les articles, d'où 204 → 228, dont
@@ -112,6 +112,16 @@ rouge en local après un `test:e2e` complet ne dit rien du site : **le relancer 
 conclure**, `PW_NO_SERVER=1 npx playwright test --project=prod-http`. ⚠️ Et ne pas imputer ce
 rouge à un déploiement en cours sans **vérifier l'horodatage du run de déploiement** : en T37 je
 l'ai écrit, et c'était faux — le déploiement s'était terminé avant les deux runs.
+⚠️ **Et il existe un TROISIÈME mode de rouge `prod-http`, qui n'est ni l'abandon client de T37
+ni le 503 Varnish de T49 : le catalogue est en avance sur la production.** Mesuré le 01.12 (T54)
+en ajoutant une paire d'articles : `prod-http` › « chaque page du catalogue répond 200 » sort
+`/blog/qui-verifie-le-verificateur/ → 404` et `/en/blog/who-checks-the-checker/ → 404`, et le
+`curl` le confirme — les deux URLs répondent **404 en production**, l'accueil 200. **Le test dit
+vrai** : il est paramétré sur le catalogue dérivé des sources, donc **toute PR qui ajoute un
+article le fait rougir en local jusqu'au déploiement**. ⚠️ **Et la consigne du mode T37 ne
+s'applique PAS ici** : relancer `prod-http` seul « pour confirmer » le reproduira à chaque fois,
+puisque la cause est permanente jusqu'au merge. **Lire d'abord les URLs listées dans l'erreur** —
+si ce sont celles que la PR ajoute, il n'y a rien à chercher.
 ⚠️ **Un échec non reproduit laisse la cause INCONNUE, et la trace se lit avant le réessai.** T37,
 run 1 : un échec de `gate-firefox` › `blog-contract` (un seul h1 sur un article EN), non
 reproduit ensuite (25/25). La cause est restée inconnue parce que le réessai a **écrasé
@@ -451,7 +461,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 528 tests, ~4,3 min (mesuré le 05.11 ; 2,0 le 10.10 ; 2,7 le 12.10).
+- **`npm run test:e2e`** — 556 tests, ~3,1 min (mesuré le 01.12 ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
   `npx playwright test --project=gate-desktop` (voir `tests/README.md` pour les 9 projets).
@@ -462,11 +472,19 @@ Vaut aussi pour les commentaires de PR et les issues.
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le nom doit
-  rester `_astro_content.Cdcq06J1.css`, **18 949 octets** (il valait `DPDLS9i_` jusqu'à T27 — +81
+  rester `_astro_content.Bkfsm2wt.css`, **18 967 octets** (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
-  jusqu'à T36, puis `D1b6u-4G` jusqu'à T38).
+  jusqu'à T36, `D1b6u-4G` jusqu'à T38, puis `Cdcq06J1` jusqu'à T54).
+  ⚠️ **T54 : +18 octets, une règle morte venue d'un mot d'article.** À l'ajout de la paire
+  « qui vérifie le vérificateur », `Cdcq06J1` → `Bkfsm2wt`, 18 949 → 18 967. Diff par règle :
+  **263 règles avant, 264 après, une seule ligne ajoutée**, `.grow{flex-grow:1}` — 18 octets,
+  exactement la longueur de la règle. **Cause isolée, pas déduite** : le mot `grow` n'apparaît
+  qu'**une seule fois** dans tout `src/` (ligne 73 de l'article EN, « they only grow if you let
+  them »), donc aucune co-occurrence à départager, contrairement au cas `.block` de T29. Règle
+  **morte** : aucun `class` de `dist/` ne l'utilise (mesuré). Par la règle de ce fichier, on ne
+  réécrit pas la copy pour 18 octets inutilisés.
   ⚠️ **T38 : +87 octets, et aucun n'atteint le rendu.** Au bump Tailwind 4.3.2 → 4.3.3,
   `D1b6u-4G` → `Cdcq06J1`. Diff par règle : **263 règles avant comme après, 3 lignes diffèrent**.
   (1) Le commentaire de version du preflight. (2) La pile de polices de **repli** du `html,:host`
@@ -501,7 +519,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
   raison), vocabulaire banni sur trois surfaces, ancres mortes, chaînage `translationSlug`,
   métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
-  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 30 pages**, contrastes compris.
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 32 pages**, contrastes compris.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
   ci-dessous reste la méthode. Et **10 nœuds de contraste des deux accueils restent inconnus**,
   axe refusant de les trancher : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
