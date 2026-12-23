@@ -10,7 +10,10 @@ const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
-    date: z.coerce.date(),
+    /** Leave it out: `src/posts.ts` then uses the day the file reached `main`.
+     *  Write it only to impose another day. `nullish`, because an empty `date:`
+     *  is a YAML null, which `coerce` alone would turn into 1 January 1970. */
+    date: z.coerce.date().nullish(),
     tag: z.string(),
     excerpt: z.string(),
     lang: z.enum(['fr', 'en']),

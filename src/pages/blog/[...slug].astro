@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { useTranslations } from '../../i18n/utils';
+import { getPosts } from '../../posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection(
-    'blog',
-    (e) => e.data.lang === 'fr' && !e.data.draft
-  );
+  const posts = await getPosts('fr');
   return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
 }
 

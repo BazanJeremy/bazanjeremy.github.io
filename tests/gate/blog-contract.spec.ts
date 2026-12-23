@@ -51,7 +51,7 @@ test.describe('Contrat des articles', () => {
     expect(bad, bad.length ? `Sauts de niveau de titre :\n  ${bad.join('\n  ')}` : '').toEqual([]);
   });
 
-  test('la date affichée correspond au frontmatter', async ({ page }) => {
+  test('la date affichée est celle du frontmatter, sinon celle de git', async ({ page }) => {
     const bad: string[] = [];
     for (const a of articles) {
       await page.goto(a.path, { waitUntil: 'domcontentloaded' });
@@ -65,14 +65,20 @@ test.describe('Contrat des articles', () => {
         bad.push(`${a.path} : datetime « ${dt} » n'est pas une date valide`);
         continue;
       }
-      // Comparaison au jour : le frontmatter est une date nue, le rendu peut
+      // Comparaison au jour : le catalogue porte une date nue, le rendu peut
       // porter une heure.
       const expected = a.date.slice(0, 10);
       if (dt.slice(0, 10) !== expected) {
-        bad.push(`${a.path} : affiche ${dt.slice(0, 10)}, frontmatter dit ${expected}`);
+        bad.push(`${a.path} : affiche ${dt.slice(0, 10)}, attendu ${expected}`);
       }
     }
     expect(bad, bad.length ? `Dates incohérentes :\n  ${bad.join('\n  ')}` : '').toEqual([]);
+
+    // Témoin écrit en dur. Le catalogue lit le même historique que le site :
+    // déplacer le dossier des articles ou réécrire l'historique les tromperait
+    // tous les deux de la même façon, et la boucle ci-dessus resterait verte.
+    const witness = articles.find((a) => a.slug === 'wrapia-bilan-annee-ia');
+    expect(witness?.date, 'cet article est arrivé sur main le 23.12.2026').toBe('2026-12-23');
   });
 
   test('les slugs sont en kebab-case strict et le fichier porte le même nom', () => {

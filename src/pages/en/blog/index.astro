@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
 import { useTranslations } from '../../../i18n/utils';
+import { getPosts } from '../../../posts';
 
 const lang = 'en' as const;
 const t = useTranslations(lang);
@@ -13,9 +13,7 @@ const df = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 });
 
-const posts = (
-  await getCollection('blog', (e) => e.data.lang === lang && !e.data.draft)
-).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = await getPosts(lang);
 ---
 
 <BaseLayout

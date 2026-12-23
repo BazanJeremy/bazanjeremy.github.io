@@ -1,6 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
 import { useTranslations, type Locale } from '../i18n/utils';
+import { getPosts } from '../posts';
 
 interface Props {
   lang: Locale;
@@ -17,11 +17,7 @@ const df = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', {
   day: 'numeric',
 });
 
-const posts = (
-  await getCollection('blog', (e) => e.data.lang === lang && !e.data.draft)
-)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const posts = (await getPosts(lang)).slice(0, 3);
 ---
 
 <section id={blog.id} class="section border-t border-line">

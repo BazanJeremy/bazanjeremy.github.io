@@ -1,6 +1,5 @@
 ---
 title: "WrapIA: an AI year in review that tells you where to doubt it"
-date: 2026-12-29
 tag: "AI & QA"
 excerpt: "I asked an AI to review my year, with one instruction: invent nothing. It complied, and a mistake got through anyway. Here is the full prompt, corrected and ready to copy. It ends with three statements for you to check."
 lang: en

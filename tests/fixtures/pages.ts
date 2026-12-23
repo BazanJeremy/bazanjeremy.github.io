@@ -6,6 +6,7 @@
  * ajouter un article à `src/content/blog/` suffit pour qu'il entre dans la
  * suite.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './paths.ts';
@@ -21,6 +22,7 @@ export interface Article {
   readonly slug: string;
   readonly translationSlug?: string;
   readonly title: string;
+  /** Jour attendu à l'écran, `AAAA-MM-JJ` : celui du frontmatter, sinon celui de git. */
   readonly date: string;
   readonly tag: string;
   readonly excerpt: string;
@@ -76,7 +78,31 @@ function parseFrontmatter(raw: string): Record<string, string> {
   return out;
 }
 
+/**
+ * Jour d'arrivée de chaque article dans l'historique git, pour ceux qui
+ * n'écrivent pas leur date. Recalculé ici par un autre chemin que
+ * `src/posts.ts`, du plus ancien commit au plus récent : importer le calcul du
+ * site reviendrait à le comparer à lui-même.
+ */
+function readArrivalDays(): Map<string, string> {
+  const log = execFileSync(
+    'git',
+    ['log', '--reverse', '--no-renames', '--name-status', '--format=%cs', '--', 'src/content/blog'],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  const days = new Map<string, string>();
+  let day = '';
+  for (const line of log.split('\n')) {
+    const [status, file] = line.split('\t');
+    if (!file) day = status || day;
+    else if (status === 'A' && !days.has(file)) days.set(file, day);
+  }
+  return days;
+}
+
 function readArticles(): Article[] {
+  const arrivalDays = readArrivalDays();
+  const today = new Date().toLocaleDateString('sv'); // article pas encore commité
   const out: Article[] = [];
   for (const lang of ['fr', 'en'] as const) {
     const dir = join(CONTENT_DIR, lang);
@@ -86,14 +112,15 @@ function readArticles(): Article[] {
       const slug = fm.slug ?? '';
       const draft = fm.draft === 'true';
       const base = lang === 'fr' ? '/blog/' : '/en/blog/';
+      const file = `src/content/blog/${lang}/${name}`;
       out.push({
-        file: `src/content/blog/${lang}/${name}`,
+        file,
         stem,
         lang,
         slug,
         translationSlug: fm.translationSlug || undefined,
         title: fm.title ?? '',
-        date: fm.date ?? '',
+        date: fm.date || arrivalDays.get(file) || today,
         tag: fm.tag ?? '',
         excerpt: fm.excerpt ?? '',
         linkedin: fm.linkedin || undefined,

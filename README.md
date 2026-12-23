@@ -30,6 +30,7 @@ src/
 │   ├── en/blog/index.astro   # EN article list (/en/blog)
 │   ├── en/blog/[...slug].astro
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
+├── posts.ts        # article list per language, with the automatic date
 └── styles/global.css   # Tailwind import + @theme tokens
 public/             # favicon.svg, robots.txt, og-image*.png, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
@@ -49,7 +50,6 @@ Articles are Markdown files under `src/content/blog/<lang>/`. Each file becomes 
 ```markdown
 ---
 title: "AI in QA: start with the simple tasks"   # rendered as the page's only <h1>
-date: 2026-07-16
 tag: "AI & QA"                                   # short label, shown as a chip
 excerpt: "One or two sentences."                 # <meta description> + list-card summary
 lang: en                                         # must match the folder: fr | en
@@ -64,6 +64,12 @@ draft: false                                     # true = excluded from the buil
 the `hreflang` tags on article pages. Set it in **both** files (each pointing at the
 other). If an article has no translation yet, omit it — the toggle then falls back to
 the other language's blog index instead of a 404.
+
+The date is automatic: leave `date` out, and the site shows the day the file reached
+`main`, read from the git history at build time (`src/posts.ts`). Write
+`date: 2026-07-16` only to impose another day. Two cases need it: renaming a published
+article, since a new filename counts as a new arrival, and publishing an article that
+was already on `main` as a draft.
 
 Two rules the schema cannot catch on its own:
 

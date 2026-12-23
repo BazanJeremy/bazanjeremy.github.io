@@ -109,7 +109,7 @@ déterministe et ne dépendre que de nous.
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **par locale**, `og:locale`, titres uniques, les trois `hreflang`. |
-| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter, slug kebab-case et fichier homonyme. |
+| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, slug kebab-case et fichier homonyme. |
 | `gate/reveal-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS de la révélation au scroll : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille, pas la règle), `.reveal` déclare bien sa timeline en longhand **dans son propre bloc**, la portée `screen` est là, et le moteur a réellement ACCEPTÉ la déclaration (CSSOM). Verrouille un défaut qui a vécu en production depuis sa mise en place sans être vu. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs. Et « un seul Tab suffit » là où Tab atteint les liens. |
 | `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur les 26 pages (`best-practice` exclu : opinion d'outil, pas critère de conformité). Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un nœud dont il refuse de trancher le contraste n'est toléré que dans le Hero ou le header translucide. Ferme le seul contrôle manuel que la suite ne reprenait pas. |
@@ -645,6 +645,22 @@ rapport — précisément celui qu'on va ouvrir, puisqu'il y a des échecs. Un `
 ne corrige rien de façon portable (npm passe par `sh` sur POSIX, `cmd.exe` sur
 Windows). Le script garantit l'ordre et ressort le code de la génération, pour
 que le quality gate garde son autorité.
+
+### Un clone tronqué daterait tous les articles du dernier merge
+
+Un article sans `date` prend le jour d'arrivée de son fichier, lu dans git par
+`src/posts.ts`. Avec le `fetch-depth: 1` par défaut d'`actions/checkout`,
+l'unique commit présent paraît avoir ajouté tous les fichiers : chaque
+déploiement redaterait donc ces articles, sans erreur. Le build s'arrête sur un
+clone tronqué (mesuré le 23.12), et les quatre checkouts qui construisent le
+site portent `fetch-depth: 0`. Le job `live` du nocturne n'en a pas besoin : ses
+deux projets ne lisent pas les dates.
+
+`gate/blog-contract` porte en plus **un témoin écrit en dur**, parce que le
+catalogue lit le même historique que le site. Mesuré en déplaçant le dossier des
+articles dans un clone, commit daté du 29.12 : les deux donnaient le 29, la
+comparaison restait verte, et seul le témoin a rougi. Dans ce cas, écrire la
+`date` des articles concernés avant le déplacement.
 
 ### CRLF
 
