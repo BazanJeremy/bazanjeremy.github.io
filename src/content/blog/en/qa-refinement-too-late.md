@@ -1,6 +1,6 @@
 ---
 title: "The QA who arrives at refinement is already too late"
-date: 2026-09-03
+date: 2026-09-04
 tag: "QA practice"
 excerpt: "When the QA function does not exist yet, nobody has decided when QA enters the cycle. I chose framing over refinement — what that changes, what it costs, and what it does not fix."
 lang: en

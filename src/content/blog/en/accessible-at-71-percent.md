@@ -1,6 +1,6 @@
 ---
 title: "“71% accessible”: what the rate doesn't tell you"
-date: 2026-10-01
+date: 2026-09-30
 tag: "QA practice"
 excerpt: "A website can meet 71% of accessibility criteria and still be unusable for someone navigating by keyboard. What a rate measures, what it hides, and how to test accessibility as a risk, one journey at a time."
 lang: en

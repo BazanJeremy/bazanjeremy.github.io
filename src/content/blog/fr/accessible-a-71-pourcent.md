@@ -1,6 +1,6 @@
 ---
 title: "« Accessible à 71 % » : ce que le taux ne dit pas"
-date: 2026-10-01
+date: 2026-09-30
 tag: "Pratiques QA"
 excerpt: "Un site peut respecter 71 % des critères d'accessibilité et rester impraticable pour qui navigue au clavier. Ce qu'un taux mesure, ce qu'il tait, et comment tester l'accessibilité comme un risque, parcours par parcours."
 lang: fr
