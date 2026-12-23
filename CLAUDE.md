@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T64), sous Astro 7.4.11, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **678 tests, 9 projets, tous verts** (675 passés, 3 sautés), lancés en six
+**État de la suite QA au 23.12 (T65), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **678 tests, 9 projets, tous verts** (675 passés, 3 sautés), lancés en cinq
 lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 324 tests, 324 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro, 1 min 06) — c'est la mesure qui engage, parce que c'est
+**Ensemble bloquant : 324 tests, 324 passés, sortie 0** (les quatre projets de `npm run test:gate`, vrai serveur d'Astro ; 1 min 06 en T64) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -600,6 +600,10 @@ Vaut aussi pour les commentaires de PR et les issues.
   ⚠️ **Le SVG d'un article, lui, change de NOM** (T59) : Astro le hache d'après ses octets. Mesuré
   sur le même dessin : `DptOKoFv` en LF, `DvFfWzLZ` en CRLF. Un build local peut donc différer de la
   production sur la seule ligne `<img>` de ces pages : comparer les SVG après `tr -d '\r'`.
+  ⚠️ **Et une montée d'Astro peut renommer tous les dessins d'un coup** (T65) : avec la 7.5.1, la fin
+  des 15 noms est passée de `_1bP5Sf` à `_flSTN`, à contenu identique octet pour octet. Pour Astro, un
+  SVG importé est une fonction, et il en hache le texte : c'est donc son propre code qui change le nom.
+  Comparer alors les fichiers par leur contenu, pas par leur nom.
   **Le plus sûr est de construire dans un clone en LF** (T64) : `main` y redonne la production octet
   pour octet, SVG compris (106 fichiers sur 106), donc tout écart restant vient du changement.
   `git clone -c core.autocrlf=false . <dossier>`, puis `npm ci` et `npm run build` dedans.
@@ -890,14 +894,14 @@ Vaut aussi pour les commentaires de PR et les issues.
   toute modification passe par une PR, et `gh pr merge` échoue tant que la CI n'est pas
   verte. C'est voulu, ne pas désactiver la protection pour aller plus vite.
 - **Alertes Dependabot et `npm audit` : trier sur les faits, pas sur le score affiché.** L'historique
-  des tris est dans `docs/JOURNAL.md` (T36, T37, T45 à T47, T64).
+  des tris est dans `docs/JOURNAL.md` (T36, T37, T45 à T47, T64, T65).
   **État au 23.12 (T64) : 9 alertes restent ouvertes, toutes sous `svgo`** — `css-what` 7.0.0
   (3 moyennes, plages `< 8.1.0`) et `domutils` 3.2.2 (6, dont 2 hautes, plages `<= 4.0.2`). Leur
   correctif est hors d'atteinte : `svgo` 4.1.0, sa dernière version, demande `css-select ^6` et
   `css-what ^7`, et `css-select` 6 demande `domutils ^3.2.2`. Un `overrides` forcerait deux majeurs
   dans `svgo` : écarté. **Ce code ne tourne pas** : depuis la 7.4.10, Astro n'importe `svgo` que si le
   site active son optimiseur de SVG, ce qu'il ne fait pas (mesuré : 0 module chargé pendant le build,
-  contre 97 avec la 7.3.8). **À réexaminer dès que cette commande répond `^7`** :
+  7.5.1 comprise, contre 97 avec la 7.3.8). **À réexaminer dès que cette commande répond `^7`** :
 
   ```bash
   npm view svgo@latest dependencies.css-select
@@ -909,8 +913,14 @@ Vaut aussi pour les commentaires de PR et les issues.
   visiteur. Et le `scope: runtime` de Dependabot veut seulement dire « dans `dependencies` ».
 
   **Comment trier** :
-  - Lire **les deux** sources, elles ne voient pas les mêmes avis : en T64, `npm audit` en donnait
-    trois que Dependabot n'avait pas, dont celui de `semver`.
+  - Lire **les deux** sources : le 05.11, `npm audit` a vu deux avis une heure avant Dependabot (T46,
+    T47). Et lire **tous les états** de Dependabot, pas seulement `open` : le 23.12, trois avis
+    semblaient lui manquer alors qu'il les avait (T65).
+
+    ```bash
+    gh api "repos/BazanJeremy/bazanjeremy.github.io/dependabot/alerts?per_page=100" --paginate --jq '.[] | "\(.number) \(.state) \(.security_vulnerability.package.name)"'
+    ```
+
   - Comparer **chaque exemplaire installé** à `vulnerable_version_range`, puis vérifier au critère que
     donne l'avis : Rolldown ≥ 1.2.17 pour `vite`, librsvg 2.63.2 pour `sharp`. Un bump du parent ne
     ferme pas tout : supposé en T36, faux pour deux alertes sur quatre.
@@ -932,8 +942,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   avant de conclure sur le périmètre (le script de T36 compare les deux `packages` et sort
   changés / ajoutés / retirés) ; **(2)** une dépendance directe peut être emportée au passage.
   En T36 `@astrojs/markdown-satteri` 0.4.0 → 0.4.3 est partie avec, et ce n'était pas gratuit :
-  les deux épinglent `@astrojs/internal-helpers` **exactement**, et Astro 7.3.8 exige `0.12.0`
-  là où satteri 0.4.0 exigeait `0.11.0`. ⚠️ Un bump du wrapper `@astrojs/markdown-satteri`
+  les deux épinglaient alors `@astrojs/internal-helpers` **exactement**, et Astro 7.3.8 exigeait
+  `0.12.0` là où satteri 0.4.0 exigeait `0.11.0`. ⚠️ Un bump du wrapper `@astrojs/markdown-satteri`
   touche le pipeline Markdown, donc **le gotcha du cache de contenu s'applique** : sans
   `rm -rf node_modules/.astro`, le HTML des 22 articles sort du cache et la comparaison ne
   mesure rien. Mesuré après vidage en T36 : `satteri` lui-même (le moteur de rendu) **n'a pas
@@ -944,15 +954,28 @@ Vaut aussi pour les commentaires de PR et les issues.
   commande, mais **le périmètre est imprévisible et se mesure** : il dépend de ce que les plages
   du parent autorisent, pas du nom passé en argument. Le diff du lockfile par version de paquet
   est la seule façon de le savoir, et il coûte une commande dans les deux cas.
-  ⚠️ **T64 : `npm update astro` installerait deux moteurs Markdown.** Il prend la 7.5.3, qui demande
-  `@astrojs/markdown-satteri ^0.5` quand `package.json` le tient en `^0.4.0`. La 7.4.11 est la
-  dernière à épingler ses propres paquets : au-delà, relever les **deux** lignes dans la même PR, puis
-  vérifier que le lockfile ne garde qu'un `satteri`, un `rolldown` et un `vite`. En T64, `satteri` est
-  passé de 0.10.5 à 0.11.7 : cache de contenu vidé, le HTML des 34 pages n'a pas bougé.
+  ⚠️ **Monter Astro : `npm update astro vite`, pas `astro` seul, puis compter les moteurs** (T65).
+  `astro`, `vite` et `@astrojs/vite-plugin-astro` demandent chacun leur version de Rolldown ; dès que
+  l'un est en retard, npm en installe trois. Mesuré le 23.12 en partant de la 7.5.1 : avec
+  `npm update astro`, la 7.5.3 arrive avec trois Rolldown ; avec `npm update astro vite`, un seul. La
+  7.5.2, sortie avant le greffon qui lui convient, en installait trois aussi. Après toute montée, la
+  première commande doit répondre **4** ; sinon, la seconde montre qui demande l'exemplaire en trop :
+
+  ```bash
+  grep -cE '"node_modules/(.*node_modules/)?(rolldown|vite|satteri|@astrojs/markdown-satteri)"' package-lock.json
+  npm ls rolldown --package-lock-only
+  ```
+
+  Et quand Astro demandera `@astrojs/markdown-satteri` 0.6, relever aussi cette ligne de
+  `package.json` dans la même PR : `^0.5.0` ne laisse pas entrer la 0.6, et le site aurait deux moteurs
+  Markdown. C'est ce qui avait arrêté T64 à la 7.4.11. Le moteur lui-même, `satteri`, y était passé de
+  0.10.5 à 0.11.7 : cache de contenu vidé, le HTML des 34 pages n'avait pas bougé.
   **Pour viser une version précise** : l'écrire telle quelle dans `package.json`, lancer
   `npm install --package-lock-only --before=<date>`, remettre la plage d'origine, relancer la même
   commande. Seul le lockfile change, et au plus juste. `--before` écarte ce qui a été publié après la
-  date : une semaine de recul laisse le temps qu'une version cassée ou piégée soit repérée.
+  date : une semaine de recul laisse le temps qu'une version cassée ou piégée soit repérée. ⚠️ Une date
+  trop ancienne peut aussi **faire reculer** un paquet déjà installé (T65 : `magic-string` 1.5.0 →
+  1.4.5, pour cinq heures d'écart) : chercher les reculs dans le diff du lockfile.
 - **`allowScripts` dans `package.json`** : la machine de Jérémy est en **npm 11**, qui bloque
   les `postinstall` par défaut ; la CI est en **npm 10.9.9** (lu dans le log du 23.12), qui
   ignore le champ. Le warning `allow-scripts` sur `esbuild` était donc local. Il est acté en
