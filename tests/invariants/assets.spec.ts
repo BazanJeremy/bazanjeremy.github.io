@@ -124,10 +124,15 @@ test.describe('Assets', () => {
   }
 
   test('aucune page ne référence un asset local absent', () => {
+    // L'origine du site est optionnelle dans le motif : un article peut lier un
+    // fichier par son URL absolue (`https://bazanjeremy.github.io/x.txt`), et
+    // ce lien-là échappait à tous les contrôles.
+    const LOCAL =
+      /(?:src|href)="(?:https:\/\/bazanjeremy\.github\.io)?(\/[^"#?]+\.[a-z0-9]{2,5})"/gi;
     const missing = new Set<string>();
     for (const f of listHtmlFiles()) {
       const html = readDistText(f);
-      for (const m of html.matchAll(/(?:src|href)="(\/[^"#?]+\.[a-z0-9]{2,5})"/gi)) {
+      for (const m of html.matchAll(LOCAL)) {
         const rel = m[1].replace(/^\//, '');
         if (!existsSync(join(distDir, rel))) missing.add(`${m[1]} (référencé par ${f})`);
       }

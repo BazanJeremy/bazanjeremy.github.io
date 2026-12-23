@@ -8,13 +8,14 @@
  * image Open Graph où le texte est incrusté dans les pixels. Elle n'était
  * jusqu'ici gardée que par la vigilance humaine à la relecture.
  *
- * Trois surfaces indépendantes sont scannées, parce qu'aucune ne couvre les
+ * Quatre surfaces indépendantes sont scannées, parce qu'aucune ne couvre les
  * autres :
  *   1. le texte rendu et les attributs visibles des 26 pages (via le
  *      navigateur, pas via un grep — voir helpers/vocabulary.ts) ;
  *   2. les URLs réellement produites, c'est-à-dire les noms de dossiers de
  *      `dist/` — les ancres et segments d'URL ne sont pas traduits ;
- *   3. les VALEURS des dictionnaires i18n, à la source.
+ *   3. les VALEURS des dictionnaires i18n, à la source ;
+ *   4. les fichiers `.txt` servis, publiés sans passer par une page.
  *
  * Ce qui n'est délibérément PAS scanné : les noms de clés i18n et les noms de
  * fichiers source. `"portfolio"` est une clé de structure dans `fr.json`, et
@@ -27,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pages } from '../fixtures/pages.ts';
 import { repoRoot } from '../fixtures/paths.ts';
-import { listFiles, requireDist } from '../fixtures/dist.ts';
+import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { scan, formatFindings, extractSurfaces, type Finding } from '../helpers/vocabulary.ts';
 
 test.describe('Vocabulaire public — ligne rouge', () => {
@@ -67,6 +68,17 @@ test.describe('Vocabulaire public — ligne rouge', () => {
     expect(
       findings,
       findings.length ? `Vocabulaire banni dans une URL :\n\n${formatFindings(findings)}` : '',
+    ).toEqual([]);
+  });
+
+  test('aucun mot banni dans les fichiers texte servis', () => {
+    requireDist();
+    const findings = listFiles()
+      .filter((f) => f.endsWith('.txt'))
+      .flatMap((f) => scan(readDistText(f), `dist/${f}`));
+    expect(
+      findings,
+      findings.length ? `Vocabulaire banni dans un fichier texte :\n\n${formatFindings(findings)}` : '',
     ).toEqual([]);
   });
 

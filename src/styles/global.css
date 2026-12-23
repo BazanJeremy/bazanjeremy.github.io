@@ -350,6 +350,8 @@
   }
   .prose h2 {
     margin-top: 2rem;
+    /* Clears the 57px sticky header when an in-page link targets the heading. */
+    scroll-margin-top: 5rem;
     font-size: 1.3rem;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -404,6 +406,19 @@
     padding: 1rem 1.1rem;
     border: 1px solid var(--color-line);
     border-radius: 10px;
+  }
+  /* A ```text block is prose to copy, not code: wrap it instead of hiding the
+     end of each sentence behind a horizontal scroll. */
+  .prose pre[data-language="text"] {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .prose summary {
+    cursor: pointer;
+    color: var(--color-accent);
+  }
+  .prose details[open] > summary {
+    margin-bottom: 1rem;
   }
   /* Tables: readable on dark surface, and horizontally scrollable on narrow
      viewports — but the scrollport is the WRAPPER, not the table.
