@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A solid grey line, and a dashed green branch that leaves it and comes back. The branch carries a small dashed check mark. Where it returns, a large solid check mark sits on the line.](../images/qui-verifie-le-verificateur.svg)
+
 Can a coding agent that writes a change also write the test that judges it? Technically, yes. That is precisely the problem.
 
 On 16 November, the Claude Code team published how it verifies its own code. By its own account, about 90% of that code is written and reviewed by Claude. I have no access to their repositories: everything below about their practices is what they say, not what I have observed.

@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Une ligne grise continue, et une branche en pointillés verts qui s'en écarte puis la rejoint. La branche porte une petite coche en pointillés. Au point de retour, une grande coche pleine est posée sur la ligne.](../images/qui-verifie-le-verificateur.svg)
+
 Un agent de code qui écrit une modification peut-il aussi écrire le test qui la juge ? Techniquement, oui. Et c'est précisément le problème.
 
 Le 16 novembre, l'équipe de Claude Code a publié la façon dont elle vérifie son propre code. Selon elle, environ 90 % de ce code est écrit et relu par Claude. Je n'ai pas accès à leurs dépôts : tout ce qui suit sur leurs pratiques est ce qu'ils en disent, pas ce que j'ai observé.

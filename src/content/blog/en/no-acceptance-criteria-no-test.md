@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Nine dots in a row, five of them inside a dashed green frame. On either side of each edge of the frame: a check mark inside, a cross outside.](../images/sans-critere-dacceptation-pas-de-test.svg)
+
 A user story with no acceptance criteria, I don't know how to test it. I can
 only watch it work.
 

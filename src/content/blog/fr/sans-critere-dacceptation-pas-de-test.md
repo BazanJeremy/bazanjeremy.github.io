@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Neuf points alignés, dont cinq dans un cadre en pointillés verts. De part et d'autre de chaque bord du cadre : une coche à l'intérieur, une croix à l'extérieur.](../images/sans-critere-dacceptation-pas-de-test.svg)
+
 Une user story sans critère d'acceptation, je ne sais pas la tester. Je sais
 seulement la regarder fonctionner.
 
