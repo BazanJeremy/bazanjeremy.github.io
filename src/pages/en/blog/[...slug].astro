@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import { useTranslations } from '../../../i18n/utils';
+import { getPosts } from '../../../posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection(
-    'blog',
-    (e) => e.data.lang === 'en' && !e.data.draft
-  );
+  const posts = await getPosts('en');
   return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
 }
 
@@ -23,7 +21,7 @@ const df = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 });
 // Prose only: a fenced block is there to be copied, not read. Counting the
-// 370-line WrapIA prompt announced 13 min for 3 min of text.
+// 370-line WrapIA prompt announced 13 min for 4 min of text.
 const prose = post.body?.replace(/^```.*?^```$/gms, '');
 const words = prose?.trim().split(/\s+/).length ?? 0;
 const readMin = Math.max(1, Math.round(words / 200));

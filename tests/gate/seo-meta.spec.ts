@@ -22,9 +22,9 @@ const meta = (page: import('@playwright/test').Page, selector: string) =>
   page.locator(selector).getAttribute('content');
 
 /**
- * Date de publication attendue, DÉRIVÉE du frontmatter — jamais recopiée.
- * Les 22 articles l'écrivent en `YYYY-MM-DD` (mesuré), et `z.coerce.date()`
- * en fait un minuit UTC, donc `toISOString()` est la forme servie.
+ * Date de publication attendue, DÉRIVÉE du catalogue — jamais recopiée.
+ * C'est un jour `AAAA-MM-JJ`, écrit dans le frontmatter ou lu dans git, que le
+ * site sert à minuit UTC : `toISOString()` est donc la forme servie.
  */
 const publishedByPath = new Map(
   articles.map((a) => [a.path, new Date(a.date).toISOString()]),
@@ -70,7 +70,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
       // `article:published_time`, que `og:type: article` appelle normalement.
       // Asséré DANS LES DEUX SENS pour la même raison qu'`og:type` : un
       // article doit la porter, et une page qui n'en est pas une ne doit pas
-      // l'inventer. La valeur vient du frontmatter, pas d'un littéral.
+      // l'inventer. La valeur vient du catalogue, pas d'un littéral.
       const published = page.locator('meta[property="article:published_time"]');
       if (p.kind === 'article') {
         const expected = publishedByPath.get(p.path);
@@ -81,7 +81,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
         ).toHaveCount(1);
         expect(
           await published.getAttribute('content'),
-          `article:published_time ne correspond pas au frontmatter sur ${p.path}`,
+          `article:published_time n'est pas la date attendue sur ${p.path}`,
         ).toBe(expected);
       } else {
         await expect(

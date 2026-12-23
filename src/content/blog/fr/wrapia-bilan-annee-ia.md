@@ -1,6 +1,5 @@
 ---
 title: "WrapIA : un bilan d'année par l'IA, qui vous dit où douter"
-date: 2026-12-29
 tag: "IA & QA"
 excerpt: "J'ai demandé à une IA le bilan de mon année, avec une consigne : ne rien inventer. Elle l'a respectée, et une erreur est passée quand même. Voici le prompt complet, corrigé, à copier. Il se termine par trois affirmations à vérifier soi-même."
 lang: fr
