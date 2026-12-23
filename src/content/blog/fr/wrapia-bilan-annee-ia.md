@@ -37,7 +37,7 @@ L'erreur est sans conséquence, et c'est ce qui la rend intéressante. Rien ne l
 - **Le sensible est nommé.** « Protège les informations sensibles » laissait trop de marge. La liste est maintenant écrite : pas de nom, pas d'employeur, pas de client, pas de santé, pas d'argent.
 - **Le bilan finit par ses points faibles.** Trois affirmations à vérifier soi-même, avec leur origine.
 
-Ces règles réduisent le risque, elles ne le suppriment pas. Je n'ai pas encore relancé la version corrigée : je ne sais pas si elle aurait signalé l'erreur de classement. Et les trois points à vérifier sont choisis par l'IA qui a écrit le bilan : c'est [un auteur qui relit sa propre copie](/blog/qui-verifie-le-verificateur). L'erreur, elle, est sortie en comparant à une source extérieure.
+Ces règles réduisent le risque, elles ne le suppriment pas. J'ai relancé une version corrigée sur mon historique, celle publiée ici à quelques retouches près. Pour deux des trois points à vérifier, elle a montré que mes sources se contredisaient, dates à l'appui. Mais le classement de mes posts n'apparaissait plus dans ce bilan : je ne sais pas si elle aurait signalé l'erreur. Et les trois points à vérifier sont choisis par l'IA qui a écrit le bilan : c'est [un auteur qui relit sa propre copie](/blog/qui-verifie-le-verificateur). L'erreur, elle, est sortie en comparant à une source extérieure.
 
 Un prompt est une consigne, pas un contrôle. Le contrôle, c'est vous.
 
@@ -104,7 +104,7 @@ Respecte impérativement les règles suivantes. En cas de conflit avec une autre
 - Lorsqu'une donnée est inaccessible, supprime-la. Ne la remplace par rien.
 - Les statistiques quantitatives ne doivent apparaître que lorsqu'elles sont réellement accessibles et concernent la période analysée.
 - Ne transforme pas une impression en statistique exacte.
-- Marque chaque estimation par « ≈ » et chaque interprétation par « à mon avis », y compris sur la carte finale.
+- Marque chaque estimation par « ≈ », y compris sur la carte finale. Signale les interprétations par « à mon avis » : une seule fois par section, et une seule fois sur la carte.
 - Date les faits qui ont pu changer depuis, et signale ceux qui viennent d'une note mémorisée plutôt que d'une conversation relue.
 - Ne prétends pas avoir analysé l'intégralité de mon historique si ton accès est partiel.
 - Ne réalise aucun diagnostic psychologique ou médical.

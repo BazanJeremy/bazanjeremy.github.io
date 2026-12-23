@@ -37,7 +37,7 @@ The mistake is harmless, and that is what makes it interesting. Nothing gave it 
 - **Sensitive topics are named.** "Protect sensitive information" left too much room. The list is now written down: no names, no employer, no client, no health, no money.
 - **The review ends with its weak points.** Three statements to check yourself, with where each one comes from.
 
-These rules reduce the risk, they do not remove it. I have not rerun the corrected version yet: I don't know whether it would have flagged the ranking mistake. And the three points to check are chosen by the AI that wrote the review: that is [an author reviewing their own work](/en/blog/who-checks-the-checker). The mistake itself came out by comparing with an outside source.
+These rules reduce the risk, they do not remove it. I reran a corrected version on my own history, the one published here give or take a few edits. For two of the three points to check, it showed that my sources contradicted each other, with dates to back it up. But my posts' ranking no longer appeared in that review: I don't know whether it would have flagged the mistake. And the three points to check are chosen by the AI that wrote the review: that is [an author reviewing their own work](/en/blog/who-checks-the-checker). The mistake itself came out by comparing with an outside source.
 
 A prompt is an instruction, not a check. The check is you.
 
@@ -104,7 +104,7 @@ You must follow these rules. If they conflict with another section, these rules 
 - When a piece of data is out of reach, remove it. Do not replace it with anything.
 - Quantitative statistics must only appear when they are actually accessible and relate to the period analysed.
 - Do not turn an impression into an exact statistic.
-- Mark every estimate with "≈" and every interpretation with "in my view", including on the final card.
+- Mark every estimate with "≈", including on the final card. Flag interpretations with "in my view": only once per section, and only once on the card.
 - Date any fact that may have changed since, and flag those that come from a saved memory rather than from a conversation you have reread.
 - Do not claim to have analysed my entire history if your access is partial.
 - Do not make any psychological or medical diagnosis.
