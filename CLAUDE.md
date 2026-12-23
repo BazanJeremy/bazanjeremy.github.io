@@ -62,10 +62,11 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 01.12 (T54), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **556 tests, 9 projets**. **Ensemble bloquant : 240 tests, 240 passés,
-sortie 0, 56,8 s** — c'est la mesure qui engage, parce que c'est celle que la CI applique, et
-elle est verte, `a11y-axe` compris sur les **32 pages**. ⚠️ **Les chiffres précédents
+**État de la suite QA au 23.12 (T56), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **587 tests, 9 projets**. **Ensemble bloquant : 253 tests, 253 passés,
+sortie 0** (deux lots en parallèle, 51 s et 29 s) — c'est la mesure qui engage, parce que c'est
+celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
+⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
 suite** : les quatre projets bloquants sont paramétrés sur les articles, d'où 204 → 228, dont
@@ -496,7 +497,8 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 556 tests, ~3,1 min (mesuré le 01.12 ; 4,3 le 05.11 ; 2,7 le 12.10).
+- **`npm run test:e2e`** — 587 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+  pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
   `npx playwright test --project=gate-desktop` (voir `tests/README.md` pour les 9 projets).
@@ -507,11 +509,17 @@ Vaut aussi pour les commentaires de PR et les issues.
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le nom doit
-  rester `_astro_content.Bkfsm2wt.css`, **18 967 octets** (il valait `DPDLS9i_` jusqu'à T27 — +81
+  rester `BaseLayout.kN40u8wd.css`, **19 171 octets** (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
-  jusqu'à T36, `D1b6u-4G` jusqu'à T38, puis `Cdcq06J1` jusqu'à T54).
+  jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, puis `Bkfsm2wt` jusqu'à T56).
+  ⚠️ **T56 : +204 octets voulus, et le PRÉFIXE du nom a changé aussi**, `_astro_content` →
+  `BaseLayout`. Diff par règle : **264 avant, 267 après** — trois ajoutées (bloc `` ```text ``,
+  `summary`, `details` ouvert), `.prose h2` modifiée (`scroll-margin-top`). Le préfixe ne dit
+  rien du style : construit **sans** `src/pages/wrapia-2026-[lang].txt.ts`, il redevient
+  `_astro_content` à contenu de feuille identique. Donc neutraliser ce nom avant de comparer
+  les pages de deux builds, sinon **toutes** ressortent différentes.
   ⚠️ **T54 : +18 octets, une règle morte venue d'un mot d'article.** À l'ajout de la paire
   « qui vérifie le vérificateur », `Cdcq06J1` → `Bkfsm2wt`, 18 949 → 18 967. Diff par règle :
   **263 règles avant, 264 après, une seule ligne ajoutée**, `.grow{flex-grow:1}` — 18 octets,
@@ -552,9 +560,9 @@ Vaut aussi pour les commentaires de PR et les issues.
 - **Plusieurs contrôles manuels sont désormais automatisés**, et il ne faut pas les refaire à la
   main : débordement horizontal à 375px (avec la précondition de largeur qui ferme le piège de
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
-  raison), vocabulaire banni sur trois surfaces, ancres mortes, chaînage `translationSlug`,
+  raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
   métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
-  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 32 pages**, contrastes compris.
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 34 pages**, contrastes compris.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
   ci-dessous reste la méthode. Et **10 nœuds de contraste des deux accueils restent inconnus**,
   axe refusant de les trancher : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
@@ -768,6 +776,15 @@ Vaut aussi pour les commentaires de PR et les issues.
   l'index du blog de l'autre langue). Le frontmatter fourni par Jérémy est souvent en
   `description` / `category` : remapper sur `excerpt` / `tag`, et ajouter `lang` +
   `translationSlug`.
+- **Le prompt WrapIA n'a qu'une source : le bloc `` ```text `` des deux articles** (T56).
+  `src/pages/wrapia-2026-[lang].txt.ts` en tire les deux `.txt` au build, et le build échoue s'il
+  ne trouve pas exactement un bloc : on corrige l'article, jamais un `.txt`. **Rien ne vérifie en
+  revanche le « (370 lignes) » / « (370 lines) » du libellé**, à changer à la main dans les deux
+  langues si le prompt change. ⚠️ **Un `<details>` fermé est invisible pour la suite** (mesuré) :
+  son texte n'est pas dans `innerText`, donc le scan de vocabulaire des pages ne le voit pas —
+  c'est celui des `.txt` servis qui couvre ce prompt —, et axe n'en mesure pas les contrastes
+  (relevés à la main, ouvert : 13,56:1, aucune violation). Un `<details>` sans `.txt` ne serait
+  couvert par rien.
 - **Article qui parle d'un outil du repo public** : vérifier chaque affirmation technique
   contre le dépôt cité (`gh api repos/BazanJeremy/<outil>/...`) avant de livrer la PR.
   **La source de vérité est le code, pas le README — ni même l'ADR** : celui de `testscribe`

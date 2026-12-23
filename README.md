@@ -28,7 +28,8 @@ src/
 │   ├── blog/[...slug].astro  # FR article page (/blog/<slug>)
 │   ├── en/index.astro        # EN (/en/)
 │   ├── en/blog/index.astro   # EN article list (/en/blog)
-│   └── en/blog/[...slug].astro
+│   ├── en/blog/[...slug].astro
+│   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
 └── styles/global.css   # Tailwind import + @theme tokens
 public/             # favicon.svg, robots.txt, og-image*.png, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
