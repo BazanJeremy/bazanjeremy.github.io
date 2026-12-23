@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Une lampe torche éclaire une partie d'un mur de points : ceux du faisceau sont verts, les autres restent gris.](../images/tout-tester-est-impossible.svg)
+
 Avant une mise en production, la question arrive tôt ou tard : « On a tout
 testé ? »
 

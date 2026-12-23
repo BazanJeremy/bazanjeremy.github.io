@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Deux ampoules suspendues qui portent la même étiquette, marquée d'une croix. Celle de gauche est éteinte, son filament cassé ; celle de droite éclaire.](../images/meme-verification-raison-puis-tort.svg)
+
 Mon site a une animation : les sections apparaissent en fondu quand on fait défiler la page. Du moins, c'était prévu.
 
 Elle n'a jamais fonctionné. Pas un seul jour depuis la mise en ligne, mi-juillet. Je ne m'en suis pas aperçu, et personne ne me l'a signalé : le contenu s'affichait normalement, il arrivait simplement sans effet. Un défaut qui ne retire rien ne se remarque pas.

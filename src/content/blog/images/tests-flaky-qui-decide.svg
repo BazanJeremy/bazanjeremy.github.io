@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <rect width="1200" height="440" fill="#161b22"/>
+  <g fill="none" stroke="#4cbf88" stroke-width="1.5">
+    <circle cx="1090" cy="440" r="150" opacity=".3"/>
+    <circle cx="1090" cy="440" r="240" opacity=".22"/>
+    <circle cx="1090" cy="440" r="340" opacity=".15"/>
+    <circle cx="1090" cy="440" r="450" opacity=".1"/>
+    <circle cx="1090" cy="440" r="570" opacity=".06"/>
+  </g>
+  <g transform="translate(600 206) rotate(-10) scale(1.75)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="matrix(.866 .5 0 1 -43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#4cbf88"/><path d="M-24 3L-7 21 25-19" fill="none" stroke="#08130d"/></g>
+    <g transform="matrix(.866 -.5 0 1 43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#3a444e"/><path d="M-20-20L20 20M20-20L-20 20" fill="none" stroke="#e6edf3"/></g>
+    <g transform="matrix(.866 .5 -.866 .5 0 -50)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#e6edf3"/><path d="M-19-14a19 19 0 1 1 28.500 16.500C1 8 0 12 0 17M0 35v.01" fill="none" stroke="#08130d"/></g>
+  </g>
+  <g transform="translate(262 262) rotate(22) scale(1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="matrix(.866 .5 0 1 -43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#3a444e"/><path d="M-20-20L20 20M20-20L-20 20" fill="none" stroke="#e6edf3"/></g>
+    <g transform="matrix(.866 -.5 0 1 43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#e6edf3"/><path d="M-19-14a19 19 0 1 1 28.500 16.500C1 8 0 12 0 17M0 35v.01" fill="none" stroke="#08130d"/></g>
+    <g transform="matrix(.866 .5 -.866 .5 0 -50)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#4cbf88"/><path d="M-24 3L-7 21 25-19" fill="none" stroke="#08130d"/></g>
+  </g>
+  <g transform="translate(944 190) rotate(16) scale(1)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="matrix(.866 .5 0 1 -43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#e6edf3"/><path d="M-19-14a19 19 0 1 1 28.500 16.500C1 8 0 12 0 17M0 35v.01" fill="none" stroke="#08130d"/></g>
+    <g transform="matrix(.866 -.5 0 1 43.300 25)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#4cbf88"/><path d="M-24 3L-7 21 25-19" fill="none" stroke="#08130d"/></g>
+    <g transform="matrix(.866 .5 -.866 .5 0 -50)"><rect x="-48" y="-48" width="96" height="96" rx="15" fill="#3a444e"/><path d="M-20-20L20 20M20-20L-20 20" fill="none" stroke="#e6edf3"/></g>
+  </g>
+  <g fill="none" stroke="#4cbf88" stroke-width="8" stroke-linecap="round">
+    <path d="M376 128Q392 74 440 46M350 92Q362 58 388 34M800 330Q776 376 736 398M836 352Q820 382 794 404"/>
+    <path d="M144 214Q146 176 170 150M1062 236Q1062 272 1040 298" opacity=".6"/>
+  </g>
+</svg>

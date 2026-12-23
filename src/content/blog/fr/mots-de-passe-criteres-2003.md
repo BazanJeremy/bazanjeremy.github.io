@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un vieil ordinateur dont l'écran affiche un cadenas et un mot de passe masqué. Autour, cinq pense-bêtes : le même mot de passe sur chacun, avec un trait de plus à chaque fois.](../images/mots-de-passe-criteres-2003.svg)
+
 Une majuscule, un chiffre, un caractère spécial. Renouvellement tous les 90 jours.
 
 Ce critère d'acceptation, je l'ai croisé sur la plupart des applications que j'ai testées. Il rassure tout le monde : le product owner, l'auditeur, l'utilisateur qui a l'impression de bien faire. Un seul problème — la source qui l'a inspiré l'a enterré.

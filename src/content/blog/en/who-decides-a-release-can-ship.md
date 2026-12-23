@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A rocket on its launch pad, still held by one chain. Of the two padlocks, the green one is open and its chain has dropped; the white one is still locked.](../images/qui-decide-release-peut-partir.svg)
+
 In every team, there is a moment when someone says "okay, we can ship". That
 moment is almost never documented. You look at the test report, glance at the
 coverage dashboard, and remember that a certain test has been failing one run in

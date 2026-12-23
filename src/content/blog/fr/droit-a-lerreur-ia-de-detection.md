@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un détecteur de fumée qui sonne au plafond. À gauche, un grille-pain d'où s'échappe un filet de fumée ; à droite, une grande flamme verte dans une poêle.](../images/droit-a-lerreur-ia-de-detection.svg)
+
 anomaly-sentinel n'est né ni d'un incident ni d'une demande client. Il est né
 d'une question qui m'est restée au fil de mes lectures et de ma veille. Des
 classifieurs d'anomalies à base de LLM arrivent dans des secteurs où un faux

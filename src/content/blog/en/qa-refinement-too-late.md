@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A station platform. A figure runs, magnifying glass in hand, after a train that is already leaving. Behind them, the clock.](../images/qa-refinement-trop-tard.svg)
+
 When I took my current role, the function did not exist. I was the company's first QA engineer. The team staffed up to seven people afterwards, but at the start there was nothing — and above all, nobody had decided at what point a QA entered the cycle.
 
 It is a question you stop asking once the answer is inherited. QA comes in at refinement, because that is where it came in last year.

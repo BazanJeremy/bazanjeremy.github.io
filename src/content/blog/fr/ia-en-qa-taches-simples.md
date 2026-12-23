@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un petit robot souriant, crayon en main, devant une liste à cocher. Trois cases sont cochées ; la pointe du crayon s'arrête sur la quatrième, vide et tracée en pointillés.](../images/ia-en-qa-taches-simples.svg)
+
 *Relecture d'US contre la DOR, documentation : le ROI le plus rapide de l'IA n'est pas là où on le cherche.*
 
 Les conversations sur l'IA en QA vont vite au spectaculaire : suites de tests auto-générées, agents autonomes de bout en bout. Sur le terrain, le retour sur investissement le plus rapide se joue ailleurs — sur des tâches simples, répétitives, et pourtant chronophages. Deux exemples vécus : la relecture d'une US contre la Definition of Ready, et la documentation.

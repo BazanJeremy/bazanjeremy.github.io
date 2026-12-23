@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A big green button under a mouse pointer that has just clicked. Its cable lies on the floor, unplugged, far from the wall socket.](../images/le-bouton-ne-marche-pas.svg)
+
 A few days ago I wrote that the QA who arrives at refinement is already too late, and that I had chosen to move up to framing. That is one door into the cycle.
 
 There is a second one, and we watch it far less closely: the one problems come back through.

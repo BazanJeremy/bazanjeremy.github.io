@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (270 tests au 23.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (319 tests au 23.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -109,7 +109,7 @@ déterministe et ne dépendre que de nous.
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
-| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, slug kebab-case et fichier homonyme. |
+| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
 | `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
 | `gate/reveal-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS de la révélation au scroll : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille, pas la règle), `.reveal` déclare bien sa timeline en longhand **dans son propre bloc**, la portée `screen` est là, et le moteur a réellement ACCEPTÉ la déclaration (CSSOM). Verrouille un défaut qui a vécu en production depuis sa mise en place sans être vu. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs. Et « un seul Tab suffit » là où Tab atteint les liens. |
@@ -782,6 +782,13 @@ Mutations exécutées le 23.12, sur les cartes des articles :
 | Dessin retiré de la carte, ou toujours le même dessin | `post-cards` rouge sur les 4 pages |
 | Titre recopié dans l'`alt` du dessin | `post-cards` rouge sur les 4 pages |
 | Un article absent de la liste EN | `post-cards` rouge sur cette page seule |
+
+Mutations exécutées le 23.12, sur le temps de lecture :
+
+| Mutation | Résultat |
+|---|---|
+| Description des dessins comptée, l'ancienne formule | `blog-contract` rouge sur `/en/blog/same-check-right-then-wrong/`, 5 min au lieu de 4 |
+| Blocs à copier comptés, page FR seulement | `blog-contract` rouge sur `/blog/wrapia-bilan-annee-ia/`, 13 min au lieu de 4 |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2

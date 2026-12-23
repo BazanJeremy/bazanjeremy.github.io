@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un quai de gare. Un personnage court, une loupe à la main, après un train qui s'en va déjà. Derrière lui, l'horloge.](../images/qa-refinement-trop-tard.svg)
+
 Quand j'ai pris mon poste actuel, la fonction n'existait pas. J'étais le premier QA engineer de l'entreprise. L'équipe s'est staffée ensuite jusqu'à sept personnes, mais au début il n'y avait rien — et surtout, personne n'avait décidé à quel moment un QA entrait dans le cycle.
 
 C'est une question qu'on ne se pose plus quand la réponse est héritée. Le QA entre au refinement, parce que c'est là qu'il entrait l'année dernière.

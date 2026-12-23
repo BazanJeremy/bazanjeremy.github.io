@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440">
+  <rect width="1200" height="440" fill="#161b22"/>
+  <g fill="none" stroke="#4cbf88" stroke-width="1.5">
+    <circle cx="1090" cy="440" r="150" opacity=".3"/>
+    <circle cx="1090" cy="440" r="240" opacity=".22"/>
+    <circle cx="1090" cy="440" r="340" opacity=".15"/>
+    <circle cx="1090" cy="440" r="450" opacity=".1"/>
+    <circle cx="1090" cy="440" r="570" opacity=".06"/>
+  </g>
+  <path d="M1200 104H738q-24 0-24 24V298q0 24 24 24H1200zM698 282h16v18h-16z" fill="#3a444e"/>
+  <path d="M714 236H1200V254H714z" fill="#3ba873"/>
+  <g fill="#4cbf88">
+    <rect x="746" y="140" width="112" height="68" rx="12"/>
+    <rect x="890" y="140" width="112" height="68" rx="12"/>
+    <rect x="1034" y="140" width="112" height="68" rx="12"/>
+  </g>
+  <circle cx="742" cy="288" r="10" fill="#3ba873"/>
+  <path d="M560 150H684M606 200H680M534 250H680M600 298H670" stroke="#3a444e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M0 340H1200V440H0z" fill="#232a2f"/>
+  <path d="M0 338H1200" stroke="#8b949e" stroke-width="7"/>
+  <path d="M0 372H1200" stroke="#4cbf88" stroke-width="7" stroke-dasharray="46 22"/>
+  <path d="M170 334V150" stroke="#3a444e" stroke-width="13"/>
+  <circle cx="170" cy="104" r="55" fill="#e6edf3" stroke="#3a444e" stroke-width="11"/>
+  <path d="M170 104V68M170 104L194 118" stroke="#08130d" stroke-width="8" stroke-linecap="round"/>
+  <g fill="none" stroke="#e6edf3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M404 178L374 250" stroke-width="34"/>
+    <path d="M410 182L446 222L486 198" stroke-width="16"/>
+    <path d="M398 178L352 186L330 226" stroke-width="16"/>
+    <path d="M378 252L424 278L412 328" stroke-width="19"/>
+    <path d="M370 252L344 296L288 298" stroke-width="19"/>
+  </g>
+  <circle cx="426" cy="130" r="24" fill="#e6edf3"/>
+  <g fill="none" stroke="#4cbf88" stroke-linecap="round">
+    <circle cx="520" cy="162" r="25" stroke-width="9"/>
+    <path d="M502 182L484 202" stroke-width="13"/>
+  </g>
+</svg>

@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T61), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **612 tests, 9 projets, tous verts** (609 passés, 3 sautés), lancés en cinq
+**État de la suite QA au 23.12 (T62), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **663 tests, 9 projets, tous verts** (660 passés, 3 sautés), lancés en cinq
 lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 270 tests, 270 passés, sortie 0** (deux lots en parallèle, 44 s) — c'est la mesure qui engage, parce que c'est
+**Ensemble bloquant : 319 tests, 319 passés, sortie 0** (deux lots en parallèle, 44 s) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -493,7 +493,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 612 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 663 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -850,7 +850,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   `sharp` 0.35.4 → 0.35.5 (donc librsvg 2.63.2), `node scripts/og-image.mjs` régénère les deux
   cartes **identiques octet pour octet** — md5 inchangés, `cmp` silencieux, 1200×630, sRGB,
   3 canaux, sans alpha, 67 et 69 KB. Le rendu ne dépend donc pas de la version de librsvg sur ce
-  SVG. (Huit images depuis T60 : relancer le script n'en change aucun octet.)
+  SVG. (32 images depuis T62 : relancer le script n'en change aucun octet.)
   ⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : le build ne l'appelle
   jamais, donc un `dist/` identique ne dit **rien** sur lui, et une régression de `sharp` ne se
   verrait qu'à la prochaine régénération. À refaire à chaque bump de `sharp`, en comparant les

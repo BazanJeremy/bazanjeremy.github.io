@@ -21,8 +21,9 @@ const df = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 });
 // Prose only: a fenced block is there to be copied, not read. Counting the
-// 370-line WrapIA prompt announced 13 min for 4 min of text.
-const prose = post.body?.replace(/^```.*?^```$/gms, '');
+// 370-line WrapIA prompt announced 13 min for 4 min of text. Same for an image:
+// its description must not lengthen the article for those who see it.
+const prose = post.body?.replace(/^```.*?^```$|^!\[.*?$/gms, '');
 const words = prose?.trim().split(/\s+/).length ?? 0;
 const readMin = Math.max(1, Math.round(words / 200));
 
