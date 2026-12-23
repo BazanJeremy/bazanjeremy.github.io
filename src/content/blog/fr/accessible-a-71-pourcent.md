@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un viaduc de sept arches : cinq sont construites, les deux dernières ne sont tracées qu'en pointillés. Un personnage blanc, bras écartés, est arrêté au bord du vide ; sur l'autre rive, un drapeau vert.](../images/accessible-a-71-pourcent.svg)
+
 Le 4 juin 2026, le tribunal judiciaire de Caen, saisi en référé, a ordonné à une
 grande enseigne de rendre son site et son application pleinement accessibles aux
 personnes handicapées, dans un délai de six mois et sous astreinte. L'enseigne

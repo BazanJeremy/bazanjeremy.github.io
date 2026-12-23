@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Un gros bouton vert sous un pointeur de souris qui vient de cliquer. Son câble traîne par terre, débranché, loin de la prise murale.](../images/le-bouton-ne-marche-pas.svg)
+
 Il y a quelques jours, j'écrivais que le QA qui arrive au refinement arrive déjà trop tard, et que j'avais choisi de remonter au cadrage. C'est une porte du cycle.
 
 Il y en a une deuxième, et on la surveille beaucoup moins : celle par laquelle les problèmes reviennent.

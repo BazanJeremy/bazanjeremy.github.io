@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A chest in chains, held shut by seven padlocks: six grey ones and, in the centre, a very large green one. On either side, young potato plants.](../images/de-zero-regle-a-la-regle-de-trop.svg)
+
 On 15 September, the evaluation company Vals AI shared an account of an
 experiment: GPT-6 Astra, OpenAI's latest model, played 141 hours of Minecraft
 live, driving nothing but the screen, the keyboard and the mouse. The model got

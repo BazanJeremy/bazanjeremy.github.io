@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A small smiling robot, pencil in hand, in front of a checklist. Three boxes are ticked; the tip of the pencil has stopped on the fourth, empty and drawn as a dashed line.](../images/ia-en-qa-taches-simples.svg)
+
 *Reviewing a user story against the DOR, writing documentation: the fastest ROI on AI is not where people look for it.*
 
 Conversations about AI in QA rush to the spectacular: auto-generated test suites, autonomous end-to-end agents. On the ground, the fastest return on investment is elsewhere — on tasks that are simple, repetitive, and yet time-consuming. Two examples from my own practice: reviewing a user story against the Definition of Ready, and documentation.

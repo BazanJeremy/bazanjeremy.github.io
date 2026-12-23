@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Seven grey and green gears, each driving the next. After the last one, a large white four-pointed star and two small green ones.](../images/deterministe-dabord-ia-ou-elle-apporte.svg)
+
 I have published seven QA × AI tools. Rereading them, I realised I had taken the same architecture decision seven times over, without ever having stated it: **the LLM is allowed to decide nothing.**
 
 The first time, it was a design accident. The times after that, it became a method. Here is what I learned from it, including what it costs.

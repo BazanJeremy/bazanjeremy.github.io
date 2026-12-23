@@ -41,6 +41,7 @@ export interface Dictionary {
     readonly id: string;
     readonly index_title: string;
     readonly index_description: string;
+    readonly reading_time: string;
     /** Nom accessible de la région défilable qui enveloppe chaque tableau. */
     readonly table_aria: string;
   };

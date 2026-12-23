@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Three dice thrown in the air. No pips on their faces: a check mark, a cross and a question mark.](../images/tests-flaky-qui-decide.svg)
+
 A flaky test fails, then passes on the next run, without a single line of code moving in between. From a distance the incident looks minor: one test out of hundreds, a job to restart, move on.
 
 The real cost lies elsewhere. It falls on the signal.

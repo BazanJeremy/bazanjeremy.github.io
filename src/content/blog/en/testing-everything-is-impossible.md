@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A torch lights part of a wall of dots: those in the beam are green, the others stay grey.](../images/tout-tester-est-impossible.svg)
+
 Before a release, the question comes up sooner or later: "Have we tested
 everything?"
 

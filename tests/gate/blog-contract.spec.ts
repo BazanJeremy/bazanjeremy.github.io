@@ -14,6 +14,7 @@
  *    porte le même nom que le slug.
  */
 import { test, expect } from '@playwright/test';
+import { dict } from '../fixtures/i18n.ts';
 import { articles } from '../fixtures/pages.ts';
 
 test.describe('Contrat des articles', () => {
@@ -79,6 +80,20 @@ test.describe('Contrat des articles', () => {
     // tous les deux de la même façon, et la boucle ci-dessus resterait verte.
     const witness = articles.find((a) => a.slug === 'wrapia-bilan-annee-ia');
     expect(witness?.date, 'cet article est arrivé sur main le 23.12.2026').toBe('2026-12-23');
+  });
+
+  test('le temps de lecture ne compte que le texte lu', async ({ page }) => {
+    // Faux deux fois : un prompt à copier annonçait 13 min pour 4 min de texte,
+    // puis la description d'un dessin a fait passer un article de 4 à 5 min.
+    const bad: string[] = [];
+    for (const a of articles) {
+      await page.goto(a.path, { waitUntil: 'domcontentloaded' });
+      const unit = dict[a.lang].blog.reading_time;
+      const shown = await page.getByText(new RegExp(`^\\d+ ${unit}$`)).innerText();
+      const expected = `${Math.max(1, Math.round(a.words / 200))} ${unit}`; // 200 mots par minute
+      if (shown !== expected) bad.push(`${a.path} : affiche « ${shown} », attendu « ${expected} »`);
+    }
+    expect(bad, bad.length ? `Temps de lecture faux :\n  ${bad.join('\n  ')}` : '').toEqual([]);
   });
 
   test('les slugs sont en kebab-case strict et le fichier porte le même nom', () => {

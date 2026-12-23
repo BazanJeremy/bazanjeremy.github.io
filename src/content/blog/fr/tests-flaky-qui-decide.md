@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Trois dés lancés en l'air. Sur leurs faces, pas de points : une coche, une croix et un point d'interrogation.](../images/tests-flaky-qui-decide.svg)
+
 Un test flaky échoue, puis repasse au run suivant, sans qu'une ligne de code ait bougé entre les deux. Vu de loin, l'incident paraît mineur : un test sur des centaines, un job à relancer, on passe à autre chose.
 
 Le coût réel est ailleurs. Il porte sur le signal.

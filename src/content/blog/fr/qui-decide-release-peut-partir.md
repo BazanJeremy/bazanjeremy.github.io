@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Une fusée sur son pas de tir, encore retenue par une chaîne. Des deux cadenas, le vert est ouvert et sa chaîne est tombée ; le blanc est toujours fermé.](../images/qui-decide-release-peut-partir.svg)
+
 Il y a un moment, dans chaque équipe, où quelqu'un dit « c'est bon, on peut
 sortir ». Ce moment n'est presque jamais documenté. On regarde le rapport de
 tests, on jette un œil au tableau de bord de couverture, et on se souvient que tel

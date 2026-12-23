@@ -29,6 +29,8 @@ export interface Article {
   readonly linkedin?: string;
   /** Le dessin de l'article, relatif à la racine du dépôt, s'il en a un. */
   readonly drawing?: string;
+  /** Mots du corps qu'on lit : ni bloc à copier, ni description d'image. */
+  readonly words: number;
   readonly draft: boolean;
   /** URL servie, slash final compris. */
   readonly path: string;
@@ -102,6 +104,17 @@ function readArrivalDays(): Map<string, string> {
   return days;
 }
 
+/** Compté ligne à ligne : un autre chemin que l'expression du gabarit d'article. */
+function countReadWords(raw: string): number {
+  let fenced = false;
+  let words = 0;
+  for (const line of raw.replace(/\r\n/g, '\n').replace(/^---\n[\s\S]*?\n---/, '').split('\n')) {
+    if (line.startsWith('```')) fenced = !fenced;
+    else if (!fenced && !line.startsWith('![')) words += line.split(/\s+/).filter(Boolean).length;
+  }
+  return words;
+}
+
 function readArticles(): Article[] {
   const arrivalDays = readArrivalDays();
   const today = new Date().toLocaleDateString('sv'); // article pas encore commité
@@ -129,6 +142,7 @@ function readArticles(): Article[] {
         excerpt: fm.excerpt ?? '',
         linkedin: fm.linkedin || undefined,
         drawing: drawing && `src/content/blog/images/${drawing}`,
+        words: countReadWords(raw),
         draft,
         path: `${base}${slug}/`,
       });

@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![An old computer whose screen shows a padlock and a masked password. Around it, five sticky notes: the same password on each, with one more tally mark every time.](../images/mots-de-passe-criteres-2003.svg)
+
 One uppercase letter, one digit, one special character. Renewal every 90 days.
 
 I have come across this acceptance criterion on most of the applications I have tested. It reassures everyone: the product owner, the auditor, the user who feels they are doing the right thing. Just one problem — the source that inspired it has buried it.

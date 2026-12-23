@@ -10,6 +10,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![Two hanging light bulbs carrying the same tag, marked with a cross. The left one is dead, its filament broken; the right one is lit.](../images/meme-verification-raison-puis-tort.svg)
+
 My site has an animation: sections fade in as you scroll down the page. At least, that was the plan.
 
 It never worked. Not a single day since the site went live in mid-July. I did not notice, and nobody told me: the content displayed normally, it simply arrived without the effect. A defect that takes nothing away goes unnoticed.
