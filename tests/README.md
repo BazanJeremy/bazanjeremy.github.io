@@ -862,15 +862,20 @@ existe. S'il échoue, `build` ne tourne pas (il porte `needs: gate`), donc rien
 n'est téléversé, donc `deploy` ne peut pas s'exécuter faute d'artefact. Aucune
 condition `if:` à mal écrire, aucun moyen de déployer des octets non testés.
 
-**Pourquoi un job séparé et non les tests dans `build`.** `withastro/action@v3`
-installe, construit et téléverse en une seule étape, sans point d'insertion. Le
-remplacer par ses étapes internes n'est pas la traduction 1:1 qu'on croit —
-mesuré, il utilise `setup-node@v7`, `upload-pages-artifact@v5` et un cache de
-build Astro via `actions/cache@v6` : on reprendrait la maintenance de trois
-choses. Or le job `build` complet prend **15 secondes** (mesuré), et le gate doit
-de toute façon construire son propre `dist/` pour le servir. Payer un build de
-plus coûte moins cher que posséder les entrailles de l'action, qui reste donc
-**intacte**.
+**Pourquoi un job séparé et non les tests dans `build`.** `withastro/action`
+installe, construit et téléverse en une seule étape, sans point d'insertion. La
+remplacer par ses étapes internes n'est pas la traduction 1:1 qu'on croit : elle
+enchaîne `setup-node`, `upload-pages-artifact` et un cache de build Astro, et on
+reprendrait la maintenance de trois choses. Or le job `build` complet prend
+**15 secondes** (mesuré), et le gate doit de toute façon construire son propre
+`dist/` pour le servir. Payer un build de plus coûte moins cher que posséder les
+entrailles de l'action, qui reste donc **intacte**.
+
+**Son cache de build est coupé (`cache: "false"` dans `deploy.yml`).** Actif par
+défaut, il porterait d'un déploiement à l'autre le cache de contenu du piège
+décrit plus haut. Le gate construit sans lui : un plugin Markdown modifié serait
+donc testé par le gate et absent de la production. Mesuré en T66, détail dans
+`CLAUDE.md`.
 
 `pr.yml` et le job `gate` ont leurs **propres groupes de concurrence**, jamais
 `pages` : partager le groupe de déploiement mettrait les runs de test en file
