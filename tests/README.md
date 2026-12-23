@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (204 tests)
+npm run test:gate     # le sous-ensemble bloquant seulement (253 tests au 23.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -105,7 +105,7 @@ déterministe et ne dépendre que de nous.
 |---|---|---|
 | `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur les 26 pages (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur les 22 articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
 | `gate/links-anchors` | P moy-haute × I haut | Ancres mortes y compris inter-pages ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
-| `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **trois surfaces indépendantes** : texte rendu et attributs visibles des 26 pages, URLs réellement produites, et **valeurs** des dictionnaires i18n. Règle qui a déjà échappé deux fois. |
+| `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **par locale**, `og:locale`, titres uniques, les trois `hreflang`. |
@@ -115,7 +115,7 @@ déterministe et ne dépendre que de nous.
 | `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur les 26 pages (`best-practice` exclu : opinion d'outil, pas critère de conformité). Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un nœud dont il refuse de trancher le contraste n'est toléré que dans le Hero ou le header translucide. Ferme le seul contrôle manuel que la suite ne reprenait pas. |
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
-| `invariants/assets` | P basse × I moyen | Polices présentes, preloads avec `crossorigin`, contrat des PNG Open Graph lu dans l'en-tête IHDR. |
+| `invariants/assets` | P basse × I moyen | Polices présentes, preloads avec `crossorigin`, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
 | `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. |
 
 Détail important de `vocabulary` : il scanne les **valeurs** des dictionnaires
@@ -124,6 +124,11 @@ copy publiée — et l'un des noms de clé existants est précisément un mot de
 liste rouge, au même titre qu'un nom de composant du dépôt, qui est du code et
 non du texte publié. Scanner les clés rendrait la suite rouge dès le premier
 jour sans aucun défaut.
+
+Et le texte d'un `<details>` fermé n'est pas dans `innerText` (mesuré le 23.12) :
+le scan des pages ne voit donc pas le prompt replié de l'article WrapIA. C'est le
+scan des fichiers `.txt` servis, où le build extrait ce même prompt, qui le
+couvre.
 
 ### NUIT — cron, jamais bloquant
 
@@ -731,6 +736,13 @@ dernière a corrigé l'assertion au lieu de la confirmer :
 | `background-image` (data-URI) sur `.section-alt` | rouge sur le **motif nouveau** `bgImage`, qui n'est ni `bgGradient` ni `imgNode` : la carte des motifs n'est pas décorative |
 | Page stylée mais vidée de son `<body>` | rouge sur les deux garde-fous à la fois (`contrastePasses: 0`, `inapplicable: true`) |
 | Feuille `_astro/*.css` coupée (`route.abort`), navigation en `domcontentloaded` | **passe** — et c'est la mutation qui a corrigé l'énoncé, voir le piège ci-dessous. axe rend 0 violation et 85 nœuds conformes sur une page non stylée. `gotoStyled`, lui, échoue bien dans le même scénario. |
+
+Mutations exécutées le 23.12, sur les deux surfaces ajoutées :
+
+| Mutation | Résultat |
+|---|---|
+| Suppression, dans `dist/`, d'un `.txt` lié par un article | `invariants/assets` rouge, en nommant le fichier — l'ancien motif ignorait ce lien, écrit avec l'URL absolue du site |
+| Mot interdit ajouté à la fin d'un `.txt` de `dist/` | `vocabulary` rouge sur les fichiers texte servis |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2
