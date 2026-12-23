@@ -62,9 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T56), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **587 tests, 9 projets**. **Ensemble bloquant : 253 tests, 253 passés,
-sortie 0** (deux lots en parallèle, 51 s et 29 s) — c'est la mesure qui engage, parce que c'est
+**État de la suite QA au 23.12 (T57), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **587 tests, 9 projets, tous verts** (584 passés, 3 sautés), lancés en cinq
+lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
+**Ensemble bloquant : 253 tests, 253 passés, sortie 0** (deux lots en parallèle, 39 s) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -292,7 +293,8 @@ qu'une session fraîche refera sinon à ses frais.
   `website`) — l'ancien test ne voyait ni les 21 autres articles ni la régression inverse.
   Le point laissé ouvert ici — `article:published_time` / `article:modified_time`, que
   `og:type: article` appelle normalement — est **tranché en T33** : `published_time` est servi
-  sur les 22 articles, dérivé du `date` du frontmatter ; `modified_time` **n'est délibérément
+  sur les 22 articles, dérivé de la date de l'article (le frontmatter, ou depuis T57 le commit qui
+  a ajouté le fichier, qu'un reformatage ne déplace pas) ; `modified_time` **n'est délibérément
   pas servi**, et une assertion le verrouille sur les 26 pages. Motif mesuré : les 22 articles
   portent exactement 9 champs de frontmatter et le schéma n'en a aucun pour une date de
   modification, donc la dériver de `date` affirmerait une modification inconnue, et la tirer du
@@ -418,7 +420,7 @@ renvois manquaient.
 ⚠️ **Ces deux paragraphes sont restés en « Point ouvert » après leur fermeture** (constaté le
 12.10 : T34 et T35 étaient mergées et déployées, et ce fichier disait encore « non réécrit » et
 « ne rien changer sans son arbitrage » — une session fraîche l'aurait lu comme l'état courant).
-C'est la même accumulation que la règle « compter les lignes ouvertes » décrit pour le journal,
+C'est la même accumulation que celle des lignes ouvertes du journal (voir « Workflow Git »),
 mais ici **aucune commande ne la vérifiait** : le `grep -c "🔄 PR ouverte"` ne regarde que
 `docs/JOURNAL.md`. À relancer avant tout `/clear`, en plus de celui du journal :
 
@@ -465,23 +467,17 @@ cause reste inconnue**, et c'est la garde qui compte, pas son explication. Deux 
 désormais : relire la branche dans la commande du `git add`, et la protection de `main`, qui
 refuserait le push.
 
-**La ligne d'avancement qu'on ajoute dans une PR (dans `docs/JOURNAL.md`) est périmée dès le merge** : elle
-décrit son propre état d'avant, donc elle reste sur « PR ouverte, à merger ». C'est ce
-qui a produit #36, #37, #38 et #42. À fermer soit dans la PR suivante, soit par un
-`docs(handoff)` dédié — et à relire **avant tout `/clear`**, puisque ce fichier est la
-seule continuité.
-⚠️ **Compter les lignes ouvertes, ne pas regarder seulement la dernière.** Observé le 09.10 : T31
-a été ajoutée dans la PR suivante **sans** que T30 soit fermée, donc deux lignes périmées se sont
-accumulées alors que la règle ci-dessus était déjà écrite. Elle dit quoi faire, pas comment le
-vérifier. La vérification tient en une commande, à lancer avant d'ajouter une ligne **et** avant
-tout `/clear` :
+**La ligne d'avancement s'écrit dans la PR, directement dans son état d'après merge** (depuis T57,
+sur une remarque de Jérémy : « pas de handoff ? »). Elle n'arrive sur `main` qu'avec le merge, donc
+elle y est vraie dès le premier instant et aucune PR de fermeture n'est nécessaire. Avant, elle
+disait « PR ouverte, à merger », devenait fausse au merge et coûtait une PR de plus (#36, #37, #38,
+#42, #103, #106). Ce qui ne se mesure qu'après le merge (déploiement, test de production) ne s'y
+écrit pas comme fait : `gh run list --workflow=deploy.yml --limit 3` le donne. Contrôle avant tout
+`/clear`, résultat attendu `0` :
 
 ```bash
 grep -c "🔄 PR ouverte" docs/JOURNAL.md
 ```
-
-Le résultat attendu est `0` avant un `/clear`, et au plus `1` pendant une PR en cours — celle
-qu'on vient d'ouvrir.
 
 **Langue des commits : le français est accepté** (Jérémy, 19.09 — l'ancienne règle « anglais »
 n'est plus impérative). Quand Jérémy fournit un message de commit, l'utiliser **pour le commit**,
@@ -508,8 +504,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   défauts inexistants. À refaire après tout changement de spec lisant du style, et après tout
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
-- **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le nom doit
-  rester `BaseLayout.kN40u8wd.css`, **19 171 octets** (il valait `DPDLS9i_` jusqu'à T27 — +81
+- **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le hash doit
+  rester `kN40u8wd`, **19 171 octets**, dans un fichier nommé `posts.kN40u8wd.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
@@ -518,7 +514,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   `BaseLayout`. Diff par règle : **264 avant, 267 après** — trois ajoutées (bloc `` ```text ``,
   `summary`, `details` ouvert), `.prose h2` modifiée (`scroll-margin-top`). Le préfixe ne dit
   rien du style : construit **sans** `src/pages/wrapia-2026-[lang].txt.ts`, il redevient
-  `_astro_content` à contenu de feuille identique. Donc neutraliser ce nom avant de comparer
+  `_astro_content` à contenu de feuille identique, et T57 l'a encore changé (`posts`, à cause de
+  `src/posts.ts`) sans toucher un octet. Donc neutraliser ce nom avant de comparer
   les pages de deux builds, sinon **toutes** ressortent différentes.
   ⚠️ **T54 : +18 octets, une règle morte venue d'un mot d'article.** À l'ajout de la paire
   « qui vérifie le vérificateur », `Cdcq06J1` → `Bkfsm2wt`, 18 949 → 18 967. Diff par règle :
@@ -732,9 +729,14 @@ Vaut aussi pour les commentaires de PR et les issues.
   dans `dist/`. **Cause INCONNUE**, donc, et surtout pas un défaut du site —
 
   ```bash
-  python -m http.server 4399 --directory dist
+  python -c "import functools, http.server as h; h.ThreadingHTTPServer.request_queue_size = 256; h.ThreadingHTTPServer(('127.0.0.1', 4399), functools.partial(h.SimpleHTTPRequestHandler, directory='dist')).serve_forever()"
   PW_NO_SERVER=1 PW_BASE_URL=http://127.0.0.1:4399 npx playwright test --project=gate-firefox
   ```
+
+  ⚠️ **Cette commande remplace `python -m http.server`, qui refuse lui aussi des connexions**
+  (mesuré le 23.12, sur Chromium à 6 workers : `ERR_CONNECTION_REFUSED` dans 2 runs sur 3). Sa file
+  d'attente est de 5 : à 100 connexions simultanées il en perd 19 à 54, contre 0 avec une file de
+  256. L'ancienne commande pouvait donc produire l'erreur qu'elle devait écarter.
 
   Donc : **un rouge `gate-firefox` se vérifie contre un serveur statique avant d'accuser quoi que
   ce soit d'autre.** Ce qui est isolé, c'est « le montage `astro preview` du `webServer` » — pas
@@ -776,6 +778,13 @@ Vaut aussi pour les commentaires de PR et les issues.
   l'index du blog de l'autre langue). Le frontmatter fourni par Jérémy est souvent en
   `description` / `category` : remapper sur `excerpt` / `tag`, et ajouter `lang` +
   `translationSlug`.
+- **La date d'un article est automatique : ne pas reprendre le `date` fourni** (T57). Sans lui, le
+  site affiche le jour où le fichier est arrivé sur `main`, lu dans git par `src/posts.ts` ; en
+  local, avant tout commit, c'est aujourd'hui. L'écrire seulement pour imposer un autre jour, et
+  **avant de renommer** un article publié ou de déplacer le dossier : un nouveau chemin compte comme
+  une nouvelle arrivée. ⚠️ **Tout checkout qui construit le site porte `fetch-depth: 0`** : sur un
+  clone tronqué, l'unique commit paraît avoir ajouté tous les fichiers. Le build s'arrête alors avec
+  un message explicite, au lieu de dater ces articles du dernier merge.
 - **Le prompt WrapIA n'a qu'une source : le bloc `` ```text `` des deux articles** (T56).
   `src/pages/wrapia-2026-[lang].txt.ts` en tire les deux `.txt` au build, et le build échoue s'il
   ne trouve pas exactement un bloc : on corrige l'article, jamais un `.txt`. **Rien ne vérifie en
