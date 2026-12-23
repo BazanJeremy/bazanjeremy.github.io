@@ -505,11 +505,12 @@ Vaut aussi pour les commentaires de PR et les issues.
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le hash doit
-  rester `kN40u8wd`, **19 171 octets**, dans un fichier nommé `posts.kN40u8wd.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
+  rester `Dsqmyn48`, **19 221 octets**, dans un fichier nommé `posts.Dsqmyn48.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
-  jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, puis `Bkfsm2wt` jusqu'à T56).
+  jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, `Bkfsm2wt` jusqu'à T56, puis
+  `kN40u8wd` jusqu'à T59 — +50 octets voulus, la seule règle `.prose img`).
   ⚠️ **T56 : +204 octets voulus, et le PRÉFIXE du nom a changé aussi**, `_astro_content` →
   `BaseLayout`. Diff par règle : **264 avant, 267 après** — trois ajoutées (bloc `` ```text ``,
   `summary`, `details` ouvert), `.prose h2` modifiée (`scroll-margin-top`). Le préfixe ne dit
@@ -591,6 +592,9 @@ Vaut aussi pour les commentaires de PR et les issues.
   `cmp -l` : les deux fichiers n'ayant pas la même longueur, `cmp` annonce `EOF` et décale toutes
   les positions suivantes, donc **tous** les octets ressortent comme différents (vu le 30.09 :
   10 pages classées « écart réel » à tort, 0 une fois les `\r` retirés).
+  ⚠️ **Le SVG d'un article, lui, change de NOM** (T59) : Astro le hache d'après ses octets. Mesuré
+  sur le même dessin : `DptOKoFv` en LF, `DvFfWzLZ` en CRLF. Un build local peut donc différer de la
+  production sur la seule ligne `<img>` de ces pages : comparer les SVG après `tr -d '\r'`.
 
 ## Gotchas
 

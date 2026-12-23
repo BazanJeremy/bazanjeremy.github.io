@@ -9,6 +9,8 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
+![A disco ball with green, grey and white facets, in beams of light. Small tiles float around it; the three largest, in green, carry a question mark.](../images/wrapia-bilan-annee-ia.svg)
+
 In December, I wrote a prompt that asks an AI to tell the story of my year from our conversations. A review in the style of Spotify Wrapped, in four acts: what I do with it, what that says about me, something to laugh about, and what comes next. I called it WrapIA (IA is French for AI).
 
 I tried it on Copilot, ChatGPT and Claude. Overall, I was fine with the result. I checked nothing.

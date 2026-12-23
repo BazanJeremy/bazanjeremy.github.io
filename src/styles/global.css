@@ -363,6 +363,12 @@
     font-weight: 600;
     color: var(--color-fg);
   }
+  /* No size here: Astro writes the image dimensions, and the Tailwind base
+     already caps an image at the width of its container. */
+  .prose img {
+    margin-block: 2rem;
+    border-radius: 0.75rem;
+  }
   .prose a {
     color: var(--color-accent);
     text-decoration: underline;

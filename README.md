@@ -18,7 +18,7 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 ```text
 src/
 ├── components/     # Header, Footer, LangToggle + section components
-├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles
+├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
 ├── layouts/        # BaseLayout.astro (SEO, OG/Twitter, hreflang)
@@ -70,6 +70,18 @@ The date is automatic: leave `date` out, and the site shows the day the file rea
 `date: 2026-07-16` only to impose another day. Two cases need it: renaming a published
 article, since a new filename counts as a new arrival, and publishing an article that
 was already on `main` as a draft.
+
+An article can open with an illustration. It is one SVG for both languages, in
+`src/content/blog/images/`, named after the French slug and called from the first line
+of the body:
+
+```markdown
+![What the picture shows, in the language of the article](../images/<french-slug>.svg)
+```
+
+Draw it at 1200×440 in the palette of `global.css`, with no text inside: the same file
+serves both languages, and the vocabulary check cannot read an image. It does read the
+alternative text, which is published copy.
 
 Two rules the schema cannot catch on its own:
 
