@@ -6,6 +6,7 @@
  * article went online. A `date` written in the frontmatter wins over it.
  */
 import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { getCollection } from 'astro:content';
 import type { Locale } from './i18n/utils';
 
@@ -40,6 +41,13 @@ function arrivalDate(file = '') {
   // (the `sv` locale writes a day as YYYY-MM-DD).
   return new Date(arrivalDays.get(file) ?? new Date().toLocaleDateString('sv'));
 }
+
+/**
+ * Share image of an article with a drawing, made by `scripts/og-image.mjs`.
+ * The other articles keep the card of their language.
+ */
+export const shareImage = (slug: string) =>
+  existsSync(`public/og/${slug}.png`) ? `/og/${slug}.png` : undefined;
 
 export async function getPosts(lang: Locale) {
   const posts = await getCollection('blog', ({ data }) => data.lang === lang && !data.draft);

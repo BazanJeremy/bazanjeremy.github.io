@@ -1,8 +1,12 @@
 /**
- * Génère les cartes Open Graph / Twitter (1200×630), une par langue.
+ * Génère les images de partage Open Graph / Twitter (1200×630) : la carte du
+ * site, une par langue, et une image par article illustré.
  *
- *   node scripts/og-image.mjs          → public/og-image.png + public/og-image-en.png
+ *   node scripts/og-image.mjs          → public/og-image.png, public/og-image-en.png
+ *                                        et public/og/<slug>.png
  *   node scripts/og-image.mjs --out X  → écrit ailleurs (mise au point)
+ *
+ * À relancer quand le titre ou le dessin d'un article change.
  *
  * Rendu par `sharp`, présent dans node_modules via Astro (service d'images).
  * Ce n'est pas une dépendance déclarée du projet : le script est un outil de
@@ -15,6 +19,8 @@
  * n'avait pas été versionné. La géométrie du texte, elle, reprend les mesures
  * de l'image d'origine au pixel près.
  */
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import sharp from 'sharp';
 
 const W = 1200;
@@ -125,15 +131,92 @@ function svg(locale) {
 </svg>`;
 }
 
+/**
+ * Les articles qui s'ouvrent sur un dessin. Rien n'est recopié ici : le dessin
+ * est celui que l'article appelle, le titre celui de son frontmatter.
+ */
+function illustratedArticles() {
+  const root = 'src/content/blog';
+  return ['fr', 'en'].flatMap((lang) =>
+    readdirSync(`${root}/${lang}`).flatMap((file) => {
+      const source = readFileSync(`${root}/${lang}/${file}`, 'utf8');
+      const name = source.match(/^!\[.*\]\(\.\.\/images\/(.+\.svg)\)/m)?.[1];
+      if (!name || /^draft: true/m.test(source)) return [];
+      const title = source.match(/^title: (.*?)\r?$/m)[1];
+      return {
+        slug: file.replace(/\.md$/, ''),
+        title: title.startsWith('"') ? JSON.parse(title) : title,
+        // CRLF : l'empreinte doit être la même sous Windows et en CI.
+        drawing: readFileSync(`${root}/images/${name}`, 'utf8').replace(/\r\n/g, '\n'),
+      };
+    }),
+  );
+}
+
+/** Au-delà, une ligne de titre risque de sortir du cadre. */
+const MAX_LINE = 48;
+
+/** Un titre long passe sur deux lignes : après une ponctuation, sinon vers le milieu. */
+function titleLines(title) {
+  if (title.length <= MAX_LINE) return [title];
+  const words = title.split(' ');
+  const splits = words
+    .map((_, i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')])
+    .filter((lines) => lines.every((line) => /^[^?!:;»]/.test(line) && line.length <= MAX_LINE));
+  if (!splits.length) throw new Error(`Titre trop long pour l'image : ${title}`);
+  const cost = ([first, second]) =>
+    Math.max(first.length, second.length) + (/[.,:;?!»]$/.test(first) ? 0 : MAX_LINE);
+  return splits.reduce((best, split) => (cost(split) < cost(best) ? split : best));
+}
+
+/** Le dessin (1200×440), puis le titre et l'adresse du site. */
+function articleSvg({ title, drawing }) {
+  const lines = titleLines(title);
+  const text = lines
+    .map(
+      (line, i) =>
+        `<text x="64" y="${(lines.length === 1 ? 535 : 505) + i * 56}" font-family="${SANS}" font-size="45" font-weight="700" fill="${COLOR.fg}">${escape(line)}</text>`,
+    )
+    .join('\n  ');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="${COLOR.bg}" />
+  ${drawing}
+  <rect y="440" width="${W}" height="4" fill="${COLOR.accent}" />
+  ${text}
+  <text x="64" y="608" font-family="${MONO}" font-size="21" letter-spacing="1" fill="${COLOR.muted}">${LOCALES.fr.footLeft}</text>
+</svg>`;
+}
+
+/**
+ * Le titre est incrusté dans les pixels, où rien ne peut le relire. L'empreinte
+ * du titre et du dessin va donc dans les métadonnées du PNG : c'est par elle que
+ * `invariants/og-copy` voit qu'une image est périmée. Une empreinte et non le
+ * titre, parce que ces métadonnées perdent les accents.
+ */
+const fingerprint = ({ title, drawing }) =>
+  createHash('sha256').update(`${title}\n${drawing}`).digest('hex');
+
 const outDir = process.argv.includes('--out')
   ? process.argv[process.argv.indexOf('--out') + 1]
   : 'public';
 
+const render = (source) =>
+  sharp(Buffer.from(source))
+    .flatten({ background: COLOR.bg }) // PNG sRGB sans canal alpha, comme l'original
+    .png({ compressionLevel: 9, palette: false });
+
 for (const locale of Object.keys(LOCALES)) {
   const target = `${outDir}/${LOCALES[locale].file}`;
-  await sharp(Buffer.from(svg(locale)))
-    .flatten({ background: COLOR.bg }) // PNG sRGB sans canal alpha, comme l'original
-    .png({ compressionLevel: 9, palette: false })
+  await render(svg(locale)).toFile(target);
+  console.log(`écrit ${target}`);
+}
+
+mkdirSync(`${outDir}/og`, { recursive: true });
+for (const article of illustratedArticles()) {
+  const target = `${outDir}/og/${article.slug}.png`;
+  await render(articleSvg(article))
+    .withExif({ IFD0: { ImageDescription: fingerprint(article) } })
     .toFile(target);
   console.log(`écrit ${target}`);
 }

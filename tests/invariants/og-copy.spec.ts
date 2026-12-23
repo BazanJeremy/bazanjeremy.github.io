@@ -13,21 +13,28 @@
  * Cette spec scanne la COPY DU GÉNÉRATEUR, `scripts/og-image.mjs`, qui porte le
  * texte et la mise en page. C'est le seul endroit lisible par une machine.
  *
- * CE QUE ÇA NE PROUVE PAS, et qui doit rester dit : que les PNG commités
- * correspondent au script. Le générateur est lancé à la main, jamais par le
- * build. Un PNG retouché ou régénéré depuis une version antérieure du script
- * passerait ce test. La seule parade serait de régénérer et comparer, ce qui
- * exige `sharp` — présent via Astro mais non déclaré — et des polices système
- * identiques. Hors périmètre : on ferme le trou par lequel la fuite a eu lieu,
- * pas tous les trous imaginables.
+ * L'image d'un article illustré incruste son titre, que `gate/vocabulary` lit
+ * déjà sur la page. Reste à savoir si l'image porte bien le titre actuel : le
+ * générateur y écrit l'empreinte du titre et du dessin, recalculée ici.
+ *
+ * CE QUE ÇA NE PROUVE PAS, et qui doit rester dit : que les deux cartes
+ * commitées correspondent au script. Le générateur est lancé à la main, jamais
+ * par le build. Un PNG retouché ou régénéré depuis une version antérieure du
+ * script passerait ce test. La seule parade serait de régénérer et comparer, ce
+ * qui exige `sharp` — présent via Astro mais non déclaré — et des polices
+ * système identiques. Hors périmètre : on ferme le trou par lequel la fuite a
+ * eu lieu, pas tous les trous imaginables.
  */
 import { test, expect } from '@playwright/test';
-import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from '../fixtures/paths.ts';
+import { articles } from '../fixtures/pages.ts';
 import { scan, formatFindings, type Finding } from '../helpers/vocabulary.ts';
 
 const GENERATOR = 'scripts/og-image.mjs';
+const illustrated = articles.filter((a) => a.drawing);
 
 test.describe('Copy des cartes Open Graph', () => {
   test('le générateur existe toujours à l\'emplacement attendu', () => {
@@ -81,4 +88,25 @@ test.describe('Copy des cartes Open Graph', () => {
       expect(src, `${GENERATOR} ne mentionne plus ${name}`).toContain(name);
     }
   });
+
+  test('chaque article illustré a son image, et aucune autre ne traîne', () => {
+    expect(
+      readdirSync(join(repoRoot, 'public', 'og')).sort(),
+      `public/og ne correspond pas aux articles illustrés : relancer \`node ${GENERATOR}\`, ` +
+        `et supprimer l'image d'un article renommé ou sans dessin`,
+    ).toEqual(illustrated.map((a) => `${a.slug}.png`).sort());
+  });
+
+  for (const a of illustrated) {
+    test(`l'image de ${a.path} porte le titre et le dessin actuels`, () => {
+      const drawing = readFileSync(join(repoRoot, a.drawing!), 'utf8').replace(/\r\n/g, '\n');
+      const expected = createHash('sha256').update(`${a.title}\n${drawing}`).digest('hex');
+      const png = readFileSync(join(repoRoot, 'public', 'og', `${a.slug}.png`), 'latin1');
+      expect(
+        png.includes(expected),
+        `public/og/${a.slug}.png est périmée : le titre ou le dessin de l'article a changé ` +
+          `depuis. Relancer \`node ${GENERATOR}\``,
+      ).toBe(true);
+    });
+  }
 });

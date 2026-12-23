@@ -27,6 +27,8 @@ export interface Article {
   readonly tag: string;
   readonly excerpt: string;
   readonly linkedin?: string;
+  /** Le dessin de l'article, relatif à la racine du dépôt, s'il en a un. */
+  readonly drawing?: string;
   readonly draft: boolean;
   /** URL servie, slash final compris. */
   readonly path: string;
@@ -107,7 +109,9 @@ function readArticles(): Article[] {
   for (const lang of ['fr', 'en'] as const) {
     const dir = join(CONTENT_DIR, lang);
     for (const name of readdirSync(dir).filter((n) => n.endsWith('.md')).sort()) {
-      const fm = parseFrontmatter(readFileSync(join(dir, name), 'utf8'));
+      const raw = readFileSync(join(dir, name), 'utf8');
+      const fm = parseFrontmatter(raw);
+      const drawing = /^!\[.*\]\(\.\.\/images\/(.+\.svg)\)/m.exec(raw)?.[1];
       const stem = name.replace(/\.md$/, '');
       const slug = fm.slug ?? '';
       const draft = fm.draft === 'true';
@@ -124,6 +128,7 @@ function readArticles(): Article[] {
         tag: fm.tag ?? '',
         excerpt: fm.excerpt ?? '',
         linkedin: fm.linkedin || undefined,
+        drawing: drawing && `src/content/blog/images/${drawing}`,
         draft,
         path: `${base}${slug}/`,
       });

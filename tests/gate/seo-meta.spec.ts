@@ -8,9 +8,10 @@
  * la page s'affiche parfaitement et c'est le partage sur un réseau, ou
  * l'indexation, qui casse — donc personne ne le voit avant longtemps.
  *
- * Le cas des images Open Graph mérite une mention : `BaseLayout` choisit entre
- * deux PNG selon la locale, et le texte y est INCRUSTÉ DANS LES PIXELS. Servir
- * l'image FR sur une page EN est donc un défaut invisible à tout scan de texte.
+ * Le cas des images Open Graph mérite une mention : un article illustré a la
+ * sienne, les autres pages prennent la carte de leur langue, et le texte y est
+ * INCRUSTÉ DANS LES PIXELS. Servir l'image FR sur une page EN est donc un
+ * défaut invisible à tout scan de texte.
  */
 import { test, expect } from '@playwright/test';
 import { articles, pages } from '../fixtures/pages.ts';
@@ -30,6 +31,11 @@ const publishedByPath = new Map(
   articles.map((a) => [a.path, new Date(a.date).toISOString()]),
 );
 
+/** Image de partage des articles qui ont un dessin : une par article et par langue. */
+const shareImageByPath = new Map(
+  articles.filter((a) => a.drawing).map((a) => [a.path, `/og/${a.slug}.png`]),
+);
+
 test.describe('Métadonnées SEO et Open Graph', () => {
   for (const p of pages) {
     test(`${p.path}`, async ({ page }) => {
@@ -46,10 +52,12 @@ test.describe('Métadonnées SEO et Open Graph', () => {
       const ogUrl = await meta(page, 'meta[property="og:url"]');
       expect(ogUrl, 'og:url doit égaler la canonical').toBe(canonical);
 
-      // Image OG par locale — le texte est incrusté dans le PNG.
+      // Image OG : celle de l'article s'il a un dessin, sinon la carte de la
+      // locale. Dans les deux cas, le texte est incrusté dans le PNG.
       const ogImage = await meta(page, 'meta[property="og:image"]');
-      const expectedImage = p.lang === 'en' ? '/og-image-en.png' : '/og-image.png';
-      expect(ogImage, `l'image OG ne correspond pas à la locale ${p.lang}`).toBe(
+      const expectedImage =
+        shareImageByPath.get(p.path) ?? (p.lang === 'en' ? '/og-image-en.png' : '/og-image.png');
+      expect(ogImage, `image OG inattendue sur ${p.path}, en locale ${p.lang}`).toBe(
         `${SITE}${expectedImage}`,
       );
 

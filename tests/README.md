@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (253 tests au 23.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (266 tests au 23.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -108,7 +108,7 @@ déterministe et ne dépendre que de nous.
 | `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
-| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **par locale**, `og:locale`, titres uniques, les trois `hreflang`. |
+| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
 | `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, slug kebab-case et fichier homonyme. |
 | `gate/reveal-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS de la révélation au scroll : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille, pas la règle), `.reveal` déclare bien sa timeline en longhand **dans son propre bloc**, la portée `screen` est là, et le moteur a réellement ACCEPTÉ la déclaration (CSSOM). Verrouille un défaut qui a vécu en production depuis sa mise en place sans être vu. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs. Et « un seul Tab suffit » là où Tab atteint les liens. |
@@ -116,7 +116,7 @@ déterministe et ne dépendre que de nous.
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
 | `invariants/assets` | P basse × I moyen | Polices présentes, preloads avec `crossorigin`, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
-| `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. |
+| `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et, pour chaque article illustré, une image à jour : elle porte l'empreinte du titre et du dessin qui ont servi à la faire. |
 
 Détail important de `vocabulary` : il scanne les **valeurs** des dictionnaires
 i18n, jamais les **clés**. Une clé est de la structure, une valeur est de la
@@ -191,6 +191,8 @@ couvre.
     de texte ne peut le lire. `invariants/og-copy.spec.ts` (PR 2) scannera la
     copy du *générateur* `scripts/og-image.mjs`, ce qui ferme le trou par lequel
     la fuite a eu lieu — mais ne prouve pas que le PNG correspond au script.
+    Pour l'image d'un article, une empreinte prouve le titre et le dessin, pas la
+    mise en page.
 11. **Charge, concurrence, scan de sécurité.** Site statique sur CDN, sans code
     serveur ni entrée utilisateur.
 
@@ -759,6 +761,18 @@ Mutations exécutées le 23.12, sur les deux surfaces ajoutées :
 |---|---|
 | Suppression, dans `dist/`, d'un `.txt` lié par un article | `invariants/assets` rouge, en nommant le fichier — l'ancien motif ignorait ce lien, écrit avec l'URL absolue du site |
 | Mot interdit ajouté à la fin d'un `.txt` de `dist/` | `vocabulary` rouge sur les fichiers texte servis |
+
+Mutations exécutées le 23.12, sur l'image de partage des articles illustrés :
+
+| Mutation | Résultat |
+|---|---|
+| Titre d'un article changé sans refaire l'image | `og-copy` rouge sur cette image seule |
+| Une couleur changée dans un dessin | `og-copy` rouge sur les deux langues |
+| Image d'un article supprimée | `og-copy`, `assets` et `seo-meta` rouges : la page retombe sur la carte commune |
+| Dessin retiré d'un article, image laissée en place | `og-copy` rouge sur l'image en trop, `seo-meta` rouge sur la page qui la déclare encore |
+| Image en trop dans `public/og/` | `og-copy` rouge |
+| Gabarit EN qui ne déclare plus l'image, ou qui déclare celle de l'article FR | `seo-meta` rouge sur les 3 articles EN illustrés |
+| Image déclarée pour tous les articles | `seo-meta` rouge sur les 24 articles sans dessin |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2
