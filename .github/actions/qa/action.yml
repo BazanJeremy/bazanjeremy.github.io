@@ -134,7 +134,7 @@ runs:
     - name: Set up Node
       uses: actions/setup-node@v4
       with:
-        # Astro 7 needs >= 22.12; `withastro/action` is pinned to 22 for the
+        # Astro needs >= 22.23.4 since 7.4.2; `withastro/action` is pinned to 22 for the
         # same reason in deploy.yml.
         node-version: 22
         cache: npm
