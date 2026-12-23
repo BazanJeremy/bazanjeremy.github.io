@@ -1,6 +1,6 @@
 ---
 title: "Who checks the checker? Independence of testing meets coding agents"
-date: 2026-12-03
+date: 2026-12-01
 tag: "AI & QA"
 excerpt: "The Claude Code team described how it verifies code it says is largely written and reviewed by the agent. Read against the ISTQB syllabus, its rules are about independence of testing. Code Mode, still experimental, pushes the question further: when the agent ships bigger steps, where does the check belong?"
 lang: en

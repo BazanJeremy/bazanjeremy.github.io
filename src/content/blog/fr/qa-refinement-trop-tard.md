@@ -1,6 +1,6 @@
 ---
 title: "Le QA qui arrive au refinement arrive déjà trop tard"
-date: 2026-09-03
+date: 2026-09-04
 tag: "Pratiques QA"
 excerpt: "Quand la fonction QA n'existe pas encore, personne n'a décidé à quel moment le QA entre dans le cycle. J'ai choisi le cadrage plutôt que le refinement — ce que ça change, ce que ça coûte, et ce que ça ne règle pas."
 lang: fr

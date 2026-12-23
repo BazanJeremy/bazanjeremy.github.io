@@ -1,6 +1,6 @@
 ---
 title: "Tout tester est impossible : qui choisit ce qu'on ne teste pas ?"
-date: 2026-10-06
+date: 2026-10-05
 tag: "Pratiques QA"
 excerpt: "Le test exhaustif est impossible : c'est le deuxième principe du syllabus ISTQB, et l'automatisation ne lève pas cette limite. Il restera donc toujours des choses non testées. La vraie question est de savoir qui les a choisies : le métier, le QA ou le calendrier."
 lang: fr

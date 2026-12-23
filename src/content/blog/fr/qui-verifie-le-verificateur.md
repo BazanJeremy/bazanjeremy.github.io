@@ -1,6 +1,6 @@
 ---
 title: "Qui vérifie le vérificateur ? L'indépendance du test face aux agents de code"
-date: 2026-12-03
+date: 2026-12-01
 tag: "IA & QA"
 excerpt: "L'équipe de Claude Code a décrit comment elle vérifie un code qu'elle dit écrit et relu en grande partie par l'agent. Relues avec le syllabus ISTQB, ses règles parlent d'indépendance du test. Code Mode, encore expérimental, pousse la question plus loin : quand l'agent livre plus gros à chaque étape, où se place le contrôle ?"
 lang: fr

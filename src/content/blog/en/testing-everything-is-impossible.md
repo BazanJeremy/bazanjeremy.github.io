@@ -1,6 +1,6 @@
 ---
 title: "Testing everything is impossible: who decides what doesn't get tested?"
-date: 2026-10-06
+date: 2026-10-05
 tag: "QA practice"
 excerpt: "Exhaustive testing is impossible: it is the second principle of the ISTQB syllabus, and automation does not lift that limit. Some things will always go untested. The real question is who chose them: the business, QA or the calendar."
 lang: en
