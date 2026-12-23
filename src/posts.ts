@@ -1,5 +1,6 @@
 /**
- * Published articles of one language, newest first, each with its date.
+ * Published articles of one language, newest first, each with its date and its
+ * drawing.
  *
  * The date is the day the file reached the current branch, read from git. On
  * `main`, where each PR lands as a single squash commit, that is the day the
@@ -7,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import type { Locale } from './i18n/utils';
 
@@ -42,6 +44,15 @@ function arrivalDate(file = '') {
   return new Date(arrivalDays.get(file) ?? new Date().toLocaleDateString('sv'));
 }
 
+/** Every drawing of the blog, by path. */
+const drawings = import.meta.glob<{ default: ImageMetadata }>('./content/blog/images/*.svg', {
+  eager: true,
+});
+
+/** The drawing an article opens with, read from its own first image. */
+const drawingOf = (images: string[] = []) =>
+  drawings[(images[0] ?? '').replace('../', './content/blog/')]?.default;
+
 /**
  * Share image of an article with a drawing, made by `scripts/og-image.mjs`.
  * The other articles keep the card of their language.
@@ -55,6 +66,9 @@ export async function getPosts(lang: Locale) {
     .map((post) => ({
       ...post,
       data: { ...post.data, date: post.data.date ?? arrivalDate(post.filePath) },
+      drawing: drawingOf(post.rendered?.metadata?.imagePaths),
     }))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
+
+export type Post = Awaited<ReturnType<typeof getPosts>>[number];
