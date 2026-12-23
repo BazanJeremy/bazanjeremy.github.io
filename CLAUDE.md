@@ -62,11 +62,13 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T65), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **678 tests, 9 projets, tous verts** (675 passés, 3 sautés), lancés en cinq
-lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 324 tests, 324 passés, sortie 0** (les quatre projets de `npm run test:gate`, vrai serveur d'Astro ; 1 min 06 en T64) — c'est la mesure qui engage, parce que c'est
-celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
+**État de la suite QA au 23.12 (T67), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **896 tests, 9 projets : 891 passés, 3 sautés, 2 échoués**, lancés en cinq
+lots contre le serveur d'Astro, un serveur statique et la production. Les deux échecs sont hors de l'ensemble bloquant :
+`prod-http`, parce que les 12 pages de T67 n'étaient pas encore en ligne, et un délai dépassé de
+`gate-firefox` à la fermeture du navigateur, non reproduit (34 sur 34 au réessai), cause inconnue.
+**Ensemble bloquant : 414 tests, 414 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
+celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
@@ -493,7 +495,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 678 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 896 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -505,14 +507,15 @@ Vaut aussi pour les commentaires de PR et les issues.
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le hash doit
-  rester `BFIcMfpv`, **19 715 octets**, dans un fichier nommé `posts.BFIcMfpv.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
+  rester `CpJd8AIa`, **19 439 octets**, dans un fichier nommé `posts.CpJd8AIa.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
   jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, `Bkfsm2wt` jusqu'à T56, puis
   `kN40u8wd` jusqu'à T59 — +50 octets voulus, la seule règle `.prose img` —, `Dsqmyn48`
   jusqu'à T61 — +33 octets voulus, `.overflow-hidden` sur les cartes d'articles —, et `C3o2XvQl`
-  jusqu'à T63 — +461 octets voulus, les neuf règles des boutons de catégorie).
+  jusqu'à T63 — +461 octets voulus, les neuf règles des boutons de catégorie —, et `BFIcMfpv` jusqu'à T67 — −276 octets,
+  ces boutons étant devenus des liens).
   ⚠️ **T63 : un seul mot peut coûter 1 650 octets.** « ring », dans un commentaire de composant,
   ajoutait `.ring` et toutes ses propriétés `@property` ; `filter`, en clé de dictionnaire, faisait
   de même. Dans `src/`, ces mots-là s'évitent aussi dans les commentaires et les clés.
@@ -565,7 +568,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
   raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
   métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
-  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 34 pages**, contrastes compris.
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 46 pages**, contrastes compris.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
   ci-dessous reste la méthode. Et **10 nœuds de contraste des deux accueils restent inconnus**,
   axe refusant de les trancher : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
@@ -801,7 +804,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   `translationSlug`** (chacun pointe le slug de l'autre — sinon le toggle de langue retombe sur
   l'index du blog de l'autre langue). Le frontmatter fourni par Jérémy est souvent en
   `description` / `category` : remapper sur `excerpt` / `tag`, **en reprenant un `tag` existant**
-  (depuis T63, c'est un bouton du filtre : une autre orthographe crée une catégorie), et ajouter `lang` +
+  (il donne l'adresse d'une page, `/blog/categorie/ia-qa/` : une autre orthographe crée une
+  catégorie, et toute nouvelle s'ajoute à `categoryPaths` dans `tests/fixtures/pages.ts`), et ajouter `lang` +
   `translationSlug`.
 - **La date d'un article est automatique : ne pas reprendre le `date` fourni** (T57). Sans lui, le
   site affiche le jour où le fichier est arrivé sur `main`, lu dans git par `src/posts.ts` ; en

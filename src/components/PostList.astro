@@ -1,62 +1,99 @@
 ---
-/** Every article of one language, with buttons to keep a single category. */
+/** One page of articles, with links to each category and to the other pages. */
+import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from './PostCard.astro';
-import { useTranslations, type Locale } from '../i18n/utils';
-import { getPosts } from '../posts';
+import { useTranslations } from '../i18n/utils';
+import { listPath, type ListPage } from '../lists';
+import { pageNumbers } from '../page-numbers';
 
-interface Props {
-  lang: Locale;
-}
+type Props = ListPage;
 
-const { lang } = Astro.props;
+const { lang, tag, page, pageCount, altPaths, categories, total, posts } = Astro.props;
 const { blog } = useTranslations(lang);
-const posts = await getPosts(lang);
 
-const counts = new Map<string, number>();
-for (const { data } of posts) counts.set(data.tag, (counts.get(data.tag) ?? 0) + 1);
-const tags = [...counts].sort(([, a], [, b]) => b - a).map(([tag]) => tag);
+const title = [blog.heading, tag, page > 1 && `page ${page}`].filter(Boolean).join(' · ');
+const choices = [{ tag: undefined, count: total }, ...categories];
 
-const choices = [
-  { value: '', label: blog.tag_all, count: posts.length },
-  ...tags.map((tag, i) => ({ value: `${i}`, label: tag, count: counts.get(tag) })),
-];
-
-// No JavaScript: while a category is checked, its rule hides the cards of the
-// others. Written here and not in the stylesheet, so that a new category gets
-// its rule by itself.
-const rules = tags.map((_, i) => `fieldset:has([value="${i}"]:checked)+ul>li:not([data-tag="${i}"])`);
+const pill =
+  'flex items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-medium transition-colors';
+const idle = 'border-line bg-surface text-muted hover:border-accent';
+const current = 'border-accent bg-accent text-on-accent forced-color-adjust-none';
 ---
 
-{
-  posts.length === 0 ? (
-    <p class="mt-10 text-muted">{blog.empty}</p>
-  ) : (
-    <>
-      <style is:inline set:html={`${rules.join()}{display:none}`} />
-      <fieldset aria-label={blog.tag_choice} class="mt-8 flex flex-wrap gap-2">
-        {choices.map(({ value, label, count }) => (
-          <label class="relative flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-checked:forced-color-adjust-none">
-            {/* As large as the button, to show its focus, and under the text, or axe
-                could no longer measure the contrast. */}
-            <input
-              type="radio"
-              name="tag"
-              value={value}
-              checked={value === ''}
-              class="absolute inset-0 size-full cursor-pointer appearance-none rounded-full"
-            />
-            <span class="relative">{label}</span>
-            <span class="relative font-mono text-xs">{count}</span>
-          </label>
-        ))}
-      </fieldset>
+<BaseLayout
+  lang={lang}
+  title={`${title} — Jérémy Bazan`}
+  description={blog.index_description}
+  altPaths={altPaths}
+>
+  <section class="section">
+    <div class="wrap">
+      <span class="kicker" aria-hidden="true"></span>
+      <h1 class="text-thesis font-bold text-fg">{blog.heading}</h1>
+      <p class="mt-3 max-w-prose text-muted">{blog.lead}</p>
+
+      {
+        total === 0 ? (
+          <p class="mt-10 text-muted">{blog.empty}</p>
+        ) : (
+          <nav aria-label={blog.tag_choice} class="mt-8 flex flex-wrap gap-2">
+            {choices.map((choice) => (
+              <a
+                href={listPath(lang, choice.tag)}
+                class:list={[pill, choice.tag === tag ? current : idle]}
+                aria-current={choice.tag === tag ? 'true' : undefined}
+              >
+                {choice.tag ?? blog.tag_all}{' '}
+                <span class="font-mono text-xs">{choice.count}</span>
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
       <ul class="mt-6 grid gap-4 sm:grid-cols-2">
         {posts.map((post) => (
-          <li data-tag={tags.indexOf(post.data.tag)}>
+          <li>
             <PostCard post={post} />
           </li>
         ))}
       </ul>
-    </>
-  )
-}
+
+      {
+        pageCount > 1 && (
+          <nav aria-label={blog.pages} class="mt-8 grid justify-items-center gap-3">
+            {/* The numbers have a row of their own, or a phone would split them in two. */}
+            <div class="flex items-center gap-2">
+              {pageNumbers(page, pageCount).map((n) =>
+                n === null ? (
+                  <span class="text-muted">…</span>
+                ) : (
+                  <a
+                    href={listPath(lang, tag, n)}
+                    class:list={[pill, n === page ? current : idle]}
+                    aria-label={`Page ${n}`}
+                    aria-current={n === page ? 'page' : undefined}
+                  >
+                    {n}
+                  </a>
+                )
+              )}
+            </div>
+            <div class="flex gap-2">
+              {page > 1 && (
+                <a href={listPath(lang, tag, page - 1)} rel="prev" class:list={[pill, idle]}>
+                  {blog.newer}
+                </a>
+              )}
+              {page < pageCount && (
+                <a href={listPath(lang, tag, page + 1)} rel="next" class:list={[pill, idle]}>
+                  {blog.older}
+                </a>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

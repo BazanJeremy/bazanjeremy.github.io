@@ -16,7 +16,7 @@ test.describe('Cartes des articles', () => {
     test(`${p.path} — chaque carte montre le dessin de son article`, async ({ page }) => {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
 
-      const shown = await page.locator('main a[href*="/blog/"]').evaluateAll((cards) =>
+      const shown = await page.locator('main li a[href*="/blog/"]').evaluateAll((cards) =>
         cards.map((card) => ({
           href: `${card.getAttribute('href')}/`,
           images: [...card.querySelectorAll('img')].map((img) => ({
@@ -29,7 +29,7 @@ test.describe('Cartes des articles', () => {
 
       const posts = articlesByLang(p.lang);
       expect(shown, 'des cartes manquent, ou le sélecteur ne les trouve plus').toHaveLength(
-        p.kind === 'home' ? 3 : posts.length,
+        p.list?.size ?? 3,
       );
 
       // `alt` vide : le titre de la carte dit déjà ce que le lien ouvre.

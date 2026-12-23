@@ -43,6 +43,16 @@ export interface Page {
   readonly kind: 'home' | 'blog-index' | 'article';
   /** Chemin de la page équivalente dans l'autre langue, si connu. */
   readonly altPath?: string;
+  /** Pour une page de liste : ce qu'elle doit montrer. */
+  readonly list?: ArticleList;
+}
+
+export interface ArticleList {
+  /** Catégorie de la liste ; absente pour la liste de tous les articles. */
+  readonly tag?: string;
+  readonly number: number;
+  /** Nombre de cartes attendu sur cette page. */
+  readonly size: number;
 }
 
 const CONTENT_DIR = join(repoRoot, 'src', 'content', 'blog');
@@ -160,12 +170,57 @@ export const articles: readonly Article[] = allArticles.filter((a) => !a.draft);
 export const articlesByLang = (lang: Locale): readonly Article[] =>
   articles.filter((a) => a.lang === lang);
 
+/** Articles par page de liste, écrit en dur : l'importer du site ne vérifierait rien. */
+export const PER_PAGE = 6;
+
+/**
+ * Adresse de chaque catégorie, écrite en dur : ces URLs sont publiques, et en
+ * changer casse les liens déjà partagés. Une nouvelle catégorie s'ajoute ici.
+ */
+const categoryPaths: Record<string, readonly [path: string, altPath: string]> = {
+  'IA & QA': ['/blog/categorie/ia-qa/', '/en/blog/category/ai-qa/'],
+  'Pratiques QA': ['/blog/categorie/pratiques-qa/', '/en/blog/category/qa-practice/'],
+  'Fiabilité des tests': ['/blog/categorie/fiabilite-des-tests/', '/en/blog/category/test-reliability/'],
+  'Sécurité & QA': ['/blog/categorie/securite-qa/', '/en/blog/category/security-qa/'],
+  'AI & QA': ['/en/blog/category/ai-qa/', '/blog/categorie/ia-qa/'],
+  'QA practice': ['/en/blog/category/qa-practice/', '/blog/categorie/pratiques-qa/'],
+  'Test reliability': ['/en/blog/category/test-reliability/', '/blog/categorie/fiabilite-des-tests/'],
+  'Security & QA': ['/en/blog/category/security-qa/', '/blog/categorie/securite-qa/'],
+};
+
+function buildLists(lang: Locale): Page[] {
+  const posts = articlesByLang(lang);
+  const index = lang === 'fr' ? ['/blog/', '/en/blog/'] : ['/en/blog/', '/blog/'];
+  const out: Page[] = [];
+  for (const tag of [undefined, ...new Set(posts.map((a) => a.tag))]) {
+    const [path, altPath] = tag === undefined ? index : (categoryPaths[tag] ?? []);
+    if (!path) {
+      throw new Error(
+        `catégorie inconnue : « ${tag} ». Une faute de frappe dans un article, ou une ` +
+          'nouvelle catégorie à ajouter à `categoryPaths` (tests/fixtures/pages.ts).',
+      );
+    }
+    let left = posts.filter((a) => tag === undefined || a.tag === tag).length;
+    for (let number = 1; number === 1 || left > 0; number++, left -= PER_PAGE) {
+      const suffix = number === 1 ? '' : `page/${number}/`;
+      out.push({
+        path: path + suffix,
+        lang,
+        kind: 'blog-index',
+        altPath: altPath + suffix,
+        list: { tag, number, size: Math.min(left, PER_PAGE) },
+      });
+    }
+  }
+  return out;
+}
+
 function buildPages(): Page[] {
   const out: Page[] = [
     { path: '/', lang: 'fr', kind: 'home', altPath: '/en/' },
     { path: '/en/', lang: 'en', kind: 'home', altPath: '/' },
-    { path: '/blog/', lang: 'fr', kind: 'blog-index', altPath: '/en/blog/' },
-    { path: '/en/blog/', lang: 'en', kind: 'blog-index', altPath: '/blog/' },
+    ...buildLists('fr'),
+    ...buildLists('en'),
   ];
   for (const a of articles) {
     const otherBase = a.lang === 'fr' ? '/en/blog/' : '/blog/';
@@ -179,7 +234,7 @@ function buildPages(): Page[] {
   return out;
 }
 
-/** Les 26 pages servies, en forme canonique (slash final). */
+/** Toutes les pages servies, en forme canonique (slash final). */
 export const pages: readonly Page[] = buildPages();
 
 export const pagesByLang = (lang: Locale): readonly Page[] =>

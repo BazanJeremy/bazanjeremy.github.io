@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (324 tests au 23.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (414 tests au 23.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -111,10 +111,11 @@ déterministe et ne dépendre que de nous.
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
 | `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
 | `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
-| `gate/category-filter` | P moyenne × I moyen | Sur les deux listes, chaque bouton annonce le bon nombre d'articles et **ne montre que les siens**, « Tous » les montre tous, et le filtre se règle au clavier. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**, sinon une faute de frappe crée un bouton de plus. |
+| `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
 | `gate/reveal-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS de la révélation au scroll : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille, pas la règle), `.reveal` déclare bien sa timeline en longhand **dans son propre bloc**, la portée `screen` est là, et le moteur a réellement ACCEPTÉ la déclaration (CSSOM). Verrouille un défaut qui a vécu en production depuis sa mise en place sans être vu. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs. Et « un seul Tab suffit » là où Tab atteint les liens. |
 | `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur les 26 pages (`best-practice` exclu : opinion d'outil, pas critère de conformité). Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un nœud dont il refuse de trancher le contraste n'est toléré que dans le Hero ou le header translucide. Ferme le seul contrôle manuel que la suite ne reprenait pas. |
+| `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
 | `invariants/assets` | P basse × I moyen | Polices présentes, preloads avec `crossorigin`, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
@@ -791,7 +792,19 @@ Mutations exécutées le 23.12, sur le temps de lecture :
 | Description des dessins comptée, l'ancienne formule | `blog-contract` rouge sur `/en/blog/same-check-right-then-wrong/`, 5 min au lieu de 4 |
 | Blocs à copier comptés, page FR seulement | `blog-contract` rouge sur `/blog/wrapia-bilan-annee-ia/`, 13 min au lieu de 4 |
 
-Mutations exécutées le 23.12, sur le filtre par catégorie :
+Mutations exécutées le 23.12, sur les listes paginées :
+
+| Mutation | Résultat |
+|---|---|
+| Chaque page saute un article | `post-lists` et `post-cards` rouges |
+| Catégorie ignorée, tous les articles partout | `post-lists`, `post-cards` et `i18n-toggle` rouges |
+| Bouton de langue ramené à la page 1 | `i18n-toggle` rouge sur les pages 2 et 3 des deux langues |
+| Même titre sur toutes les pages d'une liste | `seo-meta` rouge, « Titres en doublon » |
+| « Plus anciens » saute une page | `post-lists` rouge sur les deux listes |
+| Mauvaise catégorie signalée comme choisie | `post-lists` rouge sur chaque catégorie |
+
+Mutations exécutées le 23.12, sur l'ancien filtre par catégorie en CSS, remplacé
+le même jour par ces pages (`category-filter` n'existe plus) :
 
 | Mutation | Résultat |
 |---|---|
@@ -841,11 +854,12 @@ tentative unique ; les retries sont un instrument de mesure de l'instabilité,
 pas un comportement de gate — et le quality gate d'Allure est de toute façon
 incompatible avec les retries. Les deux ne partagent jamais le même run.
 
-Trois jobs. `resolve` ne fait rien d'autre que transformer les entrées en plan,
+Quatre jobs. `resolve` ne fait rien d'autre que transformer les entrées en plan,
 et l'écrit dans le résumé du run : les paramètres effectifs apparaissent ainsi
 en **un seul endroit**, ce qui compte le jour où la question devient « qu'a
 exactement lancé le nocturne de mardi ? ». Puis `live` (contre la production)
-et `preview` (contre un build frais) tournent selon ce plan.
+et `preview` (contre un build frais) tournent selon ce plan. Le quatrième,
+`verdict`, a sa propre section plus bas.
 
 **Entrées du lancement manuel** : `suite`
 (`full` · `live` · `gate` · `cross-browser` · `motion` · `a11y` · `prod-http` ·

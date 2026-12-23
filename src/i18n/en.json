@@ -122,10 +122,12 @@
     "back": "← All insights",
     "reading_time": "min read",
     "table_aria": "Horizontally scrollable table",
-    "tag_choice": "Filter by category",
+    "tag_choice": "Categories",
     "tag_all": "All",
+    "pages": "Pages",
+    "newer": "← Newer",
+    "older": "Older →",
     "empty": "First notes coming soon.",
-    "index_title": "QA × AI insights — Jérémy Bazan",
     "index_description": "QA × AI notes and analyses by Jérémy Bazan: test reliability, LLMs, agents, MCP."
   },
   "stack": {
