@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T57), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **587 tests, 9 projets, tous verts** (584 passés, 3 sautés), lancés en cinq
+**État de la suite QA au 23.12 (T60), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **600 tests, 9 projets, tous verts** (597 passés, 3 sautés), lancés en cinq
 lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 253 tests, 253 passés, sortie 0** (deux lots en parallèle, 39 s) — c'est la mesure qui engage, parce que c'est
+**Ensemble bloquant : 266 tests, 266 passés, sortie 0** (deux lots en parallèle, 37 s) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -493,7 +493,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 587 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 600 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -828,8 +828,14 @@ Vaut aussi pour les commentaires de PR et les issues.
   dépôt de l'outil** (README FR/EN, ADR-002, commentaire `docker-compose`) → PR séparée
   `BazanJeremy/testscribe#2`, mergée le 19.09. Leçon : quand une vérification contredit du contenu déjà en ligne, le
   dire, et regarder où la même affirmation est répétée — site, article, README, ADR.
-- **Cartes Open Graph : deux images, un script** (#35, 19.09). `public/og-image.png` (FR) et
-  `public/og-image-en.png` (EN) ; `BaseLayout.astro` choisit selon `lang`. **Le texte est incrusté
+- **Images de partage : un script pour les deux cartes et pour chaque article illustré** (#35,
+  19.09 ; articles en T60). Un article qui a un dessin sert `public/og/<slug>.png`, le dessin et le
+  titre, donc une image par langue ; `shareImage` (`src/posts.ts`) la déclare dès que le fichier
+  existe. ⚠️ **Titre ou dessin changé → relancer `node scripts/og-image.mjs`** sur une machine qui
+  a les polices du script (Windows), sinon `invariants/og-copy` bloque la PR : chaque PNG porte
+  l'empreinte du titre et du dessin qui ont servi à le faire. Les autres pages prennent la carte
+  de leur langue, `public/og-image.png` (FR) ou `public/og-image-en.png` (EN), que
+  `BaseLayout.astro` choisit selon `lang`. **Le texte est incrusté
   dans l'image** : toute copy qui y figure doit être changée là aussi, et aucun `grep` ne la
   trouvera — c'est ce qui a fait survivre « PORTFOLIO QA × IA » à la purge de T13, jusqu'au 17.09.
   Les régénérer avec `node scripts/og-image.mjs` (le script porte la copy et la mise en page) ;
@@ -843,7 +849,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   `sharp` 0.35.4 → 0.35.5 (donc librsvg 2.63.2), `node scripts/og-image.mjs` régénère les deux
   cartes **identiques octet pour octet** — md5 inchangés, `cmp` silencieux, 1200×630, sRGB,
   3 canaux, sans alpha, 67 et 69 KB. Le rendu ne dépend donc pas de la version de librsvg sur ce
-  SVG. ⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : le build ne l'appelle
+  SVG. (Huit images depuis T60 : relancer le script n'en change aucun octet.)
+  ⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : le build ne l'appelle
   jamais, donc un `dist/` identique ne dit **rien** sur lui, et une régression de `sharp` ne se
   verrait qu'à la prochaine régénération. À refaire à chaque bump de `sharp`, en comparant les
   octets et pas l'œil.

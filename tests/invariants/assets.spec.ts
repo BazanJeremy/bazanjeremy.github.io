@@ -17,8 +17,13 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { distDir, listHtmlFiles, readDistText, requireDist } from '../fixtures/dist.ts';
+import { articles } from '../fixtures/pages.ts';
 
-const OG_IMAGES = ['og-image.png', 'og-image-en.png'] as const;
+const OG_IMAGES = [
+  'og-image.png',
+  'og-image-en.png',
+  ...articles.filter((a) => a.drawing).map((a) => `og/${a.slug}.png`),
+];
 const FONTS = [
   'fonts/inter-latin-wght-normal.woff2',
   'fonts/jetbrains-mono-latin-wght-normal.woff2',
@@ -99,7 +104,7 @@ test.describe('Assets', () => {
     );
   });
 
-  test('le favicon et les deux images Open Graph existent', () => {
+  test('le favicon et les images Open Graph existent', () => {
     const missing = ['favicon.svg', ...OG_IMAGES].filter((f) => !existsSync(join(distDir, f)));
     expect(missing, missing.length ? `Absents de dist/ : ${missing.join(', ')}` : '').toEqual([]);
   });

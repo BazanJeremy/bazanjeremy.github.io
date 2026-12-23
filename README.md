@@ -32,7 +32,7 @@ src/
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
 ├── posts.ts        # article list per language, with the automatic date
 └── styles/global.css   # Tailwind import + @theme tokens
-public/             # favicon.svg, robots.txt, og-image*.png, fonts/  (see Assets)
+public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
 .github/workflows/  # deploy.yml — GitHub Pages via withastro/action
 ```
@@ -83,6 +83,10 @@ Draw it at 1200×440 in the palette of `global.css`, with no text inside: the sa
 serves both languages, and the vocabulary check cannot read an image. It does read the
 alternative text, which is published copy.
 
+Then run `node scripts/og-image.mjs`: it draws the image shown when the article is shared,
+the illustration above the title. Run it again whenever the title or the drawing changes;
+a test fails as long as the image is out of date.
+
 Two rules the schema cannot catch on its own:
 
 - **`slug` is the URL.** Lowercase kebab-case only — no spaces, no accents. A slug like
@@ -114,9 +118,13 @@ All assets are self-hosted under `public/` — zero external requests at runtime
   Twitter cards, one per language, since the text is baked into the image.
   `BaseLayout.astro` picks the EN card for `lang === 'en'`. They are the social-share
   preview only; they are **not** rendered on the page.
-  Regenerate both with `node scripts/og-image.mjs` after editing that script — it holds
-  the copy and the layout. It renders through `sharp` (present via Astro, not a declared
-  dependency) using system fonts, and is run by hand: the build never calls it.
+- **`public/og/<slug>.png`** (1200×630) — the same preview for an article with an
+  illustration, one per language since it carries the title. `shareImage` in
+  `src/posts.ts` serves it when the file exists; the other articles use the card above.
+- Both kinds come from `node scripts/og-image.mjs`, which holds the layout and the copy of
+  the two cards, and reads each article for its title and its drawing. It renders through
+  `sharp` (present via Astro, not a declared dependency) using system fonts, and is run by
+  hand: the build never calls it.
 - **`public/favicon.svg`** — site icon.
 - **`public/fonts/`** — Inter + JetBrains Mono variable fonts (latin subset, ~88 KB),
   preloaded in `BaseLayout.astro`.
