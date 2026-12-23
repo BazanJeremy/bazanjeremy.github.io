@@ -161,7 +161,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Run the production checks
         uses: ./.github/actions/qa
         with:
@@ -193,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Article dates are read from the git history (src/posts.ts).
           fetch-depth: 0
@@ -226,7 +226,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Lecture seule, et pas de `save` : ce job ne produit aucun JUnit, il
       # consomme la serie de reference ecrite par le gate de `deploy.yml`.
@@ -234,7 +234,7 @@ jobs:
       # resume utile sans historique.
       - name: Restore the main-gate JUnit history
         id: history
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .qa-history
           key: qa-history-main-gate-${{ github.run_id }}
@@ -242,7 +242,7 @@ jobs:
             qa-history-main-gate-
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           # 3.14 parce que c'est la version sur laquelle la chaine a ete
           # MESUREE le 12.10 (3.14.6). Les deux outils declarent >= 3.12 ;
@@ -325,7 +325,7 @@ jobs:
 
       - name: Upload the verdict reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: qa-verdict-${{ github.run_number }}
           path: qa-verdict

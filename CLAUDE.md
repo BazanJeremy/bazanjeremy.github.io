@@ -655,15 +655,23 @@ Vaut aussi pour les commentaires de PR et les issues.
   cette clé raisonnait sur deux dimensions (version de Playwright, liste de navigateurs) et
   concluait correctement sur les deux ; la troisième n'était pas fausse, elle était **absente**.
 
-- CI = `.github/workflows/deploy.yml`, `withastro/action` **avec `node-version: 22`**
-  (Astro exige ≥ 22.23.4 depuis la 7.4.2 ; l'action est en Node 20 par défaut). **L'action reste
-  intacte** : la réécrire à la main n'est pas la traduction 1:1 qu'on croit — mesuré, elle utilise
-  `setup-node@v7`, `upload-pages-artifact@v5` et un cache de build Astro via `actions/cache@v6`.
+- CI = `.github/workflows/deploy.yml`, `withastro/action@v6` **avec `node-version: 22` et
+  `cache: "false"`**. Node 22 parce que c'est la version du gate (Astro exige ≥ 22.23.4 depuis la
+  7.4.2) ; sans cette ligne, l'action construirait avec Node 24. ⚠️ **Son cache, actif par défaut,
+  doit rester coupé** : il garde `node_modules/.astro` d'un déploiement à l'autre, donc le cache de
+  contenu décrit plus bas, qui ignore un plugin Markdown modifié. Mesuré en T66 sur le plugin des
+  tableaux : cache gardé, aucun des 106 fichiers de `dist/` ne change ; cache vidé, 2 changent. Le
+  gate, qui construit sans ce cache, aurait testé des pages que la production ne servait pas.
+  **L'action reste intacte** : la réécrire à la main n'est pas la traduction 1:1 qu'on croit, elle
+  enchaîne `setup-node`, `upload-pages-artifact` et ce cache (lu dans l'`action.yml` de la v6.1.4).
   Comme le job `build` complet prend 14 s et que le gate doit de toute façon construire son
   propre `dist/`, un build de plus coûte moins cher que reprendre la maintenance de ses
   entrailles. Le gate est donc un **job séparé en amont**, et `build` porte `needs: gate`.
   `pr.yml` et `qa-nightly.yml` ont leurs **propres groupes de concurrence**, jamais `pages` :
   partager le groupe de déploiement mettrait les tests en file derrière les mises en production.
+  **Une action dépassée ne fait rien rougir** : le run reste vert et porte un avertissement, que
+  `gh run view <id du run>` affiche sous `ANNOTATIONS`. Les versions sont des étiquettes majeures
+  (`@v7`), donc les corrections arrivent seules et une nouvelle version majeure jamais (T66).
 - **Le périmètre de scan de Tailwind est plus large que « le contenu ».** Mesuré par élimination
   les 07 et 08.10, sont scannés : `tests/`, les fichiers de config à la racine, `scripts/`,
   `docs/`, `.github/` et **`CLAUDE.md` lui-même**. N'est **pas** scannée : la feuille de style.

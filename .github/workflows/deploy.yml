@@ -25,10 +25,10 @@ jobs:
   # untested bytes.
   #
   # Why a separate job instead of folding the tests into `build`:
-  # `withastro/action@v3` installs, builds AND uploads in one step, with no
+  # `withastro/action` installs, builds AND uploads in one step, with no
   # point to interpose anything. Replacing it with its own steps is not the
-  # 1:1 translation it looks like — measured, it runs `setup-node@v7`,
-  # `upload-pages-artifact@v5` and an Astro build cache via `actions/cache@v6`,
+  # 1:1 translation it looks like: it chains `setup-node`,
+  # `upload-pages-artifact` and an Astro build cache, each pinned to a commit,
   # so we would be taking over the maintenance of three things. Meanwhile the
   # whole `build` job takes 15 seconds (measured on run 37581627084), and the
   # gate has to build its own dist/ anyway to serve it. Paying one extra build
@@ -40,7 +40,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Article dates are read from the git history (src/posts.ts).
           fetch-depth: 0
@@ -66,16 +66,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Article dates are read from the git history (src/posts.ts).
           fetch-depth: 0
       - name: Build with Astro
         # Installs deps, runs `astro build`, and uploads the Pages artifact.
-        # Pin Node 22: the action defaults to Node 20, but Astro needs >=22.23.4.
-        uses: withastro/action@v3
+        uses: withastro/action@v6
         with:
+          # The Node the gate tests with (.github/actions/qa). The action would
+          # otherwise build with 24.
           node-version: 22
+          # On by default, this cache carries `node_modules/.astro` from one
+          # deployment to the next. Astro keeps the rendered articles there and
+          # does not notice that a Markdown plugin changed: the gate, which
+          # starts without it, would test the new pages while production kept
+          # serving the old ones.
+          cache: "false"
 
   deploy:
     needs: build
@@ -86,4 +93,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
