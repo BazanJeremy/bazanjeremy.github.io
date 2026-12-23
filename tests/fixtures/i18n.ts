@@ -44,6 +44,9 @@ export interface Dictionary {
     readonly reading_time: string;
     /** Nom accessible de la région défilable qui enveloppe chaque tableau. */
     readonly table_aria: string;
+    /** Nom accessible du filtre, et son bouton qui montre tout. */
+    readonly tag_choice: string;
+    readonly tag_all: string;
   };
   readonly stack: { readonly id: string; readonly items: readonly string[] };
   readonly journey: { readonly id: string };

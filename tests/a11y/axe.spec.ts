@@ -92,8 +92,9 @@ import { gotoStyled } from '../fixtures/styled-page.ts';
 
 /**
  * Conformité seulement. WCAG 2.2 n'est pas exclu par principe mais parce que
- * ses critères automatisables n'apportent rien ici : le site n'a ni formulaire,
- * ni cible tactile dense, ni interaction au survol.
+ * ses critères automatisables n'apportent rien ici : le site n'a ni cible tactile
+ * dense (les boutons du filtre font 38 px de haut, le critère en demande 24), ni
+ * interaction au survol.
  */
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const;
 
