@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T60), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **600 tests, 9 projets, tous verts** (597 passés, 3 sautés), lancés en cinq
+**État de la suite QA au 23.12 (T61), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **612 tests, 9 projets, tous verts** (609 passés, 3 sautés), lancés en cinq
 lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 266 tests, 266 passés, sortie 0** (deux lots en parallèle, 37 s) — c'est la mesure qui engage, parce que c'est
+**Ensemble bloquant : 270 tests, 270 passés, sortie 0** (deux lots en parallèle, 44 s) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -493,7 +493,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 600 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 612 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -505,12 +505,13 @@ Vaut aussi pour les commentaires de PR et les issues.
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le hash doit
-  rester `Dsqmyn48`, **19 221 octets**, dans un fichier nommé `posts.Dsqmyn48.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
+  rester `C3o2XvQl`, **19 254 octets**, dans un fichier nommé `posts.C3o2XvQl.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
   jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, `Bkfsm2wt` jusqu'à T56, puis
-  `kN40u8wd` jusqu'à T59 — +50 octets voulus, la seule règle `.prose img`).
+  `kN40u8wd` jusqu'à T59 — +50 octets voulus, la seule règle `.prose img` —, et `Dsqmyn48`
+  jusqu'à T61 — +33 octets voulus, `.overflow-hidden` sur les cartes d'articles).
   ⚠️ **T56 : +204 octets voulus, et le PRÉFIXE du nom a changé aussi**, `_astro_content` →
   `BaseLayout`. Diff par règle : **264 avant, 267 après** — trois ajoutées (bloc `` ```text ``,
   `summary`, `details` ouvert), `.prose h2` modifiée (`scroll-margin-top`). Le préfixe ne dit

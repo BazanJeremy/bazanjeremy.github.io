@@ -17,7 +17,7 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 
 ```text
 src/
-├── components/     # Header, Footer, LangToggle + section components
+├── components/     # Header, Footer, LangToggle, PostCard (article card) + section components
 ├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
@@ -30,7 +30,7 @@ src/
 │   ├── en/blog/index.astro   # EN article list (/en/blog)
 │   ├── en/blog/[...slug].astro
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
-├── posts.ts        # article list per language, with the automatic date
+├── posts.ts        # article list per language, with the automatic date and the drawing
 └── styles/global.css   # Tailwind import + @theme tokens
 public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
@@ -81,7 +81,8 @@ of the body:
 
 Draw it at 1200×440 in the palette of `global.css`, with no text inside: the same file
 serves both languages, and the vocabulary check cannot read an image. It does read the
-alternative text, which is published copy.
+alternative text, which is published copy. The card of the article shows the same drawing:
+the site finds it in the article, so there is nothing else to declare.
 
 Then run `node scripts/og-image.mjs`: it draws the image shown when the article is shared,
 the illustration above the title. Run it again whenever the title or the drawing changes;
