@@ -1,0 +1,62 @@
+---
+/** Every article of one language, with buttons to keep a single category. */
+import PostCard from './PostCard.astro';
+import { useTranslations, type Locale } from '../i18n/utils';
+import { getPosts } from '../posts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { blog } = useTranslations(lang);
+const posts = await getPosts(lang);
+
+const counts = new Map<string, number>();
+for (const { data } of posts) counts.set(data.tag, (counts.get(data.tag) ?? 0) + 1);
+const tags = [...counts].sort(([, a], [, b]) => b - a).map(([tag]) => tag);
+
+const choices = [
+  { value: '', label: blog.tag_all, count: posts.length },
+  ...tags.map((tag, i) => ({ value: `${i}`, label: tag, count: counts.get(tag) })),
+];
+
+// No JavaScript: while a category is checked, its rule hides the cards of the
+// others. Written here and not in the stylesheet, so that a new category gets
+// its rule by itself.
+const rules = tags.map((_, i) => `fieldset:has([value="${i}"]:checked)+ul>li:not([data-tag="${i}"])`);
+---
+
+{
+  posts.length === 0 ? (
+    <p class="mt-10 text-muted">{blog.empty}</p>
+  ) : (
+    <>
+      <style is:inline set:html={`${rules.join()}{display:none}`} />
+      <fieldset aria-label={blog.tag_choice} class="mt-8 flex flex-wrap gap-2">
+        {choices.map(({ value, label, count }) => (
+          <label class="relative flex cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-muted transition-colors hover:border-accent has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-checked:forced-color-adjust-none">
+            {/* As large as the button, to show its focus, and under the text, or axe
+                could no longer measure the contrast. */}
+            <input
+              type="radio"
+              name="tag"
+              value={value}
+              checked={value === ''}
+              class="absolute inset-0 size-full cursor-pointer appearance-none rounded-full"
+            />
+            <span class="relative">{label}</span>
+            <span class="relative font-mono text-xs">{count}</span>
+          </label>
+        ))}
+      </fieldset>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {posts.map((post) => (
+          <li data-tag={tags.indexOf(post.data.tag)}>
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}

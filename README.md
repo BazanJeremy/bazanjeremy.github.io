@@ -17,7 +17,7 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 
 ```text
 src/
-├── components/     # Header, Footer, LangToggle, PostCard (article card) + section components
+├── components/     # Header, Footer, LangToggle, PostCard (article card), PostList (cards + category buttons) + section components
 ├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
@@ -50,7 +50,7 @@ Articles are Markdown files under `src/content/blog/<lang>/`. Each file becomes 
 ```markdown
 ---
 title: "AI in QA: start with the simple tasks"   # rendered as the page's only <h1>
-tag: "AI & QA"                                   # short label, shown as a chip
+tag: "AI & QA"                                   # category: a chip on the card, a button on the list
 excerpt: "One or two sentences."                 # <meta description> + list-card summary
 lang: en                                         # must match the folder: fr | en
 slug: ai-in-qa-simple-tasks                      # THE URL — see rules below
@@ -64,6 +64,10 @@ draft: false                                     # true = excluded from the buil
 the `hreflang` tags on article pages. Set it in **both** files (each pointing at the
 other). If an article has no translation yet, omit it — the toggle then falls back to
 the other language's blog index instead of a 404.
+
+`tag` is the category of the article. The list page has one button per `tag`, so reuse an
+existing one: a new spelling makes a new category. The buttons work without JavaScript:
+`PostList.astro` writes one CSS rule per category at build time.
 
 The date is automatic: leave `date` out, and the site shows the day the file reached
 `main`, read from the git history at build time (`src/posts.ts`). Write

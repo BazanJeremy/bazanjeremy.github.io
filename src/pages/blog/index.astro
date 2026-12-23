@@ -1,14 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostList from '../../components/PostList.astro';
 import { useTranslations } from '../../i18n/utils';
-import { getPosts } from '../../posts';
 
 const lang = 'fr' as const;
 const t = useTranslations(lang);
 const blog = t.blog;
-
-const posts = await getPosts(lang);
 ---
 
 <BaseLayout
@@ -22,19 +19,7 @@ const posts = await getPosts(lang);
       <h1 class="text-thesis font-bold text-fg">{blog.heading}</h1>
       <p class="mt-3 max-w-prose text-muted">{blog.lead}</p>
 
-      {
-        posts.length === 0 ? (
-          <p class="mt-10 text-muted">{blog.empty}</p>
-        ) : (
-          <ul class="mt-10 grid gap-4 sm:grid-cols-2">
-            {posts.map((post) => (
-              <li>
-                <PostCard post={post} />
-              </li>
-            ))}
-          </ul>
-        )
-      }
+      <PostList lang={lang} />
     </div>
   </section>
 </BaseLayout>
