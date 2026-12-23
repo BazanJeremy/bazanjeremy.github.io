@@ -62,10 +62,10 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T63), sous Astro 7.3.8, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **678 tests, 9 projets, tous verts** (675 passés, 3 sautés), lancés en cinq
+**État de la suite QA au 23.12 (T64), sous Astro 7.4.11, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **678 tests, 9 projets, tous verts** (675 passés, 3 sautés), lancés en six
 lots contre un serveur statique et la production, pas d'un bloc par `npm run test:e2e`.
-**Ensemble bloquant : 324 tests, 324 passés, sortie 0** (deux lots en parallèle, 44 s) — c'est la mesure qui engage, parce que c'est
+**Ensemble bloquant : 324 tests, 324 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro, 1 min 06) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **34 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -600,6 +600,9 @@ Vaut aussi pour les commentaires de PR et les issues.
   ⚠️ **Le SVG d'un article, lui, change de NOM** (T59) : Astro le hache d'après ses octets. Mesuré
   sur le même dessin : `DptOKoFv` en LF, `DvFfWzLZ` en CRLF. Un build local peut donc différer de la
   production sur la seule ligne `<img>` de ces pages : comparer les SVG après `tr -d '\r'`.
+  **Le plus sûr est de construire dans un clone en LF** (T64) : `main` y redonne la production octet
+  pour octet, SVG compris (106 fichiers sur 106), donc tout écart restant vient du changement.
+  `git clone -c core.autocrlf=false . <dossier>`, puis `npm ci` et `npm run build` dedans.
 
 ## Gotchas
 
@@ -649,8 +652,8 @@ Vaut aussi pour les commentaires de PR et les issues.
   concluait correctement sur les deux ; la troisième n'était pas fausse, elle était **absente**.
 
 - CI = `.github/workflows/deploy.yml`, `withastro/action` **avec `node-version: 22`**
-  (Astro 7 exige ≥ 22.12 ; l'action est en Node 20 par défaut). **L'action reste intacte** : la
-  réécrire à la main n'est pas la traduction 1:1 qu'on croit — mesuré, elle utilise
+  (Astro exige ≥ 22.23.4 depuis la 7.4.2 ; l'action est en Node 20 par défaut). **L'action reste
+  intacte** : la réécrire à la main n'est pas la traduction 1:1 qu'on croit — mesuré, elle utilise
   `setup-node@v7`, `upload-pages-artifact@v5` et un cache de build Astro via `actions/cache@v6`.
   Comme le job `build` complet prend 14 s et que le gate doit de toute façon construire son
   propre `dist/`, un build de plus coûte moins cher que reprendre la maintenance de ses
@@ -689,7 +692,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 - **Le minifieur peut détruire une déclaration CSS correcte, et c'est `lightningcss`.** Au
   moment de la mesure du 08.10 les deux minifieurs étaient là (`esbuild` via Vite,
   `lightningcss` via la passe d'optimisation de Tailwind 4) ; **depuis T36 il n'y a plus
-  que `lightningcss`**, en deux copies — 1.33.0 via vite 8.3.4, 1.32.0 via Tailwind —,
+  que `lightningcss`**, en deux copies — 1.33.0 via vite 8.3.8, 1.32.0 via Tailwind —,
   `esbuild` ayant quitté l'arbre. **Mesuré le 08.10**, c'est `lightningcss` qui refusionne un
   raccourci `animation` et un `animation-timeline` en
   `animation: linear both reveal-fade view()`. Ce raccourci
@@ -846,7 +849,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   trouvera — c'est ce qui a fait survivre « PORTFOLIO QA × IA » à la purge de T13, jusqu'au 17.09.
   Les régénérer avec `node scripts/og-image.mjs` (le script porte la copy et la mise en page) ;
   ne jamais retoucher les PNG à la main. Rendu par `sharp`, présent via Astro mais **non déclaré**
-  dans `package.json` — outil de génération lancé à la main, jamais appelé par le build. Polices
+  dans `package.json` — le script se lance à la main, jamais pendant le build. Polices
   **système** (Segoe UI / Consolas) : le SVG passe par librsvg, Inter et JetBrains Mono ne sont pas
   utilisables. Sortie attendue : 1200×630, sRGB, **sans canal alpha** (`.flatten()`), ~70 KB.
   La géométrie du texte est calibrée sur l'image de T6 ; le décor (halo, arcs) est une
@@ -856,10 +859,10 @@ Vaut aussi pour les commentaires de PR et les issues.
   cartes **identiques octet pour octet** — md5 inchangés, `cmp` silencieux, 1200×630, sRGB,
   3 canaux, sans alpha, 67 et 69 KB. Le rendu ne dépend donc pas de la version de librsvg sur ce
   SVG. (32 images depuis T62 : relancer le script n'en change aucun octet.)
-  ⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : le build ne l'appelle
-  jamais, donc un `dist/` identique ne dit **rien** sur lui, et une régression de `sharp` ne se
-  verrait qu'à la prochaine régénération. À refaire à chaque bump de `sharp`, en comparant les
-  octets et pas l'œil.
+  ⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : depuis les dessins (T59), le build
+  le charge mais ne lui fait traiter aucune image (mesuré en T64), donc un `dist/` identique ne dit
+  **rien** sur lui, et une régression de `sharp` ne se verrait qu'à la prochaine régénération. À
+  refaire à chaque bump de `sharp`, en comparant les octets et pas l'œil.
 - **Article qui cite une source externe (presse, rapport, fil X)** : aucun dépôt à
   interroger, mais la vérification reste due — recouper chaque fait sur plusieurs médias
   et remonter à la source primaire. Vu en T18 : la date et le verbatim ne sont pas
@@ -886,18 +889,39 @@ Vaut aussi pour les commentaires de PR et les issues.
   `Quality gate` requis, administrateurs compris). Plus aucun push direct, même pour Jérémy :
   toute modification passe par une PR, et `gh pr merge` échoue tant que la CI n'est pas
   verte. C'est voulu, ne pas désactiver la protection pour aller plus vite.
-- **Alertes Dependabot / `npm audit`** : elles portent sur des dépendances **transitives**
-  (rien à toucher dans `package.json`). Avant de relayer la sévérité affichée, regarder si le
-  paquet tourne **au build ou chez le visiteur** : le site est statique, donc un CVE de
-  disponibilité (le DoS `js-yaml`, qu'Astro utilise pour parser le frontmatter de nos propres
-  articles) n'a aucune entrée hostile ici, alors qu'un XSS d'Astro, lui, atteint le visiteur.
-  Le dire, plutôt que de recopier le score CVSS. Et `npm audit fix` peut emporter des
-  **minors** malgré son « lockfile only » (vu en #26 : Astro 7.0.9 → 7.3.1), et même des
-  **majors transitifs** (vu en #41 : `css-select` 5→6 et `css-what` 6→7, tirés par le
-  nouveau `svgo`) → vérifier le rendu à chaque fois. Enfin, le `scope: runtime` affiché
-  par Dependabot ne veut **pas** dire « tourne chez le visiteur » : c'est la distinction
-  npm `dependencies` / `devDependencies`, héritée d'Astro. Sur ce site, la mesure qui
-  tranche est que `dist/` ne contient aucun `.js` ni aucune balise `<script>`.
+- **Alertes Dependabot et `npm audit` : trier sur les faits, pas sur le score affiché.** L'historique
+  des tris est dans `docs/JOURNAL.md` (T36, T37, T45 à T47, T64).
+  **État au 23.12 (T64) : 9 alertes restent ouvertes, toutes sous `svgo`** — `css-what` 7.0.0
+  (3 moyennes, plages `< 8.1.0`) et `domutils` 3.2.2 (6, dont 2 hautes, plages `<= 4.0.2`). Leur
+  correctif est hors d'atteinte : `svgo` 4.1.0, sa dernière version, demande `css-select ^6` et
+  `css-what ^7`, et `css-select` 6 demande `domutils ^3.2.2`. Un `overrides` forcerait deux majeurs
+  dans `svgo` : écarté. **Ce code ne tourne pas** : depuis la 7.4.10, Astro n'importe `svgo` que si le
+  site active son optimiseur de SVG, ce qu'il ne fait pas (mesuré : 0 module chargé pendant le build,
+  contre 97 avec la 7.3.8). **À réexaminer dès que cette commande répond `^7`** :
+
+  ```bash
+  npm view svgo@latest dependencies.css-select
+  ```
+
+  **Ce qui décide de la gravité ici** : `dist/` ne contient aucun `.js` ni aucune balise `<script>`,
+  donc aucune dépendance ne tourne chez le visiteur ; le build ne traite que nos propres fichiers ;
+  `npm run dev` se lance sans `--host`. Un XSS dans le HTML que produit Astro, lui, atteindrait le
+  visiteur. Et le `scope: runtime` de Dependabot veut seulement dire « dans `dependencies` ».
+
+  **Comment trier** :
+  - Lire **les deux** sources, elles ne voient pas les mêmes avis : en T64, `npm audit` en donnait
+    trois que Dependabot n'avait pas, dont celui de `semver`.
+  - Comparer **chaque exemplaire installé** à `vulnerable_version_range`, puis vérifier au critère que
+    donne l'avis : Rolldown ≥ 1.2.17 pour `vite`, librsvg 2.63.2 pour `sharp`. Un bump du parent ne
+    ferme pas tout : supposé en T36, faux pour deux alertes sur quatre.
+  - Se fier au lockfile de `main`, pas au compteur : Dependabot ferme à son rythme, et son scan après
+    un merge peut ouvrir ce que `npm audit` voyait déjà (T47).
+  - Écrire la **condition de réexamen** d'une alerte laissée, jamais une consigne de ne plus la
+    regarder (T45). C'est elle qui a fermé `glob` et `minimatch` en T64, laissés le 05.11.
+
+  ⚠️ **Jamais `npm audit fix --force`** : au 23.12, son seul « correctif » est `astro@5.15.9`, donc
+  Astro ramené de 7 à 5 ; le 05.11, c'était la disparition du CLI Allure. Et `npm audit fix` seul
+  emporte des mineurs, parfois des majeurs transitifs (#26, #41) : comparer `dist/` à la production.
 - **`npm update <paquet>` n'est PAS limité à ce paquet.** Mesuré en T36 : `npm update astro`
   a re-résolu l'arbre entier — **57 versions changées, 16 paquets ajoutés, 31 retirés** —, dont
   des minors de la chaîne de bundling (`vite` 8.1.4 → 8.3.4, `rolldown` 1.1.5 → 1.2.13) et la
@@ -920,85 +944,17 @@ Vaut aussi pour les commentaires de PR et les issues.
   commande, mais **le périmètre est imprévisible et se mesure** : il dépend de ce que les plages
   du parent autorisent, pas du nom passé en argument. Le diff du lockfile par version de paquet
   est la seule façon de le savoir, et il coûte une commande dans les deux cas.
-- **Les alertes Dependabot sont triées — ne pas les relayer au score CVSS.** Il y en avait quatre
-  au 12.10 : `source-map-js` (DoS, haute), `http-cache-semantics` (divulgation de cache
-  inter-utilisateurs, haute), `sharp`/librsvg CVE-2026-96889 (haute), `smol-toml` (parse
-  quadratique, moyenne). **Mesuré** : les quatre étaient **transitives** (`isDirect: false`),
-  tirées par `astro` et la chaîne de build, et **`dist/` contient 0 fichier `.js` et 0
-  balise `<script>`** — donc aucune ne tournait chez le visiteur. Entrées hostiles : aucune non
-  plus. `source-map-js` traite nos propres CSS au build ; `http-cache-semantics` suppose un cache
-  HTTP partagé entre utilisateurs, que ce build n'a pas ; `sharp` n'est appelé **que** par
-  `scripts/og-image.mjs`, lancé à la main sur notre propre SVG, jamais par le build ; et
-  `smol-toml` n'a rien à parser, **le dépôt ne contient aucun `.toml`** (vérifié).
-  **État après T36 et T37 : 4 alertes → 1.** `smol-toml` 1.8.0 → **1.9.1** et `source-map-js`
-  1.2.1 → **1.2.2** fermées par le bump Astro ; `sharp` 0.35.4 → **0.35.5** fermée par T37.
-  ⚠️ **Ce fichier disait ensuite que `http-cache-semantics` « ne se fermera pas » et qu'il ne
-  fallait « pas la retrier à chaque session » — les deux sont périmés, et c'est la CONSIGNE qui
-  était le vrai défaut.** Le fait était juste au 12.10 : `first_patched_version` valait bien
-  `aucun`. Mais la consigne interdisait de constater qu'il avait cessé de l'être — un correctif
-  a été publié depuis, **#88 (23.10) l'a pris (4.2.0 → 4.3.0, lockfile seul) et l'alerte est
-  close**, mesuré le 05.11. **Leçon : un fait daté ne se convertit pas en consigne permanente** ;
-  c'est `first_patched_version` qu'on relit, pas une phrase écrite trois semaines plus tôt.
-  **État au 05.11, mesuré : 11 alertes ouvertes, 3 paquets, toutes transitives** (aucun des
-  trois n'est dans `dependencies` ni `devDependencies` de `package.json`), et **`dist/` reste à
-  0 fichier `.js` et 0 balise `<script>`** — donc aucune ne tourne chez le visiteur. ⚠️ **Mais
-  les trois ont un correctif publié**, contrairement aux précédentes : `undici` **8.10.2**
-  contre `>= 8.0.0, < 8.12.2` → **8.12.2** (6 alertes, dont 3 hautes) ; `fast-uri` **3.1.8**
-  contre `>= 3.0.0, < 3.1.9` → **3.1.9** (4 alertes) ; `follow-redirects` **1.16.1** contre
-  `>= 1.16.0, <= 1.16.1` → **1.16.2** (1 haute). **Les trois sont bumpées en T46**, un commit
-  par paquet, et les trois versions installées sont **hors de leur plage vulnérable** — mesuré :
-  `undici` **8.12.3**, `fast-uri` **3.1.9**, `follow-redirects` **1.16.2**. Dependabot fermera à
-  son propre rythme après le merge : c'est la version du lockfile de `main` qui fait foi, pas le
-  compteur.
-  ⚠️ **Et `npm audit` a vu deux avis une heure AVANT que Dependabot en crée la moindre alerte.**
-  Mesuré le 05.11 vers 07:00 sur **tous** les états de l'API : 11 ouvertes (`undici`,
-  `fast-uri`, `follow-redirects`), 13 fermées, et **aucune sur `minimatch` ni `glob`** — alors
-  que `npm audit` rapportait déjà `minimatch` « DoS via globparts amplification » (installé
-  **10.2.6**, plage `>= 7.0.0 < 11.0.1`, corrigé en **11.0.1**) et `glob` « AbortSignal
-  cancellation bypass » (installé **13.0.6**, plage `>= 9.0.0 <= 14.0.1`, corrigé en **14.0.2**).
-  Ses « 6 moderate » sont **ces deux avis propagés le long d'une seule chaîne** — `minimatch` ←
-  `glob` ← `@allurereport/*` ← **`allure`**, qui est en `devDependencies` —, **pas six défauts
-  distincts**.
-  ⚠️ **Dependabot a rattrapé au merge, et les horodatages le prouvent** : #92 est mergée à
-  **07:59:20Z**, l'alerte `glob` est créée à **07:59:27Z** et **auto-rejetée dans la même
-  seconde**, l'alerte `minimatch` à **07:59:28Z** et **restée ouverte**. Ce n'était donc pas une
-  alerte manquée à la lecture : Dependabot ne les avait pas, et son scan de la branche par défaut
-  les a fait naître. **Pourquoi `glob` est auto-rejetée et pas `minimatch`, alors que les deux
-  portent `scope=development` : INCONNU.** **État mesuré le 05.11 après le merge : 23 fermées,
-  1 auto-rejetée (`glob`), 1 OUVERTE (`minimatch`, moyenne)** — et celle-là est ouverte **par
-  décision, pas par oubli**.
-  ⚠️ **Mais c'est une décision sur un ÉTAT, pas une interdiction de mesurer.** Le correctif
-  11.0.1 est hors d'atteinte **parce que** `glob` exige `minimatch ^10.2.2` : si `glob` monte un
-  jour en 14.x, `minimatch` 11.x devient atteignable et **la décision doit être réexaminée**.
-  C'est exactement l'inverse du piège de `http-cache-semantics` corrigé en T45, où un fait daté
-  avait été converti en « ne pas la retrier à chaque session » et avait survécu six semaines à sa
-  propre péremption. **La condition de réexamen est écrite ; la consigne de ne pas regarder, non.**
-  ⚠️ **Et ils ne sont PAS corrigeables par un bump sûr** : `glob` exige `minimatch ^10.2.2`, qui
-  ne peut pas atteindre 11.x, et le seul `fixAvailable` de npm est **`allure@0.0.0` en changement
-  majeur** — c'est-à-dire la disparition du CLI Allure 3, une suppression et non un correctif.
-  **Triage** : `allure` n'est appelé que par `npm run test:report` et l'étape de rapport, sur
-  **nos propres** résultats de test et **nos propres** motifs de glob, donc aucune entrée
-  hostile ; et `dist/` reste à 0 fichier `.js` et 0 balise `<script>`. **TRANCHÉ le 05.11
-  (décision de Jérémy, sur ce triage) : on les laisse en place — ne pas reproposer tant que le
-  correctif reste hors d'atteinte.** Et surtout,
-  ne JAMAIS lancer `npm audit fix --force` ici : son seul correctif est la suppression du CLI.
-  **Leçon de méthode : le compteur Dependabot n'est pas l'image complète** — lancer `npm audit`
-  aussi, les deux sources ne voient pas les mêmes avis.
-  ⚠️ **Et l'affichage de Dependabot retarde sur le dépôt** : mesuré le 12.10, l'alerte `sharp`
-  était encore listée `open` alors que `main` portait déjà **0.35.5** dans le lockfile (vérifié
-  par `git show main:package-lock.json`). Dependabot ferme à son propre rythme après un push sur
-  la branche par défaut. **La version du lockfile de `main` fait foi, pas le compteur d'alertes**
-  — sinon on refait un bump déjà fait.
-  ⚠️ **T36 avait écrit ici que « le correctif passe par Astro 7.3.8 » : c'était faux pour la
-  moitié**, le bump n'en fermant que deux sur quatre. Leçon, qui est la vraie valeur de ces deux
-  tâches : **une alerte se ferme en comparant la version installée à la plage vulnérable**
-  (`vulnerable_version_range` et `first_patched_version` dans l'API), jamais en supposant qu'un
-  bump du parent emporte l'arbre, ni en lisant le seul numéro de version. Et le correctif se
-  vérifie **au critère que l'avis donne lui-même** : celui de `sharp` disait « 0.35.5, which
-  provides librsvg 2.63.2 », donc la mesure qui conclut est
-  `require('sharp').versions.rsvg` → **2.63.2**, pas le numéro de `sharp`.
+  ⚠️ **T64 : `npm update astro` installerait deux moteurs Markdown.** Il prend la 7.5.3, qui demande
+  `@astrojs/markdown-satteri ^0.5` quand `package.json` le tient en `^0.4.0`. La 7.4.11 est la
+  dernière à épingler ses propres paquets : au-delà, relever les **deux** lignes dans la même PR, puis
+  vérifier que le lockfile ne garde qu'un `satteri`, un `rolldown` et un `vite`. En T64, `satteri` est
+  passé de 0.10.5 à 0.11.7 : cache de contenu vidé, le HTML des 34 pages n'a pas bougé.
+  **Pour viser une version précise** : l'écrire telle quelle dans `package.json`, lancer
+  `npm install --package-lock-only --before=<date>`, remettre la plage d'origine, relancer la même
+  commande. Seul le lockfile change, et au plus juste. `--before` écarte ce qui a été publié après la
+  date : une semaine de recul laisse le temps qu'une version cassée ou piégée soit repérée.
 - **`allowScripts` dans `package.json`** : la machine de Jérémy est en **npm 11**, qui bloque
-  les `postinstall` par défaut ; la CI est en **npm 10.9.8** (lu dans le log du workflow), qui
+  les `postinstall` par défaut ; la CI est en **npm 10.9.9** (lu dans le log du 23.12), qui
   ignore le champ. Le warning `allow-scripts` sur `esbuild` était donc local. Il est acté en
   `"esbuild": false` : sur Windows avec `@esbuild/win32-x64` installé, ce `postinstall` est un
   **no-op** (`maybeOptimizePackage()` s'exclut de `win32`, le binaire de plateforme résout déjà)

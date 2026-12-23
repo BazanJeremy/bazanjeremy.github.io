@@ -14,7 +14,8 @@
  * arrive, puis ressortir le code de `allure generate` pour que le quality gate
  * garde son autorite.
  *
- * POURQUOI RETIRER LE TRACEUR. Le plugin `awesome` d'Allure 3 (3.20.1) injecte
+ * POURQUOI RETIRER LE TRACEUR. Le plugin `awesome` d'Allure 3 (mesure en
+ * 3.20.1 puis en 3.34.1) injecte
  * `googletagmanager.com/gtag/js` INCONDITIONNELLEMENT. Mesure dans
  * `node_modules/@allurereport/plugin-awesome/dist/generators.js` :
  *
