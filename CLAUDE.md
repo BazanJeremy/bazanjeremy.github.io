@@ -894,7 +894,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   toute modification passe par une PR, et `gh pr merge` échoue tant que la CI n'est pas
   verte. C'est voulu, ne pas désactiver la protection pour aller plus vite.
 - **Alertes Dependabot et `npm audit` : trier sur les faits, pas sur le score affiché.** L'historique
-  des tris est dans `docs/JOURNAL.md` (T36, T37, T45 à T47, T64).
+  des tris est dans `docs/JOURNAL.md` (T36, T37, T45 à T47, T64, T65).
   **État au 23.12 (T64) : 9 alertes restent ouvertes, toutes sous `svgo`** — `css-what` 7.0.0
   (3 moyennes, plages `< 8.1.0`) et `domutils` 3.2.2 (6, dont 2 hautes, plages `<= 4.0.2`). Leur
   correctif est hors d'atteinte : `svgo` 4.1.0, sa dernière version, demande `css-select ^6` et
@@ -913,8 +913,14 @@ Vaut aussi pour les commentaires de PR et les issues.
   visiteur. Et le `scope: runtime` de Dependabot veut seulement dire « dans `dependencies` ».
 
   **Comment trier** :
-  - Lire **les deux** sources, elles ne voient pas les mêmes avis : en T64, `npm audit` en donnait
-    trois que Dependabot n'avait pas, dont celui de `semver`.
+  - Lire **les deux** sources : le 05.11, `npm audit` a vu deux avis une heure avant Dependabot (T46,
+    T47). Et lire **tous les états** de Dependabot, pas seulement `open` : le 23.12, trois avis
+    semblaient lui manquer alors qu'il les avait (T65).
+
+    ```bash
+    gh api "repos/BazanJeremy/bazanjeremy.github.io/dependabot/alerts?per_page=100" --paginate --jq '.[] | "\(.number) \(.state) \(.security_vulnerability.package.name)"'
+    ```
+
   - Comparer **chaque exemplaire installé** à `vulnerable_version_range`, puis vérifier au critère que
     donne l'avis : Rolldown ≥ 1.2.17 pour `vite`, librsvg 2.63.2 pour `sharp`. Un bump du parent ne
     ferme pas tout : supposé en T36, faux pour deux alertes sur quatre.
