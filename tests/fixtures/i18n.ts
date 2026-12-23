@@ -39,14 +39,17 @@ export interface Dictionary {
   readonly portfolio: { readonly id: string; readonly blocks: readonly { readonly title: string; readonly repos: readonly Repo[] }[] };
   readonly blog: {
     readonly id: string;
-    readonly index_title: string;
     readonly index_description: string;
     readonly reading_time: string;
     /** Nom accessible de la région défilable qui enveloppe chaque tableau. */
     readonly table_aria: string;
-    /** Nom accessible du filtre, et son bouton qui montre tout. */
+    /** Nom accessible des catégories, et le lien qui montre tout. */
     readonly tag_choice: string;
     readonly tag_all: string;
+    /** Nom accessible de la pagination, et ses deux liens de sens. */
+    readonly pages: string;
+    readonly newer: string;
+    readonly older: string;
   };
   readonly stack: { readonly id: string; readonly items: readonly string[] };
   readonly journey: { readonly id: string };

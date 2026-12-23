@@ -122,10 +122,12 @@
     "back": "← Toute la veille",
     "reading_time": "min de lecture",
     "table_aria": "Tableau défilable horizontalement",
-    "tag_choice": "Filtrer par catégorie",
+    "tag_choice": "Catégories",
     "tag_all": "Tous",
+    "pages": "Pages",
+    "newer": "← Plus récents",
+    "older": "Plus anciens →",
     "empty": "Les premières notes arrivent bientôt.",
-    "index_title": "Veille QA × IA — Jérémy Bazan",
     "index_description": "Notes et analyses QA × IA de Jérémy Bazan : fiabilité des tests, LLM, agents, MCP."
   },
   "stack": {

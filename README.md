@@ -17,19 +17,21 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 
 ```text
 src/
-├── components/     # Header, Footer, LangToggle, PostCard (article card), PostList (cards + category buttons) + section components
+├── components/     # Header, Footer, LangToggle, PostCard (article card), PostList (one page of cards + category and page links) + section components
 ├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
 ├── layouts/        # BaseLayout.astro (SEO, OG/Twitter, hreflang)
 ├── pages/
 │   ├── index.astro           # FR (/)
-│   ├── blog/index.astro      # FR article list (/blog)
-│   ├── blog/[...slug].astro  # FR article page (/blog/<slug>)
+│   ├── blog/[...list].astro  # FR article lists (/blog, /blog/page/2, /blog/categorie/<tag>)
+│   ├── blog/[slug].astro     # FR article page (/blog/<slug>)
 │   ├── en/index.astro        # EN (/en/)
-│   ├── en/blog/index.astro   # EN article list (/en/blog)
-│   ├── en/blog/[...slug].astro
+│   ├── en/blog/[...list].astro   # EN article lists (/en/blog, …)
+│   ├── en/blog/[slug].astro
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
+├── lists.ts        # splits the articles into pages, six at a time, overall and per category
+├── page-numbers.ts # which page numbers to show (1 2 … 10 … 19 20)
 ├── posts.ts        # article list per language, with the automatic date and the drawing
 └── styles/global.css   # Tailwind import + @theme tokens
 public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
@@ -65,9 +67,10 @@ the `hreflang` tags on article pages. Set it in **both** files (each pointing at
 other). If an article has no translation yet, omit it — the toggle then falls back to
 the other language's blog index instead of a 404.
 
-`tag` is the category of the article. The list page has one button per `tag`, so reuse an
-existing one: a new spelling makes a new category. The buttons work without JavaScript:
-`PostList.astro` writes one CSS rule per category at build time.
+`tag` is the category of the article. Each `tag` gets its own list pages, whose
+address is made from it (`IA & QA` → `/blog/categorie/ia-qa/`), so reuse an existing one: a new
+spelling makes a new category, and renaming one breaks the links already shared. A new category
+is also added to `categoryPaths` in `tests/fixtures/pages.ts`; the suite refuses to run without it.
 
 The date is automatic: leave `date` out, and the site shows the day the file reached
 `main`, read from the git history at build time (`src/posts.ts`). Write
