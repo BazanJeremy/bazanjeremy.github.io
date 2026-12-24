@@ -62,11 +62,9 @@ dans `src/i18n/fr.json`.
 Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 23.12 (T67), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **896 tests, 9 projets : 891 passés, 3 sautés, 2 échoués**, lancés en cinq
-lots contre le serveur d'Astro, un serveur statique et la production. Les deux échecs sont hors de l'ensemble bloquant :
-`prod-http`, parce que les 12 pages de T67 n'étaient pas encore en ligne, et un délai dépassé de
-`gate-firefox` à la fermeture du navigateur, non reproduit (34 sur 34 au réessai), cause inconnue.
+**État de la suite QA au 24.12 (T68), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **896 tests, 9 projets : 893 passés, 3 sautés, 0 échoué**, lancés en cinq
+lots contre le serveur d'Astro, un serveur statique et la production.
 **Ensemble bloquant : 414 tests, 414 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pages**.
 ⚠️ **Les chiffres précédents
@@ -74,7 +72,7 @@ celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pag
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
 suite** : les quatre projets bloquants sont paramétrés sur les articles, d'où 204 → 228, dont
 +4 pages pour `a11y-axe`. ⚠️ **La suite complète
-n'a PAS été verte aux quatre derniers runs (T37, T38 et T45)**, et **tous** les échecs sont
+a rougi en T37, T38 et T45**, et **tous** ces échecs sont
 **hors de l'ensemble bloquant**, avec une cause identifiée qui n'est ni le site ni un
 navigateur : 3 `prod-http` par abandon client après un `200 OK`, puis 4 `gate-firefox`, puis
 **7 `gate-firefox` au 05.11** (528 tests, 518 passés, 7 échoués, 3 sautés, sortie 1, 4,3 min),
@@ -83,8 +81,7 @@ tous par `NS_ERROR_CONNECTION_REFUSED` du serveur de prévisualisation local —
 connect » de Firefox**, donc la cause a été lue dans la trace avant tout réessai, comme la
 règle l'exige. **Les deux ont leur expérience
 d'isolation et leur conduite à tenir** — `prod-http` juste en dessous, `gate-firefox` dans le
-gotcha `astro preview`. Le dernier run complet **vert** est celui de T36 : 469 passés, 3 sautés,
-sortie 0, 2,7 min. **Ne pas écrire « suite verte » sans avoir relancé**, et ne pas lire ces rouges
+gotcha `astro preview`. **Ne pas écrire « suite verte » sans avoir relancé**, et ne pas lire ces rouges
 comme une régression du site : `dist/` a été vérifié identique octet pour octet à chaque étape.
 
 `a11y-axe` a aussi été pointé
@@ -726,9 +723,11 @@ Vaut aussi pour les commentaires de PR et les issues.
   règles (`animationName: none`), à `load` 2 feuilles et 38 règles (`reveal-fade`). En local le
   preview répond si vite que la course est toujours gagnée — la suite était donc verte en local
   et en CI, et annonçait un défaut inexistant dès qu'on la pointait sur la prod. Les specs qui
-  lisent du style passent par `gotoStyled` (T28) ; celles qui ne lisent que du DOM gardent
-  `domcontentloaded`. Même famille que le piège `astro preview` ci-dessous, asymétrie inversée :
-  **l'endroit où on lance la suite décidait du verdict.**
+  lisent du style **ou qui cliquent** passent par `gotoStyled` (T28, T68) ; celles qui ne font que
+  lire du DOM gardent `domcontentloaded`. Même famille que le piège `astro preview` ci-dessous,
+  asymétrie inversée : **l'endroit où on lance la suite décidait du verdict.**
+  ⚠️ **Sur Firefox, un clic peut même se perdre** : Playwright y clique sans attendre la feuille, et
+  si elle arrive pendant le clic, le lien se déplace (T68, mesures dans `tests/README.md`).
 - **`astro preview` se démonise quand il détecte un agent** (lu dans
   `node_modules/astro/dist/cli/preview/index.js` : `isRunByAgent()` via le paquet `am-i-vibing`),
   ce qui casse le contrat `webServer` de Playwright — « Process from config.webServer exited
@@ -746,17 +745,13 @@ Vaut aussi pour les commentaires de PR et les issues.
   plus propre : 142 passés, 1 échoué, 1 sauté, sortie 1.** Elle isole toujours ce qu'elle doit
   isoler — **0 `NS_ERROR_CONNECTION_REFUSED`** contre le serveur statique, là où le run complet
   en portait 14 —, mais elle ne revient plus à sortie 0 : **ce n'est donc plus « sortie 0 » qui
-  discrimine, c'est l'absence de `NS_ERROR_CONNECTION_REFUSED`.** Le rouge résiduel est un
-  **autre** test et un **autre** mécanisme (`i18n-toggle` sur
-  `/blog/de-zero-regle-a-la-regle-de-trop/` : le clic sur le toggle n'a pas navigué, l'URL n'a
-  pas changé), **non reproduit en 5 répétitions — 20/20, sortie 0** —, et le site est mesuré
-  **correct sur les octets servis** : les trois `hreflang` sont complets et réciproques, le
-  `href` du toggle vaut exactement `/en/blog/from-no-rule-to-one-rule-too-many/`, le retour
-  pointe la page FR, le chaînage `translationSlug` est réciproque et les deux cibles existent
-  dans `dist/`. **Cause INCONNUE**, donc, et surtout pas un défaut du site —
+  discrimine, c'est l'absence de `NS_ERROR_CONNECTION_REFUSED`.** Le rouge résiduel était un
+  **autre** mécanisme : dans `i18n-toggle`, le clic n'avait pas changé de page. **Cause probable,
+  trouvée et corrigée en T68** sur un échec au même symptôme : le test cliquait avant la mise en
+  forme. Pas prouvé pour celui du 05.11, dont la trace n'existe plus. L'expérience :
 
   ```bash
-  python -c "import functools, http.server as h; h.ThreadingHTTPServer.request_queue_size = 256; h.ThreadingHTTPServer(('127.0.0.1', 4399), functools.partial(h.SimpleHTTPRequestHandler, directory='dist')).serve_forever()"
+  python -c "import functools, http.server as h; h.ThreadingHTTPServer.request_queue_size = 256; h.ThreadingHTTPServer.allow_reuse_address = False; h.ThreadingHTTPServer(('127.0.0.1', 4399), functools.partial(h.SimpleHTTPRequestHandler, directory='dist')).serve_forever()"
   PW_NO_SERVER=1 PW_BASE_URL=http://127.0.0.1:4399 npx playwright test --project=gate-firefox
   ```
 
@@ -764,6 +759,9 @@ Vaut aussi pour les commentaires de PR et les issues.
   (mesuré le 23.12, sur Chromium à 6 workers : `ERR_CONNECTION_REFUSED` dans 2 runs sur 3). Sa file
   d'attente est de 5 : à 100 connexions simultanées il en perd 19 à 54, contre 0 avec une file de
   256. L'ancienne commande pouvait donc produire l'erreur qu'elle devait écarter.
+  ⚠️ **Garder `allow_reuse_address = False`** : par défaut, sous Windows, un port déjà pris ne donne
+  aucune erreur et l'ancien serveur peut répondre à la place du nouveau. Vu en T68 avec un serveur
+  oublié de la veille ; avec ce réglage, la commande s'arrête sur `WinError 10048`.
 
   Donc : **un rouge `gate-firefox` se vérifie contre un serveur statique avant d'accuser quoi que
   ce soit d'autre.** Ce qui est isolé, c'est « le montage `astro preview` du `webServer` » — pas

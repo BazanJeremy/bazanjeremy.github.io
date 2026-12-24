@@ -300,15 +300,38 @@ d'échec qui dit « la page n'est pas stylée » au lieu de « le site est cass�
 Les 4 specs qui lisent du style y passent (`reveal-css`, `skip-link`,
 `mobile-375`, `reduced-motion`) ; les 5 qui ne lisent que du DOM restent en
 `domcontentloaded`, mesuré : aucune n'appelle `getComputedStyle`,
-`getBoundingClientRect` ni `styleSheets`.
+`getBoundingClientRect` ni `styleSheets`. **Ce tri avait oublié les clics** : voir
+le piège suivant.
 
 C'est la famille du piège `astro preview` plus bas, avec l'asymétrie inversée :
 là, faux en local et vert en CI ; ici, vert en local et faux sur le réseau.
 Dans les deux cas, **l'endroit où on lance la suite décidait du verdict**.
 
+### Sur Firefox, un clic peut se perdre si la feuille arrive pendant ce clic
+
+Trouvé le 24.12 en lisant la trace d'un échec de `i18n-toggle` : le clic sur
+« EN » n'avait pas changé de page, alors que le site était correct. Un clic est
+un appui puis un relâchement. Si la feuille arrive entre les deux, le lien se
+déplace et le navigateur ne compte pas de clic. Mesuré avec une feuille retardée
+de 1,5 s :
+
+| | Firefox | Chromium | WebKit |
+|---|---|---|---|
+| Playwright est prêt à cliquer après | 247 ms | 1534 ms | 1824 ms |
+| page mise en forme à ce moment-là | **non** | oui | oui |
+| tests réussis, clic étiré à 2,5 s | **0 sur 48** | 48 sur 48 | 48 sur 48 |
+
+Remède : `gotoStyled` avant de cliquer, et `waitForStyle` quand on est arrivé
+sur la page par un clic. Avec lui, 48 sur 48 sur Firefox dans les mêmes
+conditions.
+
+**L'échec est rare, donc un run vert ne prouvait rien** : 1 sur 235 tests, puis 0
+sur 30 essais avec une feuille retardée au hasard de 0 à 400 ms. C'est la trace
+qui a donné la cause, pas la répétition.
+
 ### Axe est AVEUGLE à une page non stylée, et il la déclare conforme
 
-Corollaire direct du piège précédent, mesuré le 10.10 en écrivant `a11y/axe` —
+Corollaire direct du piège `DOMContentLoaded`, mesuré le 10.10 en écrivant `a11y/axe` —
 et il a corrigé l'énoncé de l'assertion avant que l'assertion soit figée.
 
 L'intention était de se protéger de la course ci-dessus par un garde-fou : « si
@@ -707,9 +730,9 @@ au lieu de coder un nombre en dur.
   retries sont un instrument de mesure de l'instabilité, pas un comportement de
   gate. Les deux ne partagent jamais le même run — et le quality gate d'Allure
   est de toute façon incompatible avec les retries.
-- **Une spec qui lit du STYLE navigue avec `gotoStyled`**, jamais avec
-  `page.goto(..., { waitUntil: 'domcontentloaded' })` — voir le piège
-  correspondant. Celles qui ne lisent que du DOM gardent `domcontentloaded`,
+- **Une spec qui lit du STYLE ou qui CLIQUE navigue avec `gotoStyled`**, jamais
+  avec `page.goto(..., { waitUntil: 'domcontentloaded' })` — voir les deux pièges
+  correspondants. Celles qui ne font que lire du DOM gardent `domcontentloaded`,
   qui est plus rapide et correct.
 - **Un message d'échec doit localiser le défaut**, pas seulement le signaler.
   Les specs nomment la surface exacte (le fichier puis le chemin de clé), la
@@ -802,6 +825,14 @@ Mutations exécutées le 23.12, sur les listes paginées :
 | Même titre sur toutes les pages d'une liste | `seo-meta` rouge, « Titres en doublon » |
 | « Plus anciens » saute une page | `post-lists` rouge sur les deux listes |
 | Mauvaise catégorie signalée comme choisie | `post-lists` rouge sur chaque catégorie |
+
+Mutations exécutées le 24.12, sur les deux specs qui cliquent, avec une feuille
+retardée de 1,5 s et un clic étiré à 2,5 s pour qu'elle arrive pendant le clic :
+
+| Mutation | Résultat |
+|---|---|
+| Attente de la feuille retirée, l'état d'avant | Sur Firefox, `i18n-toggle` rouge sur les 46 pages et `post-lists` sur les deux listes ; aucun rouge sur Chromium et WebKit |
+| Feuille attendue sur la première page de la liste seulement | `post-lists` rouge sur les deux listes, à la page 2, sur Firefox |
 
 Mutations exécutées le 23.12, sur l'ancien filtre par catégorie en CSS, remplacé
 le même jour par ces pages (`category-filter` n'existe plus) :
