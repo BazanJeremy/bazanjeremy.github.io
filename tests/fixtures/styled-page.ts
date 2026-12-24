@@ -1,6 +1,6 @@
 /**
  * Navigation pour les specs qui lisent du STYLE (style calculé, géométrie,
- * CSSOM) et non seulement du DOM.
+ * CSSOM) ou qui CLIQUENT, et non seulement pour lire du DOM.
  *
  * POURQUOI CE HELPER EXISTE, mesuré le 08.10 contre la production. Ce site a
  * **0 JS**, et `DOMContentLoaded` n'attend pas les feuilles de style externes
@@ -24,6 +24,11 @@
  * inversée (vert en local, faux sur le réseau), mais le remède est le même —
  * rendre la précondition EXPLICITE au lieu de dépendre d'un délai.
  *
+ * UN CLIC EN DÉPEND AUSSI sur Firefox, mesuré le 24.12 : Playwright y clique sans
+ * attendre la feuille, alors qu'il l'attend sur Chromium et WebKit. Si elle arrive
+ * entre l'appui et le relâchement, le lien se déplace et le clic est perdu : la
+ * page ne change pas, et le test accuse le lien.
+ *
  * Les specs qui ne lisent que du DOM (texte, attributs, métadonnées, liens)
  * restent volontairement en `domcontentloaded` : c'est plus rapide et c'est
  * correct, puisque rien n'y dépend de la feuille.
@@ -44,18 +49,28 @@ const externalSheetApplied = () =>
   });
 
 /**
- * Navigue vers `path` et n'en revient qu'une fois la feuille externe
- * **appliquée**. Toute spec qui lit un style doit passer par ici.
+ * N'en revient qu'une fois la feuille externe de la page en cours **appliquée**.
+ * À appeler quand on arrive sur une page par un clic, avant de cliquer encore.
  */
-export async function gotoStyled(page: Page, path: string): Promise<void> {
-  await page.goto(path, { waitUntil: 'load' });
+export async function waitForStyle(page: Page): Promise<void> {
+  await page.waitForLoadState('load');
+  const { pathname } = new URL(page.url());
 
   await expect
     .poll(() => page.evaluate(externalSheetApplied), {
       message:
-        `la feuille de style externe n'est pas appliquée sur ${path} : toute lecture de ` +
+        `la feuille de style externe n'est pas appliquée sur ${pathname} : toute lecture de ` +
         'style serait faite sur une page non stylée, et conclurait à un défaut inexistant',
       timeout: 10_000,
     })
     .toBe(true);
+}
+
+/**
+ * Navigue vers `path` et n'en revient qu'une fois la feuille externe
+ * **appliquée**. Toute spec qui lit un style ou qui clique doit passer par ici.
+ */
+export async function gotoStyled(page: Page, path: string): Promise<void> {
+  await page.goto(path, { waitUntil: 'load' });
+  await waitForStyle(page);
 }

@@ -10,6 +10,7 @@
 import { test, expect } from '@playwright/test';
 import { dict } from '../fixtures/i18n.ts';
 import { articles, articlesByLang, pages, PER_PAGE } from '../fixtures/pages.ts';
+import { waitForStyle } from '../fixtures/styled-page.ts';
 
 test.describe("Listes d'articles", () => {
   for (const first of pages.filter((p) => p.list?.number === 1)) {
@@ -27,6 +28,7 @@ test.describe("Listes d'articles", () => {
       for (let n = 1; n <= pageCount; n++) {
         const suffix = n === 1 ? '' : `page/${n}/`;
         await expect(page).toHaveURL(first.path + suffix);
+        await waitForStyle(page); // un clic suit, voir `styled-page.ts`
 
         const chosen = page
           .getByRole('navigation', { name: tag_choice, exact: true })
