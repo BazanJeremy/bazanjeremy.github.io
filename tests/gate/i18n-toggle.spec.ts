@@ -21,6 +21,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { pages, articles, type Locale } from '../fixtures/pages.ts';
+import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const other = (lang: Locale): Locale => (lang === 'fr' ? 'en' : 'fr');
 
@@ -36,7 +37,8 @@ test.describe('Toggle de langue et chaînage des traductions', () => {
           `un article sans \`translationSlug\` ferait retomber le toggle sur l'index du blog`,
       ).toBeTruthy();
 
-      await page.goto(p.path, { waitUntil: 'domcontentloaded' });
+      // Pas `domcontentloaded` : l'étape 5 clique, voir `styled-page.ts`.
+      await gotoStyled(page, p.path);
       await expect(page.locator('html')).toHaveAttribute('lang', p.lang);
 
       const target = other(p.lang);
