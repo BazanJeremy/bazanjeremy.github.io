@@ -1,0 +1,242 @@
+# État de la suite de tests et du nocturne
+
+À ouvrir devant un test rouge, avant de toucher à la CI ou au nocturne, ou pour retrouver une
+mesure. Ce que la suite couvre, et pourquoi, est dans `tests/README.md`.
+Lire une seule section : `sed -n '/^## Titre exact/,/^## /p' docs/etat-qa.md`. Règles courtes : `CLAUDE.md`.
+
+Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y désigne donc
+`CLAUDE.md`, et un « gotcha » est une section de `docs/pieges.md`, `docs/articles.md` ou
+`docs/dependances.md`. Les passages « Relevé en T70 » sont neufs.
+
+## Dernier état mesuré
+
+**État de la suite QA au 25.12 (T69), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **1013 tests, 9 projets : 1010 passés, 3 sautés, 0 échoué**, lancés en lots
+contre le serveur d'Astro, un serveur statique et la production.
+**Ensemble bloquant : 457 tests, 457 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
+celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pages**.
+⚠️ **Les chiffres précédents
+(472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
+d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
+suite** : les quatre projets bloquants sont paramétrés sur les articles, d'où 204 → 228, dont
++4 pages pour `a11y-axe`. ⚠️ **La suite complète
+a rougi en T37, T38 et T45**, et **tous** ces échecs sont
+**hors de l'ensemble bloquant**, avec une cause identifiée qui n'est ni le site ni un
+navigateur : 3 `prod-http` par abandon client après un `200 OK`, puis 4 `gate-firefox`, puis
+**7 `gate-firefox` au 05.11** (528 tests, 518 passés, 7 échoués, 3 sautés, sortie 1, 4,3 min),
+tous par `NS_ERROR_CONNECTION_REFUSED` du serveur de prévisualisation local — les 7 traces du
+05.11 portent **14 occurrences** de cette erreur et **7 captures de la page « Unable to
+connect » de Firefox**, donc la cause a été lue dans la trace avant tout réessai, comme la
+règle l'exige. **Les deux ont leur expérience
+d'isolation et leur conduite à tenir** — `prod-http` juste en dessous, `gate-firefox` dans le
+gotcha `astro preview`. **Ne pas écrire « suite verte » sans avoir relancé**, et ne pas lire ces rouges
+comme une régression du site : `dist/` a été vérifié identique octet pour octet à chaque étape.
+
+**Les 3 tests sautés sont voulus** : « un seul Tab suffit » du lien d'évitement, sur les 3 pages
+essayées, dans WebKit seul, où Tab n'atteint pas les liens. (Avant T69 : 2 pour cette raison, et 1 sur
+Firefox, qui ne connaît pas `animation-timeline` ; le site ne s'en sert plus.)
+
+## Nombre de tests et ensemble bloquant
+
+`a11y-axe` a aussi été pointé
+sur la **production** le 11.10 : 26 tests verts, sortie 0, 24,4 s — la conformité tient sur les
+octets servis, et les 10 nœuds indécis de l'accueil d'alors s'y comportaient à l'identique. Le compte a bougé trois fois —
+446 → 443 en T30 (une assertion déplacée dans une boucle déjà paramétrée, donc moins de tests pour
+plus de couverture), 443 → 446 en T31 (+2 invariants, +1 test clavier), puis 446 → 472 en T32
+(+26, le projet `a11y-axe`, un test par page). **Ne pas lire ces
+variations comme un signal** : le plancher du quality gate est à `minTestsCount: 20`, délibérément
+loin du compte réel, parce que la suite est paramétrée sur les articles et qu'en ajouter un change
+le nombre.
+⚠️ **Un `npm run test:e2e` local lance les 9 projets, nocturnes compris**, dont
+`external-links`, qui dépend de tiers : au **premier** des trois runs il est tombé sur un
+**504** de `github.com/BazanJeremy`, l'URL répondant **200** aux trois réessais puis aux deux
+runs suivants. Un rouge venu d'un tiers est donc attendu en local et ne
+dit rien du site — et il ne bloque aucune PR, le défaut de `projects` dans
+`.github/actions/qa/action.yml` étant depuis T32
+`invariants-gate gate-desktop gate-mobile a11y-axe`. Ce défaut **est** la définition de
+l'ensemble bloquant, et `npm run test:gate` liste exactement les mêmes quatre projets
+(228 tests au 05.11) : les deux étaient désalignés avant T32 — le script omettait `gate-mobile` —, donc
+si l'un change, changer l'autre dans la même PR.
+
+## Rouges de prod-http
+
+⚠️ **Et `prod-http` flanche de la même façon, mesuré en T37** : sur deux runs complets d'affilée,
+le second a sorti **3 échecs, tous dans `prod-http`, tous le même mécanisme** —
+`apiRequestContext.get: aborted` alors que le journal d'appel montre **`← 200 OK`** avec ses
+en-têtes, donc un **abandon côté client après réponse du serveur**, pas une erreur de la
+production. Lancé seul, `prod-http` passe **5/5 en 5,1 s**. L'hypothèse est la contention — 9
+projets qui martèlent le site live en parallèle —, elle n'est **pas prouvée**. Donc `prod-http`
+rouge en local après un `test:e2e` complet ne dit rien du site : **le relancer seul avant de
+conclure**, `PW_NO_SERVER=1 npx playwright test --project=prod-http`. ⚠️ Et ne pas imputer ce
+rouge à un déploiement en cours sans **vérifier l'horodatage du run de déploiement** : en T37 je
+l'ai écrit, et c'était faux — le déploiement s'était terminé avant les deux runs.
+⚠️ **Et il existe un TROISIÈME mode de rouge `prod-http`, qui n'est ni l'abandon client de T37
+ni le 503 Varnish de T49 : le catalogue est en avance sur la production.** Mesuré le 01.12 (T54)
+en ajoutant une paire d'articles : `prod-http` › « chaque page du catalogue répond 200 » sort
+`/blog/qui-verifie-le-verificateur/ → 404` et `/en/blog/who-checks-the-checker/ → 404`, et le
+`curl` le confirme — les deux URLs répondent **404 en production**, l'accueil 200. **Le test dit
+vrai** : il est paramétré sur le catalogue dérivé des sources, donc **toute PR qui ajoute un
+article le fait rougir en local jusqu'au déploiement**. ⚠️ **Et la consigne du mode T37 ne
+s'applique PAS ici** : relancer `prod-http` seul « pour confirmer » le reproduira à chaque fois,
+puisque la cause est permanente jusqu'au merge. **Lire d'abord les URLs listées dans l'erreur** —
+si ce sont celles que la PR ajoute, il n'y a rien à chercher.
+
+## Lire la trace avant de relancer
+
+⚠️ **Un échec non reproduit laisse la cause INCONNUE, et la trace se lit avant le réessai.** T37,
+run 1 : un échec de `gate-firefox` › `blog-contract` (un seul h1 sur un article EN), non
+reproduit ensuite (25/25). La cause est restée inconnue parce que le réessai a **écrasé
+`test-results/`** avant que j'aie lu l'erreur. Lire `test-results/*/error-context.md` **d'abord**,
+relancer ensuite. **Appliqué en T38, ça a payé en une lecture** : les 4 rouges `gate-firefox` ont
+livré `NS_ERROR_CONNECTION_REFUSED` et la page « Unable to connect » de Firefox, donc la cause en
+une minute au lieu d'une hypothèse. Celle de T37 reste inconnue faute de trace, mais c'est le même
+projet et **vraisemblablement** la même cause — vraisemblablement, pas démontré. Détail et
+expérience d'isolation dans le gotcha `astro preview`.
+
+## Workflows et nocturne
+
+Trois workflows actifs —
+`pr.yml` (gate sur chaque PR), le job `gate` en amont de `build` dans `deploy.yml` (si le gate
+échoue, aucun artefact Pages n'est produit, donc `deploy` ne peut pas s'exécuter), et
+`qa-nightly.yml` (cron 04:17 UTC + lancement manuel paramétré).
+⚠️ **Le nocturne ne part PAS à l'heure déclarée, mesuré le 13.10 à 04:26 UTC** : le cron dit
+`17 4 * * *` et le commentaire du fichier justifie ce choix par « off the hour, where hosted
+runners are less contended », mais les trois derniers runs `schedule` sont tombés à **10:36,
+10:48 et 11:57 UTC** (10, 11 et 12.10). Décalage de **6 à 7,5 h, cause INCONNUE** — l'hypothèse
+écrite dans le workflow n'est donc pas confirmée par les faits, et GitHub ne garantit pas
+l'heure d'un cron. Conséquence pratique : **ne pas conclure à une panne du nocturne parce qu'il
+manque à 05:00 UTC**, et ne pas attendre son résultat avant la mi-journée.
+⚠️ **Et le nocturne a été ROUGE QUINZE NUITS DE SUITE, du 16.11 au 30.11 (runs n° 41 à 55),
+sans que rien ne le signale.** Cause unique, mesurée en T55 : le changement d'image
+d'`ubuntu-latest` contre une clé de cache qui ignorait la distribution — détail complet dans le
+gotcha « image du runner ». **Ce qui compte ici, c'est le mode de panne** : seul `gate-webkit`
+tombait, l'ensemble bloquant est chromium seul, donc **aucune PR et aucun déploiement n'ont été
+empêchés** — et personne n'a rien vu pendant deux semaines. Un étage non bloquant qui meurt ne
+produit aucune réclamation : **c'est Jérémy qui l'a repéré à l'œil dans la liste des runs**, pas
+un signal. **Réparé et vérifié le 01.12** (T55, #105 mergée) : le nocturne n° 56, lancé à la main
+sur les trois moteurs, est vert sur ses quatre jobs. **Mais rien n'alerte toujours sur un
+nocturne rouge** — point ouvert ci-dessous, et c'est le vrai enseignement de l'incident.
+
+## Job verdict et ses épingles
+
+**Le job `verdict` tourne en CI depuis le 13.10** (mesuré le 16.11 par `gh run view`) : T39 l'a
+introduit le 12.10, et son premier passage est le nocturne n° 5 (run `38392562377`, 13.10 à
+11:46Z, `success`), et il figure dans les 35 nocturnes sur 35 du 13.10 au 16.11, tous en
+`success`. Ce fichier a dit jusqu'au 16.11 qu'il n'avait « encore JAMAIS tourné » —
+vrai le 13.10 au matin, faux le jour même. Dernière mesure : le nocturne n° 39 (run
+`43821172079`, 16.11, lancé à la main), premier aux épingles de T51, rend **GO, score 1.00,
+sortie 0** sur 19 runs de la série `main-gate`.
+
+**Le branchement du nocturne sur la réparation de T40 est fait en T51** (16.11) : épingles
+relevées à flakysense `e7ee36a` et ReleaseGuard `1d6c6de`, et l'appel déclare
+`--junit-dialect path`. **ReleaseGuard relevé à `e09836d` en T53** (16.11) : `ReleaseGuard#17`
+corrige la justification d'un CONDITIONAL GO dû à un échec instable excusé (« score 0.97 below
+GO threshold 0.80 » devient « … meets GO threshold 0.80, capped by 1 excused flaky failure(s) ») ;
+mesuré par `git diff 1d6c6de e09836d -- src/`, seul ce texte change, pas le verdict ni le score.
+⚠️ **L'énoncé du 13.10 était devenu faux avant d'être appliqué.** Il disait « il faut DEUX
+changements, bumper seul ne change rien, le dialecte par défaut restant `pytest` ». Depuis,
+**ReleaseGuard ADR-005 (14.11) a fait de `path` le défaut** : au commit `1d6c6de`, **bumper seul
+suffit**. Mesuré le 16.11 sur un historique où un test échoue un run sur deux, dont le dernier :
+anciennes épingles → **NO GO, sortie 2** (le test instable compté comme échec réel, identité
+reconstruite en `invariants/assets/spec/ts.py::…`) ; nouvelles épingles, sans flag ou avec
+`--junit-dialect path` → **CONDITIONAL GO, sortie 1**, sorties identiques au champ `created_at`
+près. Le flag est déclaré quand même : un instrument ne dépend pas d'un défaut qui a déjà changé
+une fois. Sur l'historique réel du 16.11 (13 runs, aucun échec), les deux paires rendent **GO**
+— le changement ne se voit qu'au premier test instable qui échoue.
+La jonction elle-même est **réparée en amont** par T40 (`ReleaseGuard#7`, mergée le 12.10,
+check `tests` vert) — voir la section tranchée plus bas.
+
+## Durées en CI et historique
+
+Mesuré en CI sur le run du merge
+de T32 : gate **99 s**, build 19 s, deploy 8 s, soit **~2 min 14** de bout en bout (c'était gate
+65 s / build 14 s / deploy 10 s, ~94 s avant axe, et 36 s avant toute suite) — les +34 s du gate
+sont le prix des 26 pages analysées par axe, payé une fois par PR et une fois par déploiement.
+**Mesuré à nouveau sur le run du merge de T39** : gate **95 s**, build 25 s, deploy 16 s, soit
+**~2 min 16**. Donc la vérification de types et les quatre étapes de cache **n'ont rien coûté de
+mesurable** — le gate est même 4 s sous celui de T32, ce qui le situe dans le bruit d'un run à
+l'autre : **la cause de l'écart est inconnue, et il ne faut pas le lire comme un gain.** Le
+`astro check` lui-même a pris **5,4 s** en CI (11,7 s en local), 0 erreur / 12 indications.
+⚠️ **Et c'est le run qui a exercé les étapes `actions/cache`, impossibles à mesurer hors CI** :
+`Cache not found for input keys: qa-history-main-gate-…` au premier passage (cache froid attendu,
+le préfixe de `restore-keys` bien essayé), puis `Cache saved with key:
+qa-history-main-gate-38263619548`. Le script a écrit
+`.qa-history/junit/20261012T143334Z-main-gate-83/junit.xml`, « 1 run conservé ». Et le chemin
+**lecture seule** de `pr.yml` est vérifié par la mesure qui compte : **0** sauvegarde
+`qa-history` sur le run de la PR. La série `main-gate` contient donc 1 run, et se remplit d'un
+run par merge. **Les quatre points « pas encore en place » sont
+traités en T39** (#81, mergée et déployée) : persistance de l'historique Allure **et** du JUnit par le
+**cache d'Actions** (trois séries séparées par `history-key` ; `main-gate`, écrite par le gate
+de `deploy.yml`, est la série de référence, la seule à retries 0 sur un jeu de projets fixe),
+vérification de types bloquante (`npm run typecheck` → `astro check`, 0 erreur / 12 indications
+/ 11,7 s en local), niveau informatif réellement non bloquant, et job `verdict` au nocturne qui
+enchaîne FlakySense puis ReleaseGuard, épinglés au commit, jamais bloquants. Détail et mesures
+dans `tests/README.md`.
+⚠️ **L'historique par cache est au mieux-effort, pas durable** : une entrée non consultée
+pendant **7 jours** est supprimée (source : documentation GitHub, pas une mesure). Il survit
+parce que le nocturne le touche chaque jour — nocturne éteint, la tendance meurt une semaine
+plus tard. Le rendre durable voudrait dire la branche de stockage, écartée parce qu'elle
+exigerait `contents: write` et une poussée depuis la CI sur un dépôt dont `main` est protégée
+précisément pour les empêcher.
+⚠️ **Deux couplages trouvés en appliquant le correctif du niveau informatif**, qu'aucun fichier
+ne nommait : le run informatif **écrasait** `test-results/junit.xml` (celui que l'historique et
+ReleaseGuard consomment), et **renommer le fichier ne suffit pas** — un run Playwright
+**nettoie son `outputDir`**. C'est le dossier qu'il faut séparer. Les deux sont mesurés et
+documentés en pièges.
+
+**Pas encore en place après T40** : le rapport Allure hébergé (évalué et écarté le 12.10).
+
+## Dépendances de la suite et gate
+
+⚠️ **Relevé en T70** (lu dans `.github/actions/qa/action.yml` le 25.12) : le passage ci-dessous
+dit que le niveau « informatif » bloque quand même. C'était vrai en T32 ; **c'est corrigé depuis
+T39**, comme le disent la section précédente et `tests/README.md`. Il reste vide par choix.
+
+**Suite de tests (accord Jérémy, 07.10)** : Playwright + rapport Allure 3, en `devDependencies`
+uniquement — `@playwright/test` **épinglé exact** (les binaires de navigateur sont liés à la
+version), `allure-playwright`, `allure` (CLI 3, aucun JRE), `@types/node` (il était déjà
+transitif), depuis T39 **`@astrojs/check` et `typescript` épinglés exact** (même argument :
+un vérificateur de types est un instrument de mesure ; et `@astrojs/check` 0.9.10 exige
+`typescript ^5 || ^6`, donc **6.0.3 et non la 7.0.2 disponible** — c'est la plage du peer qui
+décide, pas le dernier numéro), et depuis T32 **`@axe-core/playwright` épinglé exact** (accord Jérémy du 10.10 —
+un jeu de règles est un instrument de mesure : une version mineure peut ajouter une règle,
+donc changer le verdict sans qu'une ligne du site ait bougé). Rapport publié en **artefact de
+workflow** (`singleFile`), jamais sous le site :
+l'invariant « `dist/` sans `.js` » est l'argument qui répond aux alertes Dependabot, et un
+rapport Allure le ferait tomber. Gate **bloquant restreint** (ce qui est déterministe et ne
+dépend que de ce dépôt). ⚠️ **Le niveau « informatif » existe mais bloque quand même** —
+mesuré en T32, voir la section « En CI » de `tests/README.md` : les deux runs partagent
+`allure-results`, le quality gate est à `maxFailures: 0`, et l'étape de rapport n'est pas en
+`continue-on-error`. Il est donc resté vide, et axe est bloquant. **Pas de régression
+visuelle** (Windows en dev, Linux en CI : les baselines seraient inutilisables en local).
+Le registre de risque, la liste argumentée de ce qu'on ne teste **pas**, et tous les pièges
+mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la suite.
+
+## Lancer la suite, et ce qu'elle couvre
+
+- **`npm run test:e2e`** — 1013 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+  pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
+  Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
+  (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
+  `npx playwright test --project=gate-desktop` (voir `tests/README.md` pour les 9 projets).
+  La suite tourne aussi sur chaque PR via `pr.yml`.
+- **La suite peut être pointée sur la production, et depuis T28 c'est concluant** — avant, les
+  specs qui lisent du style couraient contre le chargement de la feuille et annonçaient des
+  défauts inexistants. À refaire après tout changement de spec lisant du style, et après tout
+  déploiement dont on veut vérifier le rendu réel :
+  `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
+
+- **Plusieurs contrôles manuels sont désormais automatisés**, et il ne faut pas les refaire à la
+  main : débordement horizontal à 375px (avec la précondition de largeur qui ferme le piège de
+  mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
+  raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
+  métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 46 pages**, contrastes compris, et depuis
+  T69 sur l'accueil **dans chacun de ses états**, où chaque geste est aussi joué à la souris et au clavier.
+  **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
+  ci-dessous reste la méthode, et sur l'accueil regarder les images à l'œil : c'est ce qui a montré en
+  T69 une phrase écrite en taille 0 que rien ne signalait. Ni **le contraste des textes de l'accueil
+  posés sur des images** : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
+  que la page est stylée : **mesuré en T32, feuille de style coupée, axe rend 0 violation et 85
+  nœuds « conformes »** en mesurant le noir sur blanc du navigateur. C'est `gotoStyled` qui
+  protège, pas axe.
