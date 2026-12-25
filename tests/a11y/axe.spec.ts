@@ -62,7 +62,8 @@
  *    comportement correct : un « indécis » n'est pas un « conforme ».
  *
  *    L'accueil écrit volontairement sur des images, des dégradés et des formes
- *    qui se chevauchent. Mesuré le 25.12 : 34 à 46 textes indécis selon l'état,
+ *    qui se chevauchent. Mesuré le 25.12 : 34 à 46 textes indécis selon l'état (sous
+ *    Windows ; un de plus sous Linux, voir `tests/README.md`),
  *    aucun sur les pages de la veille, ni dans le menu ou le pied de l'accueil. La
  *    règle tenue ici : un texte indécis n'est toléré que dans les sections de
  *    l'accueil, et seulement pour les motifs relevés dans chacune. Un motif
@@ -90,6 +91,10 @@ const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const;
 
 /** Les sections de l'accueil où du texte reste indécis, et les motifs d'axe relevés. */
 const TOLERATED_INCOMPLETE: Readonly<Record<string, readonly string[]>> = {
+  // Les étiquettes d'abord, plus précises que leur section `.tools`. Leur fond est
+  // opaque : ce qui est dessous ne compte pas. L'une d'elles arrive au bord du dessin,
+  // où axe tranche sous Windows et hésite sous Linux.
+  '.notes': ['elmPartiallyObscuring'],
   '.bag': ['bgOverlap', 'elmPartiallyObscuring'], // étiquettes posées sur la radio du sac
   '.tools': ['elmPartiallyObscured'], // grand nom d'outil, sous le bord du dessin
   '.posts': ['elmPartiallyObscuring'], // titre d'article à côté de son dessin

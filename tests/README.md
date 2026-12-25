@@ -411,6 +411,19 @@ sections à opacité 0 — mesuré sous `media: print`, 11 `.reveal` sur 11. D'o
 portée `screen` du bloc. Tant que le raccourci était rejeté, l'impression était
 intacte **par accident**.
 
+### axe peut trancher ici et hésiter sur GitHub
+
+**Mesuré le 25.12 : tout vert ici, 2 rouges sur GitHub**, tous deux dans `a11y/axe`.
+Une lettre de l'étiquette « verdict GO / CONDITIONAL GO / NO GO » mesure 7,75 px sous
+Windows. Arrondie à 8, elle pousse le milieu de la seconde ligne hors du dessin : axe
+ne trouve plus le même fond sous les deux lignes et refuse de trancher. Cet arrondi,
+simulé ici sur tous les textes, redonne l'échec de GitHub à l'identique : en français,
+à 1280 px, sur cette étiquette et aucun autre texte. Que Linux arrondisse ainsi reste
+**déduit** : rien n'a été lu sur la machine de GitHub.
+
+Le texte est lisible (blanc sur un fond opaque), donc le cas est toléré, pour les seules
+étiquettes. Un rouge d'axe que GitHub est seul à voir se cherche d'abord de ce côté.
+
 ### Une unité de conteneur peut valoir zéro sur Chrome seul
 
 **Mesuré le 25.12.** La réponse derrière la porte (« Je cherche un CDI… »)
