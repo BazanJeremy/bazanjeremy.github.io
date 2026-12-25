@@ -1,0 +1,48 @@
+---
+/** The tools: eight panels of cloth, each with its crest. Push one: the tool is behind it. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+import { crest } from './crests';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, tools } = await getContent(lang);
+const copy = t.japan.tools;
+
+const dyes = ['#1f3e73', '#14264a', '#235a90', '#1a3566', '#14264a', '#26487f', '#1f3e73', '#101e3e'];
+---
+
+<section id={t.portfolio.id} class="tools">
+  <div class="head">
+    <h2>{copy.heading}</h2>
+    <p>{copy.lead}</p>
+  </div>
+  <div class="panels" role="radiogroup" aria-label={copy.choose} style={`--panels:${tools.length}`}>
+    {
+      tools.map(({ id, name, description, url }, i) => (
+        <div class="tool" style={`--i:${i};--dye:${dyes[i % dyes.length]}`}>
+          <input class="visually-hidden" type="radio" name="panel" id={id} aria-label={name} checked={i === 0} />
+          <label class="panel" for={id}>
+            <svg class="crest" viewBox="-52 -52 104 104" aria-hidden="true" set:html={crest(name)} />
+            <span class="panel-name">{name}</span>
+          </label>
+          <div class="inside">
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <a class="link" href={url} target="_blank" rel="noopener noreferrer">
+              {t.worlds.open_repo}
+              <span class="visually-hidden">{name}</span>
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <span class="visually-hidden" id={t.stack.id}></span>
+  <ul class="stack">
+    {t.stack.items.map((item) => <li>{item}</li>)}
+  </ul>
+</section>

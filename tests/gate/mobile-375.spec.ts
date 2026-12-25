@@ -95,8 +95,10 @@ test.describe('Mobile 375px', () => {
           if (!text) continue;
           const el = node.parentElement;
           // Le décor est exclu : il déborde volontairement et est rogné. Un texte
-          // réservé aux lecteurs d'écran aussi : il n'est peint nulle part.
+          // réservé aux lecteurs d'écran aussi, ou caché en attendant son geste : ni l'un
+          // ni l'autre n'est peint. Une fois montré, `home-content` vérifie sa place.
           if (!el || el.closest('[aria-hidden="true"], .visually-hidden')) continue;
+          if (!el.checkVisibility({ visibilityProperty: true })) continue;
 
           // Un texte dans un scrollport horizontal est ATTEIGNABLE en
           // défilant : son dépassement est la définition du scrollport, pas un

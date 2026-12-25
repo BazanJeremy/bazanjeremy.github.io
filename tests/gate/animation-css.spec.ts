@@ -17,21 +17,27 @@
  * timeline : le navigateur rejette la déclaration EN ENTIER, donc
  * `animation-name: none`.
  *
- * L'animation en question a disparu avec l'ancien accueil (T69), et aucune règle
- * n'emploie plus de timeline. Le minifieur, lui, est toujours là : les deux
- * premières assertions portent donc sur TOUTES les animations servies, et non sur
- * une règle.
+ * L'animation en question a disparu avec l'ancien accueil (T69), mais d'autres suivent
+ * le défilement depuis : les torches du jeu, les lanternes du Japon. Les deux premières
+ * assertions portent donc sur TOUTES les animations servies, et non sur une règle.
+ *
+ * UN SECOND, mesuré le 25.12 : quand une même règle écrit `translate` et `transform`, le
+ * minifieur ne garde que le second. Le bas d'une description manquait à l'impression, et
+ * les octets servis n'en disent rien. Ce contrôle-là lit donc la source.
  *
  * Que le mouvement aille jusqu'au bout se vérifie en nuit, dans
  * `nightly/reduced-motion` : un gate ne dépend jamais de l'avancement d'une
  * animation.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { homes, homeStates, homesOf, putHomeIn } from '../fixtures/home.ts';
 import { repos } from '../fixtures/i18n.ts';
 import { worldPaths, worlds } from '../fixtures/pages.ts';
+import { repoRoot } from '../fixtures/paths.ts';
 
 /** Les noms d'animation définis, et ceux que des règles emploient, vus par le moteur. */
 const readAnimations = () => {
@@ -82,6 +88,35 @@ test.describe('Animations — les octets servis', () => {
         'rejette la déclaration ENTIÈRE (`animation-name: none`). Écrire les ' +
         'longhands — le minifieur ne les refusionne pas.',
     ).toEqual([]);
+  });
+
+  test('aucune règle ne mélange `transform` avec `translate`, `rotate` ou `scale`', async ({ page }) => {
+    const src = join(repoRoot, 'src');
+    const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((name) => name.endsWith('.css'))
+      .map((name) => ({ name, css: readFileSync(join(src, name), 'utf8') }));
+    expect(files.length, 'aucune feuille de style lue : le contrôle serait vide').toBeGreaterThan(worlds.length);
+
+    const mixed = await page.evaluate((sheets) => {
+      const found: string[] = [];
+      const walk = (name: string, rules: CSSRuleList): void => {
+        for (const rule of [...rules]) {
+          if (rule instanceof CSSStyleRule || rule instanceof CSSKeyframeRule) {
+            const { transform, translate, rotate, scale } = rule.style;
+            const where = rule instanceof CSSStyleRule ? rule.selectorText : `@keyframes, ${rule.keyText}`;
+            if (transform && (translate || rotate || scale)) found.push(`${name} : ${where}`);
+          }
+          if ('cssRules' in rule) walk(name, rule.cssRules as CSSRuleList);
+        }
+      };
+      for (const { name, css } of sheets) {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(css);
+        walk(name, sheet.cssRules);
+      }
+      return found;
+    }, files);
+    expect(mixed, 'le minifieur en perdrait une moitié : écrire deux règles, ou tout dans `transform`').toEqual([]);
   });
 
   for (const world of worlds) {

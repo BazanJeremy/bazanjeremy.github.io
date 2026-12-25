@@ -244,6 +244,7 @@
     "names": {
       "xray": "X-ray",
       "guitar": "Guitar",
+      "japan": "Japan",
       "game": "Video game"
     },
     "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
@@ -319,6 +320,44 @@
       "tap": "Tap the pick.",
       "strum": "Strum the chord",
       "found": "That's the one. Write to me."
+    }
+  },
+  "japan": {
+    "opening": {
+      "dip": "Hold to dip the cloth",
+      "dip_tap": "Tap to dip the cloth",
+      "again": "Hold for one more bath",
+      "again_tap": "Tap for one more bath",
+      "new": "Start with a new cloth",
+      "raw": "Rice paste protects my name.",
+      "dyed": " reads “ai”: indigo."
+    },
+    "tools": {
+      "heading": "Eight panels, eight crests.",
+      "choose": "Choose a panel",
+      "lead": "Push a panel: the tool is behind it."
+    },
+    "posts": {
+      "heading": "The alley, by lantern light.",
+      "lead": "One article, one lantern.",
+      "hover": "Hover over one."
+    },
+    "journey": {
+      "heading": "Next stop: French-speaking Switzerland.",
+      "choose": "Choose a station",
+      "start": "First stop",
+      "previous": "Previous",
+      "next": "Next",
+      "last": "Last stop",
+      "places": ["Tokyo, in the distance", "Osaka, in the distance", "Okinawa, in the distance"]
+    },
+    "contact": {
+      "heading": "We're open.",
+      "hold": "Hold to part the curtain",
+      "tap": "Tap to part the curtain",
+      "close": "Close the curtain",
+      "open": "open",
+      "card": "Here is my card, with both hands."
     }
   },
   "footer": {

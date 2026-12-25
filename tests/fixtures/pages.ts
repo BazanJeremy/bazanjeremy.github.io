@@ -202,6 +202,7 @@ const categoryPaths: Record<string, readonly [path: string, altPath: string]> = 
 export const worldPaths = {
   xray: ['/', '/en/'],
   guitar: ['/guitare/', '/en/guitar/'],
+  japan: ['/japon/', '/en/japan/'],
   game: ['/jeu-video/', '/en/video-game/'],
 } as const;
 export type World = keyof typeof worldPaths;

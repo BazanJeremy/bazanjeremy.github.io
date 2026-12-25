@@ -40,6 +40,15 @@ export const homeStates: Readonly<Record<World, readonly HomeState[]>> = {
     { name: 'morceau joué', boxes: ['play'] },
     { name: 'accord gratté', boxes: ['strum'] },
   ],
+  japan: [
+    { name: 'au repos', boxes: [] },
+    { name: 'un bain', boxes: ['bath-1'] },
+    { name: 'trois bains', boxes: ['bath-1', 'bath-2', 'bath-3'] },
+    { name: 'un autre pan poussé', boxes: tools.slice(-1) },
+    { name: 'gare précédente', boxes: ['stop-1'] },
+    { name: 'gare suivante', boxes: ['stop-3'] },
+    { name: 'toile écartée', boxes: ['part'] },
+  ],
   game: [
     { name: 'au repos', boxes: [] },
     { name: 'feu allumé', boxes: ['fire'] },

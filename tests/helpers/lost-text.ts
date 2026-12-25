@@ -38,18 +38,21 @@ export function readLostTexts(): { lost: string[]; covered: string[] } {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const el = node.parentElement;
     const text = node.textContent ?? '';
-    if (!el || !text.trim() || el.closest('[aria-hidden="true"], .visually-hidden, .skip-link')) continue;
+    if (!el || !text.trim() || el.closest('[aria-hidden="true"], .skip-link')) continue;
     if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     // Un menu collé en haut passe par-dessus tout, et une zone qui défile montre ses
-    // lignes l'une après l'autre : ni l'un ni l'autre ne perd de texte.
+    // lignes l'une après l'autre : ni l'un ni l'autre ne perd de texte. Un texte rogné en
+    // entier est réservé aux lecteurs d'écran, avec ou sans la classe qui le dit.
     let zone: DOMRect | undefined;
     let stuck = false;
+    let unseen = false;
     for (let at: HTMLElement | null = el; at; at = at.parentElement) {
-      const { position, overflowX, overflowY } = getComputedStyle(at);
+      const { position, overflowX, overflowY, clipPath } = getComputedStyle(at);
       stuck ||= /sticky|fixed/.test(position);
+      unseen ||= clipPath === 'inset(50%)';
       if (/auto|scroll/.test(overflowX + overflowY) && at !== document.body) zone ??= at.getBoundingClientRect();
     }
-    if (stuck) continue;
+    if (stuck || unseen) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const lines = [...range.getClientRects()].filter(

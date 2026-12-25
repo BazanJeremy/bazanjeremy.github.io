@@ -20,6 +20,11 @@
   src: url("/fonts/switch-guitar.woff2") format("woff2");
 }
 @font-face {
+  font-family: "Switch Japan";
+  font-display: swap;
+  src: url("/fonts/switch-japan.woff2") format("woff2");
+}
+@font-face {
   font-family: "Switch Game";
   font-display: swap;
   src: url("/fonts/switch-game.woff2") format("woff2");
@@ -54,15 +59,16 @@
 .worlds-text {
   display: none;
 }
+/* A name too long for its swatch, on a small phone or in spaced letters, takes */
+/* two lines: the swatch then grows over the page, and nothing is cut.         */
 .worlds a {
   position: relative;
-  height: var(--band);
+  min-height: var(--band);
   display: grid;
   place-items: center;
-  overflow: hidden;
-  white-space: nowrap;
+  text-align: center;
   background: #222 center / cover no-repeat;
-  transition: height 0.24s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transition: min-height 0.24s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .worlds a span {
   position: relative;
@@ -74,7 +80,7 @@
 }
 /* The current one hangs a little lower than the others, in its frame. */
 .worlds a[aria-current] {
-  height: calc(var(--band) + 10px);
+  min-height: calc(var(--band) + 10px);
   z-index: 2;
   box-shadow:
     inset 4px 0 var(--frame),
@@ -96,14 +102,14 @@
 }
 @media (hover: hover) {
   .worlds a:not([aria-current]):hover {
-    height: calc(var(--band) + 18px);
+    min-height: calc(var(--band) + 18px);
     z-index: 3;
     background-color: #fff;
     box-shadow: 0 8px 18px #0008;
   }
 }
 .worlds a:not([aria-current]):active {
-  height: calc(var(--band) + 34px);
+  min-height: calc(var(--band) + 34px);
   z-index: 3;
   background-color: #fff;
   transition-duration: 0.12s;
@@ -127,6 +133,15 @@
 .worlds .world-guitar span {
   padding: 0 clamp(3px, 1.6vw, 12px) 1px;
   background: #180806;
+}
+.worlds .world-japan {
+  background-image: url("./images/japan.webp");
+  color: #fff;
+  font: 400 clamp(16px, 4.4vw, 21px) / 1 "Switch Japan", serif;
+}
+.worlds .world-japan span {
+  padding: 5px clamp(3px, 1.8vw, 10px) 6px;
+  background: #c5351d;
 }
 .worlds .world-game {
   background-image: url("./images/game.webp");

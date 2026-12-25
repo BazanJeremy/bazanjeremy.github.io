@@ -252,6 +252,7 @@
     "names": {
       "xray": "Rayons X",
       "guitar": "Guitare",
+      "japan": "Japon",
       "game": "Jeu vidéo"
     },
     "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
@@ -327,6 +328,44 @@
       "tap": "Touchez le médiator.",
       "strum": "Gratter l'accord",
       "found": "Accord trouvé. Écrivez-moi."
+    }
+  },
+  "japan": {
+    "opening": {
+      "dip": "Maintenez pour plonger la toile",
+      "dip_tap": "Touchez pour plonger la toile",
+      "again": "Maintenez pour un bain de plus",
+      "again_tap": "Touchez pour un bain de plus",
+      "new": "Reprendre une toile neuve",
+      "raw": "Mon nom est protégé par la pâte de riz.",
+      "dyed": ", qui se lit «\u00a0ai\u00a0»\u00a0: indigo."
+    },
+    "tools": {
+      "heading": "Huit pans, huit blasons.",
+      "choose": "Choisir un pan",
+      "lead": "Poussez un pan\u00a0: l'outil est derrière."
+    },
+    "posts": {
+      "heading": "La ruelle, un soir de veille.",
+      "lead": "Un article, une lanterne.",
+      "hover": "Survolez-en une."
+    },
+    "journey": {
+      "heading": "Prochain arrêt\u00a0: la Suisse romande.",
+      "choose": "Choisir une gare",
+      "start": "Départ",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "last": "Terminus",
+      "places": ["Au loin, Tokyo", "Au loin, Osaka", "Au loin, Okinawa"]
+    },
+    "contact": {
+      "heading": "C'est ouvert.",
+      "hold": "Maintenez pour écarter la toile",
+      "tap": "Touchez pour écarter la toile",
+      "close": "Refermer la toile",
+      "open": "ouvert",
+      "card": "Voici ma carte, à deux mains."
     }
   },
   "footer": {

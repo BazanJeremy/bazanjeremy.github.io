@@ -112,6 +112,14 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
     '.contact': ['bgGradient', 'imgNode'], // le palissandre, et les étiquettes à fond opaque
     '.foot': ['bgImage', 'bgOverlap'], // le palissandre, sous l'échantillon qui dépasse
   },
+  japan: {
+    '.menu': ['bgImage'], // fond nuit, sous l'échantillon qui dépasse
+    '.opening': ['bgOverlap', 'pseudoContent', 'shortTextContent'], // le texte sur l'eau, les lettres de la toile
+    '.tools': ['bgGradient', 'pseudoContent'], // les noms sur l'indigo, l'outil sur la lumière
+    '.posts': ['bgImage', 'bgGradient', 'pseudoContent'], // la ruelle de nuit, et la grande lanterne
+    '.journey': ['bgGradient', 'pseudoContent'], // le ciel du soir, le tissu du panneau
+    '.contact': ['bgGradient', 'pseudoContent'], // le bois, la carte
+  },
   game: {
     '.menu': ['bgImage'], // posé sur le château, avec un contour noir
     '.opening': ['bgImage', 'bgOverlap', 'elmPartiallyObscuring'], // fenêtres à fond opaque, sur la scène

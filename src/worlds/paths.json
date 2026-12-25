@@ -1,5 +1,6 @@
 {
   "xray": { "fr": "/", "en": "/en/" },
   "guitar": { "fr": "/guitare/", "en": "/en/guitar/" },
+  "japan": { "fr": "/japon/", "en": "/en/japan/" },
   "game": { "fr": "/jeu-video/", "en": "/en/video-game/" }
 }

@@ -8,6 +8,9 @@ import paths from './paths.json';
 
 export type WorldId = keyof typeof paths;
 
+/** In French, no line starts with a punctuation mark or a closing quote. */
+const typeset = (text: string) => text.replace(/ (?=[»:;?!])/g, '\u00a0').replace(/« /g, '«\u00a0');
+
 export async function getContent(lang: Locale) {
   const t = useTranslations(lang);
   const blog = `${lang === 'en' ? '/en' : ''}/blog/`;
@@ -18,8 +21,8 @@ export async function getContent(lang: Locale) {
   );
 
   const posts = (await getPosts(lang)).map(({ data, drawing }) => ({
-    title: data.title,
-    excerpt: data.excerpt,
+    title: typeset(data.title),
+    excerpt: typeset(data.excerpt),
     tag: data.tag,
     day: day.format(data.date),
     href: `${blog}${data.slug}`,

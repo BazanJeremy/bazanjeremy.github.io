@@ -70,6 +70,12 @@ export interface Dictionary {
     readonly tools: Record<'heading' | 'choose' | 'lead', string>;
     readonly contact: Record<'lead' | 'strum' | 'found', string>;
   };
+  /** L'univers « Japon » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly japan: {
+    readonly opening: Record<'dip' | 'again' | 'new' | 'raw' | 'dyed', string>;
+    readonly journey: Record<'start' | 'previous' | 'next' | 'last', string> & { readonly places: readonly string[] };
+    readonly contact: Record<'hold' | 'close' | 'card', string>;
+  };
   /** L'univers « Jeu vidéo » : les mots de ses gestes, et ce qu'ils révèlent. */
   readonly game: {
     readonly opening: Record<'hold' | 'tap' | 'put_out' | 'checkpoint', string>;

@@ -28,6 +28,7 @@ const OG_IMAGES = [
 const FONTS = {
   xray: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
   guitar: ['fonts/six-caps-latin-400-normal.woff2', 'fonts/league-gothic-latin-400-normal.woff2'],
+  japan: ['fonts/sirin-stencil-latin-400-normal.woff2', 'fonts/shippori-mincho-b1-latin-800-normal.woff2'],
   game: ['fonts/jersey-15-latin-400-normal.woff2', 'fonts/jersey-25-latin-400-normal.woff2'],
   blog: ['fonts/inter-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'],
 } as const;

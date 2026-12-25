@@ -1,0 +1,46 @@
+---
+/** The articles: an alley at night. One article, one lantern: point at one to see it from close up. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, blog, posts } = await getContent(lang);
+const copy = t.japan.posts;
+---
+
+<section id={t.blog.id} class="posts">
+  <div class="head">
+    <h2>{copy.heading}</h2>
+    <p>{copy.lead} <span class="if-mouse">{copy.hover}</span></p>
+    <a class="link" href={blog}>{t.blog.all}</a>
+  </div>
+  <ol class="alley" style={`--rows:${Math.ceil(posts.length / 4)}`}>
+    {
+      posts.map(({ href, title, day, tag, excerpt, drawing }, i) => (
+        <li>
+          <a class="lantern" href={href} style={`--n:${i}`}>
+            <span class="paper">
+              <img src={`/japon/${drawing}.svg`} alt="" width="720" height="264" loading="lazy" />
+            </span>
+            <b>{title}</b>
+          </a>
+          {/* The large lantern is the article itself, one click away. */}
+          <div class="view" aria-hidden="true">
+            <img src={`/japon/${drawing}.svg`} alt="" width="720" height="264" loading="lazy" />
+            <div>
+              <p class="view-day">
+                {tag} · {day}
+              </p>
+              <p class="view-title">{title}</p>
+              <p>{excerpt}</p>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>

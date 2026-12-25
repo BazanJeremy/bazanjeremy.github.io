@@ -1,0 +1,153 @@
+---
+/** Contact: a shop curtain that says "open". Part it: someone holds out a card, with both hands. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, email, linkedin, github } = await getContent(lang);
+const copy = t.japan.contact;
+const mobility = t.journey.items[2];
+
+/** "It's" above, "open" below, a letter on each piece of cloth. */
+const [above, below] = copy.heading.replace('.', '').replace("'", '’').toUpperCase().split(' ');
+const letters = [...below];
+const drapes = letters.map((letter, i) => {
+  const left = i < letters.length / 2;
+  return { letter, style: `--i:${i};--side-of:${left ? -1 : 1};--rank:${left ? i : letters.length - 1 - i}` };
+});
+
+const cards = [
+  { ...email, out: false },
+  { ...linkedin, out: true },
+  { ...github, out: true },
+];
+const mirror = 'translate(900) scale(-1 1)';
+---
+
+<section id={t.contact.id} class="contact">
+  <h2 class="visually-hidden">{copy.heading}</h2>
+  <div class="room">
+    <div class="welcome">
+      <p class="said">{copy.card}</p>
+      <div class="held">
+        {/* The sleeves and the fingers, behind the card; the thumbs, over it. */}
+        <svg class="hands" viewBox="0 0 900 480" aria-hidden="true">
+          <defs>
+            <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#a9683f"></stop>
+              <stop offset="1" stop-color="#dca377"></stop>
+            </linearGradient>
+          </defs>
+          {
+            [undefined, mirror].map((side) => (
+              <g transform={side}>
+                <path
+                  d="M70 40C120 30 176 60 190 110L196 250C190 268 168 268 162 252C156 268 134 268 130 250C122 262 102 258 100 240L60 150Z"
+                  fill="url(#skin)"
+                />
+                <path d="M-140-90L60-120C110-70 142 20 134 78C100 126 44 164-20 176L-160 120Z" fill="#14264a" />
+                <path
+                  d="M60-120C110-70 142 20 134 78C100 126 44 164-20 176"
+                  transform="translate(-16 -3)"
+                  fill="none"
+                  stroke="#f6f0e0"
+                  stroke-width="5"
+                  stroke-dasharray="13 8"
+                />
+                <path
+                  d="M-60-80C-10-20 10 60-20 140M10-90C50-40 74 20 66 96"
+                  fill="none"
+                  stroke="#0a1430"
+                  stroke-width="7"
+                  opacity=".6"
+                />
+              </g>
+            ))
+          }
+        </svg>
+        <div class="card">
+          <div class="who">
+            <p class="card-name">{t.hero.name}</p>
+            <p class="card-job">{t.hero.title}</p>
+          </div>
+          <ul class="addresses">
+            {
+              cards.map(({ href, label, value, out }) => (
+                <li>
+                  <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener noreferrer' : undefined}>
+                    <span>{label}</span> <b>{value}</b>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <svg class="hands" viewBox="0 0 900 480" aria-hidden="true">
+          {
+            [undefined, mirror].map((side) => (
+              <g transform={side}>
+                <path
+                  d="M118 92C150 96 196 118 226 146C246 165 262 186 256 200C249 215 226 208 206 194C178 175 138 164 104 156Z"
+                  fill="url(#skin)"
+                />
+                <path d="M229 168C243 176 254 189 251 197C247 205 233 199 224 191C217 184 220 165 229 168Z" fill="#f3cda6" />
+                <path
+                  d="M150 128C160 134 166 142 168 150M206 156C212 160 214 166 214 172"
+                  fill="none"
+                  stroke="#8d5430"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  opacity=".6"
+                />
+              </g>
+            ))
+          }
+        </svg>
+      </div>
+    </div>
+    <div class="curtain" style={`--drapes:${letters.length}`} aria-hidden="true">
+      {
+        drapes.map(({ letter, style }) => (
+          <div class="drape" style={style}>
+            <span>{letter}</span>
+            <b class="folds" />
+          </div>
+        ))
+      }
+      <div class="valance"><b class="folds"></b><span>{above}</span></div>
+      <i class="rod"></i>
+    </div>
+    <p class="plate"><span lang="ja">営業中</span> <small>{copy.open}</small></p>
+  </div>
+  <div class="threshold">
+    <div>
+      <input class="visually-hidden" type="checkbox" id="part" />
+      <label class="part" for="part">
+        <span class="button">
+          <span class="closed">
+            <span class="if-mouse">{copy.hold}</span>
+            <span class="if-touch">{copy.tap}</span>
+          </span>
+          <span class="parted">{copy.close}</span>
+        </span>
+      </label>
+    </div>
+    <p>{mobility.text}</p>
+    {/* Nobody has to part the curtain to write to him. */}
+    <ul class="doorstep">
+      {
+        cards.map(({ href, label, value, out }) => (
+          <li>
+            <a class="link" href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener noreferrer' : undefined}>
+              {out ? label : value}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
