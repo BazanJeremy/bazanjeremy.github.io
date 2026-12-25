@@ -301,6 +301,42 @@ h2 {
   top: min(var(--y) + var(--h), 100% - var(--crop-y));
   translate: 0 -100%;
 }
+/* An object from another world leads there, once the bag has gone through. */
+.finds a {
+  visibility: hidden;
+  border-right: 26px solid var(--door);
+  pointer-events: auto;
+  text-decoration: none;
+}
+.finds a::before {
+  content: "";
+  position: absolute;
+  inset: -9px -30px -9px -4px;
+}
+.finds a::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 5px);
+  right: -19px;
+  width: 12px;
+  height: 10px;
+  background: var(--ink);
+  clip-path: polygon(0 38%, 55% 38%, 55% 0, 100% 50%, 55% 100%, 55% 62%, 0 62%);
+}
+.to-guitar {
+  --door: #e9a23b;
+}
+.to-japan {
+  --door: #e2432a;
+}
+.to-sport {
+  --door: #ffd36b;
+}
+.to-game {
+  --door: #e9dfc7;
+  /* In a low window, it stays above the label of the laptop. */
+  top: min(var(--y), 87% - 58px, 100% - var(--crop-y) - 58px);
+}
 
 /* The bug, then the circle and the label drawn around it. */
 .bug,
@@ -546,6 +582,9 @@ h2 {
       opacity 0.15s var(--when),
       scale 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) var(--when);
   }
+  & .finds a {
+    visibility: visible;
+  }
 }
 
 /* 2. The bag has gone through: the AI gives its verdict, and an antenna moves. */
@@ -589,6 +628,9 @@ h2 {
   & :is(.find-box, .find-label) {
     opacity: 0;
     transition: opacity 0.3s;
+  }
+  & .finds a {
+    visibility: hidden;
   }
   & .bug {
     scale: 2;
@@ -1532,6 +1574,23 @@ input:focus-visible ~ label {
   }
   .find-label.second {
     top: max(var(--y), var(--crop-y) + 26px);
+    left: auto;
+    right: max(100% - var(--x) - 214px, var(--crop-x));
+  }
+  /* The bug is at the bottom of the laptop. */
+  .find-label.low:not(.right) {
+    top: var(--y);
+    translate: none;
+  }
+  /* The labels of the bottom pile up when the picture is cropped. */
+  .to-japan {
+    top: min(var(--y), 100% - var(--crop-y) - 78px);
+  }
+  .to-game {
+    top: min(var(--y), 100% - var(--crop-y) - 50px);
+  }
+  .finds a::before {
+    inset: -4px -30px -4px -4px;
   }
   .bug,
   .bug-target,

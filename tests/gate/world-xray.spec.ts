@@ -15,6 +15,7 @@
 import { test, expect, type Locator } from '@playwright/test';
 import { homesOf, opacityOf } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
+import { worldPaths } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const INPUTS = ['souris', 'clavier'] as const;
@@ -55,6 +56,44 @@ test.describe('Rayons X', () => {
         await expect(page.locator('.result')).toBeHidden();
         await expect(scan).not.toBeChecked();
         await expect(bug).toHaveCount(0); // masqué, donc absent pour un lecteur d'écran
+      });
+
+      test(`${path} — les objets du sac mènent aux autres univers (${input})`, async ({ page }) => {
+        await gotoStyled(page, path);
+        const doors = page.locator('.finds a');
+        const others = [worldPaths.guitar, worldPaths.sport, worldPaths.sport, worldPaths.japan, worldPaths.game, worldPaths.sport];
+        const expected = others.map((paths) => paths[lang === 'fr' ? 0 : 1]);
+        await expect(doors).toHaveCount(expected.length);
+        for (const door of await doors.all()) await expect(door, 'ouverte avant le passage').toBeHidden();
+
+        await act(page.locator('.hold'), page.locator('#scan'));
+        // Du grand écran au plus petit téléphone, où l'image est rognée et les étiquettes serrées.
+        for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [390, 844], [375, 667], [320, 568]]) {
+          await page.setViewportSize({ width, height });
+          for (const [i, door] of (await doors.all()).entries()) {
+            await expect(door).toBeVisible();
+            await expect(door).toHaveAttribute('href', expected[i]);
+            await door.click({ trial: true });
+          }
+          const labels = await page.locator('.find-label').evaluateAll((els) =>
+            els.map((el) => {
+              const { left, top, right, bottom } = el.getBoundingClientRect();
+              return { name: el.textContent?.trim().split(' ')[0], left, top, right, bottom };
+            }),
+          );
+          const bug = await page.locator('.bug ellipse').evaluate((el) => {
+            const { left, top, right, bottom } = el.getBoundingClientRect();
+            return { name: 'le bug', left, top, right, bottom };
+          });
+          const all = [...labels, bug];
+          const covered = all.flatMap((a, i) =>
+            all.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map((b) => `${a.name} et ${b.name}`),
+          );
+          expect(covered, `se recouvrent à ${width}x${height}`).toEqual([]);
+          expect(labels.filter(({ left, right }) => left < 0 || right > width), `coupées à ${width}x${height}`).toEqual([]);
+        }
+        await act(doors.first(), doors.first(), 'Enter');
+        await expect(page).toHaveURL(new RegExp(`${expected[0]}$`));
       });
 
       test(`${path} — un bac, un outil, et rien d'autre ne bouge (${input})`, async ({ page }) => {
