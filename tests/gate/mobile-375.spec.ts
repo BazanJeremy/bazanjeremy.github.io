@@ -23,9 +23,8 @@
  *
  * Le contrôle (2) porte sur les rectangles du TEXTE (via `Range`), pas sur ceux
  * des éléments. Une première version mesurait les éléments et signalait deux
- * faux positifs : les arcs décoratifs du Hero, qui débordent volontairement et
- * sont rognés (`aria-hidden`, la page ne défile pas), et les boîtes internes
- * d'un tableau, dont le rectangle est plus large que le tableau lui-même alors
+ * faux positifs : un décor qui déborde volontairement et est rogné
+ * (`aria-hidden`, la page ne défile pas), et les boîtes internes d'un tableau, dont le rectangle est plus large que le tableau lui-même alors
  * que celui-ci tient dans le viewport. Mesurer le texte visible répond à la
  * vraie question : ce texte est-il atteignable ?
  *
@@ -47,6 +46,7 @@
  * `invariants/scrollable-tables.spec.ts`.
  */
 import { test, expect } from '@playwright/test';
+import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 import { pages } from '../fixtures/pages.ts';
 
@@ -193,4 +193,27 @@ test.describe('Mobile 375px', () => {
         .toBeGreaterThan(avant.scrollLeft);
     }
   });
+
+  for (const { path } of homes) {
+    test(`${path} — chaque geste révèle un texte lisible, sans déborder`, async ({ page }) => {
+      // Mesuré le 25.12 : sur Chrome et à cette largeur, la réponse derrière la
+      // porte s'écrivait en taille 0, son unité `cqh` valant zéro quand la hauteur
+      // de sa zone ne vient que d'un `min-height`. Rien ne débordait, le lien
+      // marchait, et la phrase n'existait pas.
+      for (const state of homeStates) {
+        await gotoStyled(page, path);
+        await putHomeIn(page, state);
+        const { width, tiny } = await page.evaluate(() => ({
+          width: document.documentElement.scrollWidth,
+          tiny: [...document.querySelectorAll<HTMLElement>('body *')]
+            .filter((el) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.nodeValue?.trim()))
+            .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+            .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 10)
+            .map((el) => `${getComputedStyle(el).fontSize} « ${el.textContent?.trim().slice(0, 40)} »`),
+        }));
+        expect(tiny, `« ${state.name} » : texte illisible`).toEqual([]);
+        expect(width, `« ${state.name} » : la page déborde`).toBe(EXPECTED_WIDTH);
+      }
+    });
+  }
 });

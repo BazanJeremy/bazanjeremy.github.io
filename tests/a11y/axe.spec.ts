@@ -26,11 +26,13 @@
  * TROIS CHOSES DISTINCTES, et la troisième est la seule qui ne soit pas
  * évidente.
  *
- * 1. AUCUNE VIOLATION sur les 26 pages, règles WCAG 2.0 et 2.1 niveaux A et AA.
- *    Mesuré le 10.10 : 0 violation sur 26 pages, axe-core 4.13.0. Les
- *    étiquettes `best-practice` d'axe sont délibérément EXCLUES — ce sont des
- *    opinions d'outil, pas des critères de conformité, et les mélanger ferait
- *    porter au gate des règles qu'aucun référentiel n'exige.
+ * 1. AUCUNE VIOLATION, règles WCAG 2.0 et 2.1 niveaux A et AA. Les étiquettes
+ *    `best-practice` d'axe sont délibérément EXCLUES — ce sont des opinions
+ *    d'outil, pas des critères de conformité, et les mélanger ferait porter au
+ *    gate des règles qu'aucun référentiel n'exige.
+ *
+ *    L'accueil est analysé dans CHACUN de ses états : ce qu'un geste révèle est
+ *    invisible à l'ouverture, donc axe n'en dit rien.
  *
  * 2. LA RÈGLE DE CONTRASTE A TROUVÉ QUELQUE CHOSE À MESURER — et ce point est
  *    plus faible que je ne l'avais écrit, la mesure ayant corrigé l'énoncé.
@@ -57,36 +59,24 @@
  *
  * 3. L'INDÉCISION EST BORNÉE PAR UNE RÈGLE, PAS PAR UNE LISTE. axe classe en
  *    `incomplete` ce qu'il refuse de trancher, et refuser de trancher est le
- *    comportement correct : un « indécis » n'est pas un « conforme ». Mesuré le
- *    10.10 sur les 26 pages : 10 nœuds indécis, tous sur les deux pages
- *    d'accueil (FR et EN, les mêmes 10 en miroir), avec exactement deux motifs
- *    donnés par axe lui-même :
+ *    comportement correct : un « indécis » n'est pas un « conforme ».
  *
- *      - `bgGradient` (6 nœuds du Hero) : `.hero__bg` empile deux
- *        `radial-gradient`, donc le fond n'est pas réductible à une couleur.
- *      - `imgNode` (4 liens de navigation) : `.header-blur` vaut
- *        `color-mix(in srgb, var(--color-bg) 82%, transparent)` — le header
- *        `sticky` est TRANSLUCIDE —, et ce qui se trouve derrière, en haut de
- *        l'accueil, est le `<svg>` décoratif `.hero__arcs`. axe voit donc un
- *        nœud image dans la pile de fond.
+ *    L'accueil écrit volontairement sur des images, des dégradés et des formes
+ *    qui se chevauchent. Mesuré le 25.12 : 34 à 46 textes indécis selon l'état,
+ *    aucun sur les pages de la veille, ni dans le menu ou le pied de l'accueil. La
+ *    règle tenue ici : un texte indécis n'est toléré que dans les sections de
+ *    l'accueil, et seulement pour les motifs relevés dans chacune. Un motif
+ *    nouveau, ou un texte indécis ailleurs, passe au rouge en se nommant.
  *
- *    Les deux causes sont dans la source, pas dans l'instrument. La parade
- *    n'est donc PAS d'énumérer ces 10 sélecteurs : une liste d'exceptions se
- *    périme au premier élément de navigation ajouté, et la leçon de T31 est
- *    qu'une règle vaut mieux qu'une liste. La règle tenue ici : un nœud indécis
- *    n'est toléré que là où le design met SCIEMMENT du texte au-dessus d'un
- *    dégradé ou du décor — dans le Hero ou dans le header translucide —, et
- *    seulement avec ces deux motifs. Un dégradé posé derrière du texte
- *    ailleurs, ou un motif d'indécision nouveau, passe au rouge en se nommant.
- *
- *    Ce que cette spec NE dit pas, écrit ici pour qu'on ne le relise pas comme
- *    une garantie : le contraste de ces 10 nœuds reste INCONNU. Il n'est ni
- *    vérifié ni en défaut. Le mesurer demanderait un vérificateur maison, que
- *    `tests/README.md` rejette explicitement au motif qu'un second
- *    vérificateur finirait par contredire le premier.
+ *    Ce que cette spec NE dit pas : que ces textes sont assez contrastés. Ils ont
+ *    été mesurés une fois, le 25.12, sur les pixels affichés (voir
+ *    `tests/README.md`), et rien ne les surveille depuis. Un vérificateur maison
+ *    le ferait, mais `tests/README.md` l'écarte : un second vérificateur finirait
+ *    par contredire le premier.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
 import { pages } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
@@ -98,14 +88,83 @@ import { gotoStyled } from '../fixtures/styled-page.ts';
  */
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const;
 
-/** Les deux motifs d'indécision mesurés, et leur cause dans la source. */
-const TOLERATED_INCOMPLETE = new Map([
-  ['bgGradient', 'texte au-dessus des radial-gradient de .hero__bg'],
-  ['imgNode', 'header translucide (.header-blur) au-dessus du <svg> .hero__arcs'],
-]);
+/** Les sections de l'accueil où du texte reste indécis, et les motifs d'axe relevés. */
+const TOLERATED_INCOMPLETE: Readonly<Record<string, readonly string[]>> = {
+  '.bag': ['bgOverlap', 'elmPartiallyObscuring'], // étiquettes posées sur la radio du sac
+  '.tools': ['elmPartiallyObscured'], // grand nom d'outil, sous le bord du dessin
+  '.posts': ['elmPartiallyObscuring'], // titre d'article à côté de son dessin
+  '.customs': ['bgGradient', 'shortTextContent', 'bgOverlap'], // papier à trame, numéros
+  '.exit': ['elmPartiallyObscured', 'elmPartiallyObscuring', 'bgOverlap'], // portiques
+};
 
-/** Là où le design met sciemment du texte au-dessus d'un fond non réductible. */
-const TOLERATED_CONTAINERS = '.hero, header';
+/** Analyse la page telle qu'elle est affichée, et juge les trois points de l'en-tête. */
+async function expectAccessible(page: Page, what: string): Promise<void> {
+  const result = await new AxeBuilder({ page }).withTags([...WCAG_AA_TAGS]).analyze();
+
+  // --- 1. Aucune violation --------------------------------------------------
+  // Le message localise le défaut : règle, gravité, premiers sélecteurs
+  // fautifs. Un « 3 violations » sans sélecteur obligerait à rejouer axe à la
+  // main pour savoir quoi corriger.
+  const detail = result.violations
+    .map((v) => {
+      const targets = v.nodes
+        .slice(0, 5)
+        .map((n) => n.target.join(' '))
+        .join(' | ');
+      const more = v.nodes.length > 5 ? ` (+${v.nodes.length - 5} autres)` : '';
+      return `  · ${v.id} [${v.impact}] ${v.nodes.length} nœud(s) : ${targets}${more}`;
+    })
+    .join('\n');
+
+  expect(
+    result.violations.map((v) => v.id),
+    `violations WCAG A/AA sur ${what} (axe-core ${result.testEngine.version}) :\n${detail}`,
+  ).toEqual([]);
+
+  // --- 2. La règle de contraste a tourné ------------------------------------
+  expect(
+    result.passes.find((r) => r.id === 'color-contrast')?.nodes.length ?? 0,
+    `aucun nœud CONFORME au contraste sur ${what} : la règle n'a trouvé aucun texte à ` +
+      'mesurer, donc « aucune violation » est creux. Chercher une page blanche, une ' +
+      "injection d'axe ratée, ou un catalogue qui pointe une URL sans contenu — pas un " +
+      "défaut de style, qu'axe ne verrait de toute façon pas (cf. en-tête, point 2).",
+  ).toBeGreaterThan(0);
+
+  // --- 3. L'indécision reste bornée par une règle ----------------------------
+  const undecided = result.incomplete.flatMap((rule) =>
+    rule.nodes.map((node) => {
+      const data = node.any.find((check) => check.id === rule.id)?.data as { messageKey?: string } | null;
+      return { rule: rule.id, target: String(node.target[0]), motive: data?.messageKey ?? 'sans motif' };
+    }),
+  );
+  if (undecided.length === 0) return;
+
+  const sections = await page.evaluate(
+    ({ targets, known }) =>
+      targets.map((t) => known.find((section) => document.querySelector(t)?.closest(section)) ?? ''),
+    { targets: undecided.map((n) => n.target), known: Object.keys(TOLERATED_INCOMPLETE) },
+  );
+  const unexpected = undecided
+    .map((node, i) => ({ ...node, section: sections[i] }))
+    .filter(
+      ({ rule, motive, section }) =>
+        rule !== 'color-contrast' || !TOLERATED_INCOMPLETE[section]?.includes(motive),
+    )
+    .map(({ rule, target, motive, section }) => `${rule} (${motive}) : ${target} [${section || 'hors section'}]`);
+  expect(
+    unexpected,
+    `axe ne tranche pas, sur ${what}, là où il tranchait. Soit du texte a été posé sur un ` +
+      "fond qu'il ne sait pas réduire à une couleur, soit le motif est nouveau : le mesurer " +
+      "avant de l'ajouter à la liste.",
+  ).toEqual([]);
+
+  // L'inconnu reste VISIBLE dans le rapport au lieu d'être avalé par un test
+  // vert : c'est tout l'intérêt de le borner plutôt que de l'ignorer.
+  test.info().annotations.push({
+    type: 'contraste inconnu',
+    description: `${undecided.length} texte(s) qu'axe refuse de trancher sur ${what}. Ni conforme ni en défaut : inconnu.`,
+  });
+}
 
 test.describe('Axe — WCAG 2.1 AA', () => {
   for (const p of pages) {
@@ -113,107 +172,20 @@ test.describe('Axe — WCAG 2.1 AA', () => {
       // `gotoStyled` et non `domcontentloaded` : cette spec lit du STYLE
       // CALCULÉ. Voir le point 2 de l'en-tête.
       await gotoStyled(page, p.path);
-
-      const result = await new AxeBuilder({ page }).withTags([...WCAG_AA_TAGS]).analyze();
-
-      // --- 1. Aucune violation ------------------------------------------------
-      // Le message localise le défaut : règle, gravité, premiers sélecteurs
-      // fautifs. Un « 3 violations » sans sélecteur obligerait à rejouer axe à
-      // la main pour savoir quoi corriger.
-      const detail = result.violations
-        .map((v) => {
-          const targets = v.nodes
-            .slice(0, 5)
-            .map((n) => n.target.join(' '))
-            .join(' | ');
-          const more = v.nodes.length > 5 ? ` (+${v.nodes.length - 5} autres)` : '';
-          return `  · ${v.id} [${v.impact}] ${v.nodes.length} nœud(s) : ${targets}${more}`;
-        })
-        .join('\n');
-
-      expect(
-        result.violations.map((v) => v.id),
-        `violations WCAG A/AA sur ${p.path} (axe-core ${result.testEngine.version}) :\n${detail}`,
-      ).toEqual([]);
-
-      // --- 2. La règle de contraste a tourné ----------------------------------
-      const contrastPasses = result.passes.find((r) => r.id === 'color-contrast');
-      const contrastInapplicable = result.inapplicable.some((r) => r.id === 'color-contrast');
-
-      expect(
-        contrastInapplicable,
-        `axe déclare color-contrast INAPPLICABLE sur ${p.path} : la page n'aurait donc aucun ` +
-          "texte du tout, ce qui ne peut pas être vrai. Chercher une page blanche, une " +
-          "injection d'axe ratée, ou un catalogue qui pointe une URL sans contenu — pas un " +
-          'défaut de style, qu\'axe ne verrait de toute façon pas (cf. en-tête, point 2).',
-      ).toBe(false);
-
-      expect(
-        contrastPasses?.nodes.length ?? 0,
-        `aucun nœud CONFORME au contraste sur ${p.path} : la règle n'a trouvé aucun texte à ` +
-          'mesurer, donc « aucune violation » est creux. Même cause à chercher que ci-dessus.',
-      ).toBeGreaterThan(0);
-
-      // --- 3. L'indécision reste bornée par une règle --------------------------
-      const undecidedNodes = result.incomplete.find((r) => r.id === 'color-contrast')?.nodes ?? [];
-      if (undecidedNodes.length === 0) return;
-
-      // Le motif, tel qu'axe le nomme lui-même (`messageKey`). Un motif absent
-      // de la carte signale une cause NOUVELLE, donc à mesurer avant d'être
-      // tolérée.
-      const motives = [
-        ...new Set(
-          undecidedNodes.flatMap((n) =>
-            n.any
-              .filter((c) => c.id === 'color-contrast')
-              .map((c) => String((c.data as { messageKey?: string } | undefined)?.messageKey ?? 'sans-motif')),
-          ),
-        ),
-      ].sort();
-
-      const unknownMotives = motives.filter((m) => !TOLERATED_INCOMPLETE.has(m));
-      expect(
-        unknownMotives,
-        `motif d'indécision NOUVEAU sur ${p.path} : ${unknownMotives.join(', ')}. Les deux ` +
-          'motifs mesurés le 10.10 sont bgGradient (dégradés de .hero__bg) et imgNode ' +
-          '(header translucide au-dessus du <svg> .hero__arcs). Un troisième motif est une ' +
-          "cause nouvelle : la mesurer avant de l'ajouter à la carte.",
-      ).toEqual([]);
-
-      // LA RÈGLE, et non la liste des 10 sélecteurs : l'indécision n'est
-      // tolérée que dans le Hero ou le header translucide.
-      const outside = await page.evaluate(
-        ({ selectors, containers }) =>
-          selectors.filter((sel) => {
-            const el = document.querySelector(sel);
-            // Un sélecteur qu'on ne retrouve pas est compté DEHORS : on ne
-            // tolère pas ce qu'on n'a pas pu situer.
-            if (!el) return true;
-            return el.closest(containers) === null;
-          }),
-        {
-          selectors: undecidedNodes.map((n) => String(n.target[0])),
-          containers: TOLERATED_CONTAINERS,
-        },
-      );
-
-      expect(
-        outside,
-        `contraste indécis HORS du Hero et du header sur ${p.path} : ${outside.join(' | ')}. ` +
-          "Du texte a été posé au-dessus d'un fond qu'axe ne peut pas réduire à une couleur " +
-          "(dégradé, image, transparence) là où ce n'était pas le cas. Son contraste est " +
-          'désormais INCONNU, donc non vérifiable par la suite.',
-      ).toEqual([]);
-
-      // L'inconnu reste VISIBLE dans le rapport au lieu d'être avalé par un
-      // test vert : c'est tout l'intérêt de le borner plutôt que de l'ignorer.
-      test.info().annotations.push({
-        type: 'contraste inconnu',
-        description:
-          `${undecidedNodes.length} nœud(s) qu'axe refuse de trancher sur ${p.path} — motifs : ` +
-          `${motives.map((m) => `${m} (${TOLERATED_INCOMPLETE.get(m)})`).join(' ; ')}. ` +
-          'Ni conforme ni en défaut : inconnu.',
-      });
+      await expectAccessible(page, p.path);
     });
+  }
+
+  for (const { path } of homes) {
+    for (const width of [1280, 375]) {
+      test(`${path} — chaque geste, à ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
+        for (const state of homeStates) {
+          await gotoStyled(page, path);
+          await putHomeIn(page, state);
+          await expectAccessible(page, `${path} « ${state.name} » à ${width} px`);
+        }
+      });
+    }
   }
 });

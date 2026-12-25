@@ -27,7 +27,8 @@
 import { test, expect } from '@playwright/test';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
-const ENTRY_POINTS = ['/', '/en/'] as const;
+/** L'accueil et la veille ont chacun leur feuille de style, donc leur lien. */
+const ENTRY_POINTS = ['/', '/en/', '/blog/'] as const;
 
 test.describe('Lien d\'évitement', () => {
   for (const path of ENTRY_POINTS) {

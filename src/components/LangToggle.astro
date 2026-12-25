@@ -9,7 +9,7 @@ interface Props {
 const { lang, altPaths } = Astro.props;
 const t = useTranslations(lang);
 
-// Pure links — no client JS. BaseLayout provides both paths (mechanical
+// Pure links — no client JS. The page layout provides both paths (mechanical
 // mapping by default, per-language slugs for blog articles).
 const frHref = altPaths.fr;
 const enHref = altPaths.en;

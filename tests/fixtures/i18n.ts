@@ -32,6 +32,8 @@ export interface Dictionary {
   readonly nav: { readonly skip: string; readonly items: readonly NavItem[] };
   readonly hero: {
     readonly id: string;
+    readonly name: string;
+    readonly thesis: string;
     readonly cta_primary: { readonly label: string; readonly href: string };
     readonly cta_secondary: { readonly label: string; readonly href: string };
   };
@@ -52,12 +54,26 @@ export interface Dictionary {
     readonly older: string;
   };
   readonly stack: { readonly id: string; readonly items: readonly string[] };
-  readonly journey: { readonly id: string };
+  readonly journey: { readonly id: string; readonly items: readonly { readonly label: string; readonly text: string }[] };
   readonly contact: {
     readonly id: string;
     readonly items: readonly { readonly label: string; readonly value: string; readonly href: string }[];
   };
   readonly footer: { readonly copyright: string };
+  /** L'accueil « rayons X » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly xray: {
+    readonly bag: Record<'hold' | 'verdict' | 'show_me' | 'found' | 'close', string> & {
+      readonly objects: Readonly<Record<string, string>>;
+    };
+    readonly tools: { readonly heading: string; readonly notes: Readonly<Record<string, readonly string[]>> };
+    readonly journey: {
+      readonly questions: readonly string[];
+      readonly stamp: string;
+      readonly stamps: readonly string[];
+      readonly done: string;
+    };
+    readonly contact: Record<'hold' | 'red' | 'yes' | 'looking' | 'write' | 'back', string>;
+  };
 }
 
 function read(lang: Locale): Dictionary {

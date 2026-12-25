@@ -10,8 +10,8 @@
  * ne pouvait la voir. C'est pourquoi le scan porte sur plusieurs surfaces
  * distinctes plutôt que sur une seule.
  *
- * `Portfolio.astro` garde son nom : c'est du code, pas du texte publié. Donc
- * on ne scanne jamais les noms de fichiers source, seulement ce qui est rendu.
+ * La clé `portfolio` des dictionnaires garde son nom : c'est du code, pas du
+ * texte publié. On ne scanne donc que ce qui est rendu.
  */
 
 export interface BannedPattern {
