@@ -1,0 +1,270 @@
+# Pièges — build, CSS, tests et CI
+
+À ouvrir quand on touche au CSS, au build, aux tests ou à la CI. Le détail de la suite de
+tests, avec d'autres pièges, est dans `tests/README.md`.
+Lire une seule section : `sed -n '/^## Titre exact/,/^## /p' docs/pieges.md`. Règles courtes : `CLAUDE.md`.
+
+Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y désigne donc
+`CLAUDE.md`, et un « gotcha » est une section de `docs/pieges.md`, `docs/articles.md` ou
+`docs/dependances.md`. Les passages « Relevé en T70 » sont neufs.
+
+## Image du runner et cache des navigateurs
+
+**L'IMAGE DU RUNNER EST UNE DIMENSION DU CACHE DES NAVIGATEURS, et l'oublier a tué WebKit
+quinze nuits.** Mesuré en T55, chaîne complète : `ubuntu-latest` est passé de
+`ubuntu24/20261111.370` (nocturne n° 38, 15.11, vert) à `ubuntu26/20261111.196` (n° 41, 16.11,
+**rouge**) ; Ubuntu 26 « resolute » porte **`libicu78`**, pas `libicu74` ; la clé du cache
+Playwright était `pw-${{ runner.os }}-…`, où `runner.os` vaut seulement `Linux`, **sans version
+d'image** ; le cache était donc **touché** et servait le WebKit construit sur 24.04 ; et sur un
+cache touché l'action ne lance que `install-deps`, jamais `install --with-deps`, donc **aucun
+téléchargement n'a jamais eu lieu**. Résultat : `MiniBrowser: error while loading shared
+libraries: libicudata.so.74`, sortie **127**, et **128 échecs, tous dans `gate-webkit`, zéro
+ailleurs** — des échecs de `browserType.launch`, pas d'assertion. `gate-firefox` passait depuis
+le même cache périmé : seul WebKit est lié à ICU de cette façon.
+⚠️ **Les deux verts du 16.11 (n° 39 et 40) ne contredisent pas la date** : lancés à la main,
+ils prennent le défaut `chromium` du `workflow_dispatch` et **n'ont jamais lancé WebKit**. Seul
+le `schedule` monte les trois moteurs.
+**Le correctif est la clé, et il est suffisant — mesuré, pas supposé** : la table de
+`playwright-core` 1.64.0 installée porte `"ubuntu26.04-x64":
+"builds/webkit/%s/webkit-ubuntu-26.04.zip"`, donc un cache froid télécharge le bon binaire. **Il
+n'y avait donc PAS à épingler le runner sur `ubuntu-24.04` ni à monter Playwright**, et c'est la
+mesure qui l'a dit : l'hypothèse inverse était ouverte avant de lire cette table.
+La clé porte désormais `ID`+`VERSION_ID` de `/etc/os-release`, **parce que c'est exactement ce
+que Playwright lit** (`getLinuxDistributionInfoSync`) pour choisir le binaire — pas une
+approximation du problème, la même entrée. Volontairement la distribution et **non** la version
+d'image : keyer plus fin que Playwright invaliderait >100 MB à chaque image hebdomadaire, alors
+que le choix du binaire ne bouge qu'avec ces deux champs. **Risque résiduel assumé** : un bump
+de bibliothèque système à l'intérieur d'une même version de distribution.
+✅ **CONFIRMÉ sur un vrai runner le 01.12, et le signe annoncé est tombé exactement.** Le
+nocturne n° 56 (run `46608756164`, `workflow_dispatch` forcé sur les trois moteurs) est **vert
+sur ses quatre jobs** en 4 min 17 : `Fresh build` 545 passés / 3 sautés, `Production` 8 passés,
+soit les 556 tests mesurés en local. Le log donne `runner distribution: ubuntu26.04`, la clé
+`pw-Linux-ubuntu26.04-chromium firefox webkit-…`, `Cache not found for input keys:` sur cette
+clé, puis **`Downloading WebKit 27.2 … /builds/webkit/2370/webkit-ubuntu-26.04.zip`** — le
+binaire exact que la table promettait —, et `Cache saved` sous la nouvelle clé.
+**`libicudata` a 0 occurrence dans tout le log**, et `gate-webkit` a bien tourné (152 mentions)
+— ce n'est donc pas un vert par absence, le piège des runs n° 39 et 40.
+⚠️ **Et ce log explique l'asymétrie qui n'était jusque-là qu'observée** : sur `ubuntu26.04`,
+Playwright télécharge **`firefox-ubuntu-24.04.zip`** — un seul build sert les deux
+distributions. Le Firefox du cache périmé était donc **déjà le bon artefact**, et c'est la
+raison pour laquelle `gate-firefox` passait pendant que `gate-webkit` mourait. WebKit, lui, a
+un build par distribution. L'asymétrie n'était pas un hasard : elle était dans la table.
+⚠️ **Et la leçon générale, qui vaut au-delà de Playwright** : un cache dont la clé n'encode
+que ce qui varie dans le dépôt sert des octets périmés dès que l'environnement bouge, et **un
+cache touché ne vérifie jamais que ce qu'il restaure fonctionne**. Le commentaire au-dessus de
+cette clé raisonnait sur deux dimensions (version de Playwright, liste de navigateurs) et
+concluait correctement sur les deux ; la troisième n'était pas fausse, elle était **absente**.
+
+## Action de déploiement
+
+CI = `.github/workflows/deploy.yml`, `withastro/action@v6` **avec `node-version: 22` et
+`cache: "false"`**. Node 22 parce que c'est la version du gate (Astro exige ≥ 22.23.4 depuis la
+7.4.2) ; sans cette ligne, l'action construirait avec Node 24. ⚠️ **Son cache, actif par défaut,
+doit rester coupé** : il garde `node_modules/.astro` d'un déploiement à l'autre, donc le cache de
+contenu décrit plus bas, qui ignore un plugin Markdown modifié. Mesuré en T66 sur le plugin des
+tableaux : cache gardé, aucun des 106 fichiers de `dist/` ne change ; cache vidé, 2 changent. Le
+gate, qui construit sans ce cache, aurait testé des pages que la production ne servait pas.
+**L'action reste intacte** : la réécrire à la main n'est pas la traduction 1:1 qu'on croit, elle
+enchaîne `setup-node`, `upload-pages-artifact` et ce cache (lu dans l'`action.yml` de la v6.1.4).
+Comme le job `build` complet prend 14 s et que le gate doit de toute façon construire son
+propre `dist/`, un build de plus coûte moins cher que reprendre la maintenance de ses
+entrailles. Le gate est donc un **job séparé en amont**, et `build` porte `needs: gate`.
+`pr.yml` et `qa-nightly.yml` ont leurs **propres groupes de concurrence**, jamais `pages` :
+partager le groupe de déploiement mettrait les tests en file derrière les mises en production.
+**Une action dépassée ne fait rien rougir** : le run reste vert et porte un avertissement, que
+`gh run view <id du run>` affiche sous `ANNOTATIONS`. Les versions sont des étiquettes majeures
+(`@v7`), donc les corrections arrivent seules et une nouvelle version majeure jamais (T66).
+
+## Ce que Tailwind scanne
+
+⚠️ **Relevé en T70** (lu dans `src/styles/global.css` le 25.12) : la liste ci-dessous est à
+corriger sur deux points. Les configs racine exclues sont **deux** (`playwright.config.ts`,
+`allurerc.mjs`), pas trois : `astro.config.mjs` ne l'est pas. Et deux dossiers de `src/` sont
+exclus aussi, `src/plugins/` et `src/worlds/`, donc ce n'est plus « tout `src/` » qui est exposé.
+Enfin **`README.md` est lu** : cinq mots pièges ajoutés là, dans un clone, changent le nom de la
+feuille de la veille ; les mêmes dans `docs/pieges.md` ne changent rien (mesuré le 25.12).
+
+**Le périmètre de scan de Tailwind est plus large que « le contenu ».** Mesuré par élimination
+les 07 et 08.10, sont scannés : `tests/`, les fichiers de config à la racine, `scripts/`,
+`docs/`, `.github/` et **`CLAUDE.md` lui-même**. N'est **pas** scannée : la feuille de style.
+**Depuis T29, `src/styles/global.css` les exclut tous les sept** (`tests/`, les trois configs
+racine, `scripts/`, `docs/`, `.github/`, `CLAUDE.md`), donc **ce fichier et le journal ne
+peuvent plus injecter de règle**, et les mots pièges peuvent y être nommés librement — ce qui
+était interdit avant, les nommer suffisant à injecter leur règle (arrivé trois fois pendant la
+construction de la suite, dont une en rédigeant ce gotcha).
+⚠️ **Ce qui reste exposé, et c'est l'essentiel** : tout `src/`, **la prose des articles
+comprise**. Un mot d'article qui ressemble à un utilitaire injecte toujours sa règle — c'est le
+cas de `.block`, qui vient de « what would block the most people » dans
+`accessible-at-71-percent.md` et non du journal, comme on l'a cru jusqu'au 09.10. La procédure
+tient donc pour tout changement sous `src/` : si le hash bouge, `diff` les deux CSS **par
+règle** (`sed 's/}/}\n/g'`) avant de conclure à une régression.
+
+## Cache de contenu et plugins Markdown
+
+**Le cache de contenu rend INVISIBLE toute mutation d'un plugin Markdown.** Mesuré le 09.10 :
+`node_modules/.astro/data-store.json` garde le HTML rendu des collections. Il est invalidé par
+un changement de fichier source **et** par un changement d'`astro.config.mjs`, mais **pas** par
+un changement d'un module que la config importe — donc pas par un plugin. En vérifiant le
+plugin de T31, **quatre mutations d'affilée ont laissé le HTML identique et la suite verte** :
+retirer `tabIndex`, puis `role="region"`, et le HTML servait encore les deux. Une suite verte
+ne disait rien du plugin. ⚠️ **Avant toute mutation d'un plugin Markdown : `rm -rf
+node_modules/.astro`.** Cache vidé, les mêmes mutations rougissent aussitôt. Même famille
+qu'`astro preview` et `DOMContentLoaded` : l'état de la machine décidait du verdict.
+
+## Sätteri et tabindex
+
+**Sätteri sérialise `tabindex` en tout ou rien.** Mesuré le 09.10, cache vidé à chaque essai :
+`tabIndex: 0`, `-1`, `5` et la forme littérale `'tabindex': '3'` sortent **toutes**
+`tabindex="0"`. Seule la présence de la propriété compte. Donc on ne désactive pas le focus en
+passant `-1` depuis un plugin hast, et une assertion écrite sur la source du plugin ne mesure
+rien : asserter sur les octets servis, dont le seul levier de mutation est la **suppression** de
+la propriété.
+
+## Minifieur et raccourci animation
+
+**Le minifieur peut détruire une déclaration CSS correcte, et c'est `lightningcss`.** Au
+moment de la mesure du 08.10 les deux minifieurs étaient là (`esbuild` via Vite,
+`lightningcss` via la passe d'optimisation de Tailwind 4) ; **depuis T36 il n'y a plus
+que `lightningcss`**, en deux copies — 1.33.0 via vite 8.3.8, 1.32.0 via Tailwind —,
+`esbuild` ayant quitté l'arbre. **Mesuré le 08.10**, c'est `lightningcss` qui refusionne un
+raccourci `animation` et un `animation-timeline` en
+`animation: linear both reveal-fade view()`. Ce raccourci
+n'accepte aucune valeur de timeline, donc le navigateur rejette la déclaration **en entier**
+(`cssText: ""`, d'où `animation-name: none`) : l'animation de `.reveal` n'a jamais tourné en
+production. La parade est d'écrire **tous les longhands** — mesuré, il ne reconstruit pas le
+raccourci à partir d'eux ; deux règles au même sélecteur, en revanche, sont fusionnées et le
+raccourci revient. Corollaire : réparer une animation d'apparition **rallume son mode de
+panne** — à l'impression il n'y a pas de scrollport, la timeline ne progresse pas et
+`animation-fill-mode: both` figerait les sections à opacité 0 (mesuré : 11 `.reveal` sur 11),
+d'où la portée `screen`. Leçon générale : pour une propriété récente portée par un raccourci,
+**asserter sur les octets servis**, pas sur la source. Détail complet dans `tests/README.md`.
+(`.reveal` a disparu avec l'ancien accueil, en T69 ; le piège, lui, reste.)
+
+## Accueil Rayons X
+
+**L'accueil « Rayons X » : six choses à savoir avant d'y toucher** (T69).
+**(1)** Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un
+`min-height` : « Je cherche un CDI… » s'écrivait en taille 0 sur téléphone Android, et rien ne le
+signalait. Porter le minimum sur la ligne de la grille.
+**(2)** Safari prend un bac qui se soulève pour un décalage et déplace la page :
+`overflow-anchor: none` sur `body`, à garder.
+**(3)** `toBeVisible()` de Playwright trouve visible un texte à opacité 0 : vérifier aussi
+`opacityOf` (`tests/fixtures/home.ts`).
+**(4)** Le dessin d'un article y est redessiné en rayons X par `src/worlds/xray/drawing.ts`, qui
+reconnaît les couleurs de la palette « Ardoise » : une autre couleur devient du métal, en bleu.
+Un article sans dessin reçoit une valise. Rien à déclarer dans les deux cas.
+**(5)** Une case invisible est l'endroit où le navigateur défile quand on l'atteint au clavier :
+la placer contre son étiquette, sinon l'écran montre autre chose (`home-states` échoue).
+**(6)** Un texte en `mix-blend-mode` disparaît en contraste élevé sous Windows : le remettre à
+`normal` sous `forced-colors` (`home-content` échoue).
+
+## Feuille de style et DOMContentLoaded
+
+**`DOMContentLoaded` n'attend pas la feuille de style sur un site à 0 JS.** Sans script à
+bloquer, lire un style à `domcontentloaded` est une **course** avec le chargement de la
+feuille externe. Mesuré le 08.10 : à `domcontentloaded` la prod servait 1 feuille et 7
+règles (`animationName: none`), à `load` 2 feuilles et 38 règles (`reveal-fade`). En local le
+preview répond si vite que la course est toujours gagnée — la suite était donc verte en local
+et en CI, et annonçait un défaut inexistant dès qu'on la pointait sur la prod. Les specs qui
+lisent du style **ou qui cliquent** passent par `gotoStyled` (T28, T68) ; celles qui ne font que
+lire du DOM gardent `domcontentloaded`. Même famille que le piège `astro preview` ci-dessous,
+asymétrie inversée : **l'endroit où on lance la suite décidait du verdict.**
+⚠️ **Sur Firefox, un clic peut même se perdre** : Playwright y clique sans attendre la feuille, et
+si elle arrive pendant le clic, le lien se déplace (T68, mesures dans `tests/README.md`).
+
+## astro preview
+
+**`astro preview` se démonise quand il détecte un agent** (lu dans
+`node_modules/astro/dist/cli/preview/index.js` : `isRunByAgent()` via le paquet `am-i-vibing`),
+ce qui casse le contrat `webServer` de Playwright — « Process from config.webServer exited
+early ». `playwright.config.ts` pose `ASTRO_PREVIEW_BACKGROUND` dans `webServer.env` pour
+désactiver la détection, plus `--ignore-lock` contre un verrou laissé par une session
+précédente. **En CI il n'y a pas d'agent, donc le défaut ne s'y voit pas** : sans ce
+correctif, la suite passerait en CI et échouerait en local.
+⚠️ **Et ce montage refuse des connexions par intermittence — isolé en T38, c'est LUI, pas le
+navigateur.** Symptôme : `gate-firefox` sort des échecs `NS_ERROR_CONNECTION_REFUSED` sur
+`localhost:4321`, et la capture de la page montre le « Unable to connect » de Firefox, **pas une
+page du site**. Les tests touchés changent d'un run à l'autre, ce qui donne l'illusion d'un
+défaut qui se déplace. **L'isolation est l'expérience à refaire, pas le diagnostic à recopier** :
+le même projet, le même `dist/` et le même Firefox contre un serveur statique banal passaient
+**127/128 avec 1 sauté et sortie 0** en T38. ⚠️ **Refaite le 05.11 (T45), l'expérience n'est
+plus propre : 142 passés, 1 échoué, 1 sauté, sortie 1.** Elle isole toujours ce qu'elle doit
+isoler — **0 `NS_ERROR_CONNECTION_REFUSED`** contre le serveur statique, là où le run complet
+en portait 14 —, mais elle ne revient plus à sortie 0 : **ce n'est donc plus « sortie 0 » qui
+discrimine, c'est l'absence de `NS_ERROR_CONNECTION_REFUSED`.** Le rouge résiduel était un
+**autre** mécanisme : dans `i18n-toggle`, le clic n'avait pas changé de page. **Cause probable,
+trouvée et corrigée en T68** sur un échec au même symptôme : le test cliquait avant la mise en
+forme. Pas prouvé pour celui du 05.11, dont la trace n'existe plus. L'expérience :
+
+```bash
+python -c "import functools, http.server as h; h.ThreadingHTTPServer.request_queue_size = 256; h.ThreadingHTTPServer.allow_reuse_address = False; h.ThreadingHTTPServer(('127.0.0.1', 4399), functools.partial(h.SimpleHTTPRequestHandler, directory='dist')).serve_forever()"
+PW_NO_SERVER=1 PW_BASE_URL=http://127.0.0.1:4399 npx playwright test --project=gate-firefox
+```
+
+⚠️ **Cette commande remplace `python -m http.server`, qui refuse lui aussi des connexions**
+(mesuré le 23.12, sur Chromium à 6 workers : `ERR_CONNECTION_REFUSED` dans 2 runs sur 3). Sa file
+d'attente est de 5 : à 100 connexions simultanées il en perd 19 à 54, contre 0 avec une file de
+256. L'ancienne commande pouvait donc produire l'erreur qu'elle devait écarter.
+⚠️ **Garder `allow_reuse_address = False`** : par défaut, sous Windows, un port déjà pris ne donne
+aucune erreur et l'ancien serveur peut répondre à la place du nouveau. Vu en T68 avec un serveur
+oublié de la veille ; avec ce réglage, la commande s'arrête sur `WinError 10048`.
+
+Donc : **un rouge `gate-firefox` se vérifie contre un serveur statique avant d'accuser quoi que
+ce soit d'autre.** Ce qui est isolé, c'est « le montage `astro preview` du `webServer` » — pas
+nécessairement le serveur HTTP d'Astro lui-même, puisque l'expérience change aussi le port et
+retire la gestion du `webServer` par Playwright ; **la cause fine reste inconnue**.
+Chronologie mesurée : full suite verte en T36 (Playwright 1.63.0), **1** rouge `gate-firefox` en
+T37 (même version), puis **4** en T38 (Playwright 1.64.0 / Firefox 157) et **2** en relançant le
+projet seul. La fréquence a donc augmenté ; **la raison de cette augmentation est inconnue**, et
+le bump n'est pas en cause puisque le défaut lui est antérieur. `gate-firefox` n'est pas dans
+l'ensemble bloquant, donc rien de tout ça ne bloque une PR.
+
+## Variables vides dans GitHub Actions
+
+**GitHub Actions pose une entrée non renseignée à CHAÎNE VIDE, pas à `undefined`.** Un
+`process.env.X ?? défaut` ne retombe donc pas sur le défaut en CI — utiliser `||`. Vu sur
+`PW_BASE_URL`, qui serait devenu vide et aurait cassé toute navigation relative, en CI
+seulement.
+
+## Rapport Allure
+
+**Rapport Allure** : seul `allure generate` lit `allurerc.mjs` (`allure awesome <dir>` ignore
+`plugins.awesome.options` et sort un rapport multi-fichiers). Et le plugin `awesome` injecte un
+traceur Google Analytics **en dur, sans opt-out** — `scripts/allure-report.mjs` le retire et
+échoue s'il ne trouve rien à retirer. Ne pas revenir à un enchaînement par `&&` : un quality
+gate en échec fait sortir `allure generate` en non-zéro, le `&&` court-circuite, et le traceur
+reste dans le rapport qu'on va justement ouvrir.
+
+## Branches protégées
+
+**`main` est protégée depuis le 09.10** (décision de Jérémy, même configuration
+qu'`anomaly-sentinel`) : PR obligatoire, check requis, **administrateurs inclus**, force-push et
+suppression interdits, `strict: false`, 0 approbation exigée (sinon une PR solo serait
+indéblocable). Plus aucun push direct sur `main`, pour personne — c'est la réponse au push
+direct de `18a5629`.
+⚠️ **Le nom du check requis est `Playwright + Allure`, PAS `QA gate`.** Mesuré avant de poser la
+protection : `pr.yml` s'appelle « QA gate » mais son job porte `name: Playwright + Allure`, et
+c'est le NOM DU JOB qui devient le contexte rapporté sur une PR ; `QA gate` est le nom du job de
+`deploy.yml`, qui ne rapporte que sur `main`. Exiger « QA gate » rendrait **toute PR impossible à
+merger**, en attente d'un check qui ne rapporte jamais là. Donc si un jour on renomme ce job,
+**mettre à jour le contexte requis dans la même PR**, sinon le dépôt se verrouille.
+
+L'environnement `github-pages` n'autorise que la **branche par défaut** → doit rester `main`.
+
+**T20 — `main` de `ReleaseGuard` est protégée depuis le 09.10** (décision de Jérémy), ce qui
+ferme le point ouvert du 29.09 : l'article T20 et le README écrivaient que l'outil « est le verrou
+de sortie du projet » alors que rien n'empêchait un merge par-dessus un NO GO. Posé puis **relu**
+le 09.10 : PR obligatoire, check requis, **administrateurs inclus**, force-push et suppression
+interdits, `strict: false`, 0 approbation — identique à `anomaly-sentinel` **sauf le contexte
+requis**.
+⚠️ **Le check requis s'appelle `tests`, pas `Quality gate`.** Même piège que sur ce dépôt-ci, et
+mesuré avant de poser : `ReleaseGuard` n'a qu'un workflow (`ci.yml`, nommé « CI ») avec un seul
+job dont la clé est `tests` et qui ne porte pas de `name:`, donc **c'est `tests` qui est rapporté
+comme contexte**, vérifié sur `main` et sur la PR #6. Copier `Quality gate` depuis
+`anomaly-sentinel` aurait rendu **toute PR immergeable**. Si ce job est renommé un jour, mettre à
+jour le contexte requis dans la même PR.
+
+**Dépôt `anomaly-sentinel` : `main` protégée depuis le 22.09** (PR obligatoire, check
+`Quality gate` requis, administrateurs compris). Plus aucun push direct, même pour Jérémy :
+toute modification passe par une PR, et `gh pr merge` échoue tant que la CI n'est pas
+verte. C'est voulu, ne pas désactiver la protection pour aller plus vite.

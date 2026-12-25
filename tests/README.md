@@ -171,7 +171,7 @@ couvre.
    partagé : un gate là-dessus est un générateur de faux positifs.
 4. **L'exactitude du contenu des articles.** Le recoupement contre les dépôts
    cités et les sources primaires est un processus **humain**, documenté dans
-   `CLAUDE.md`. Il a attrapé des choses qu'aucune assertion ne pouvait voir —
+   `docs/articles.md`. Il a attrapé des choses qu'aucune assertion ne pouvait voir —
    une thèse contredite par le prompt que l'outil envoie réellement. Automatiser
    un proxy fabriquerait une fausse assurance, le pire résultat possible ici.
 5. **Le serveur `astro dev`.** Seul `dist/` est déployé.
@@ -1003,7 +1003,7 @@ entrailles de l'action, qui reste donc **intacte**.
 défaut, il porterait d'un déploiement à l'autre le cache de contenu du piège
 décrit plus haut. Le gate construit sans lui : un plugin Markdown modifié serait
 donc testé par le gate et absent de la production. Mesuré en T66, détail dans
-`CLAUDE.md`.
+`docs/pieges.md`.
 
 `pr.yml` et le job `gate` ont leurs **propres groupes de concurrence**, jamais
 `pages` : partager le groupe de déploiement mettrait les runs de test en file
