@@ -771,6 +771,14 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
 .trays > li {
   display: contents;
 }
+/* Reached by keyboard, an invisible input is where the browser scrolls to. */
+.trays > li > input,
+.question > input {
+  align-self: end;
+}
+#door {
+  align-self: center;
+}
 .tray {
   position: relative;
   z-index: 1;
@@ -840,9 +848,10 @@ input:checked ~ .tool {
     animation: appear 0.3s 0.85s both;
   }
 }
+/* In a tall window, the drawing would push its notes out of the screen. */
 .machine {
   position: relative;
-  height: min(50svh, 43vw);
+  height: min(50svh, 30vw);
   aspect-ratio: 1100 / 520;
   margin: 0 auto;
 }
@@ -893,6 +902,7 @@ input:checked ~ .tool {
   padding: 0 var(--side) 6px;
 }
 .tool-text h3 {
+  padding-bottom: 0.07em; /* the tail of a "y" stays above the dark belt */
   font: 400 clamp(38px, 6.1vw, 112px) / 0.95 var(--display);
   letter-spacing: -0.015em;
   color: var(--metal);
@@ -1267,7 +1277,6 @@ input:focus-visible ~ label {
   inset: 16px 0 auto;
   font-size: min(10.4cqw, 20cqh);
   text-align: center;
-  white-space: nowrap;
   pointer-events: none;
   transition: opacity 0.3s;
 }
@@ -1356,13 +1365,20 @@ input:focus-visible ~ label {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   gap: 20px;
   padding: 0 clamp(20px, 7cqw, 120px);
+  overflow: hidden auto; /* a text spaced out by the visitor stays in reach */
   background: rgb(170 4 72 / 0.84);
   color: #fff;
   visibility: hidden;
   opacity: 0;
+}
+/* Centered by its margins: `justify-content` would cut what overflows. */
+.answer > :first-child {
+  margin-top: auto;
+}
+.answer > :last-child {
+  margin-bottom: auto;
 }
 .answer p {
   max-width: 15em;
@@ -1494,6 +1510,9 @@ input:focus-visible ~ label {
   .notes {
     display: none;
   }
+  .machine {
+    height: min(50svh, 43vw);
+  }
   .tool-text {
     margin-top: 0;
   }
@@ -1542,6 +1561,9 @@ input:focus-visible ~ label {
 }
 
 @media (min-width: 761px) and (max-width: 1000px) {
+  .posts {
+    --screen: max(340px, 42svh);
+  }
   .trays {
     grid-template-columns: repeat(4, 1fr);
     row-gap: 20px;
@@ -1860,6 +1882,14 @@ input:focus-visible ~ label {
   }
   .stub {
     min-height: 152px;
+  }
+}
+
+/* Windows high contrast paints everything black: a blended text would vanish. */
+@media (forced-colors: active) {
+  .lane,
+  .tool-text h3 {
+    mix-blend-mode: normal;
   }
 }
 

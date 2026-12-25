@@ -179,6 +179,7 @@ test.describe('Axe — WCAG 2.1 AA', () => {
   for (const { path } of homes) {
     for (const width of [1280, 375]) {
       test(`${path} — chaque geste, à ${width} px`, async ({ page }) => {
+        test.slow(); // six pages analysées dans un seul test
         await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
         for (const state of homeStates) {
           await gotoStyled(page, path);

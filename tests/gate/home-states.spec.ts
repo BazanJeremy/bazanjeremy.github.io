@@ -116,5 +116,20 @@ test.describe("Les gestes de l'accueil", () => {
         await expect(push).not.toBeChecked();
       });
     }
+
+    test(`${path} — au clavier, l'écran suit jusqu'à ce qu'on va activer`, async ({ page }) => {
+      await gotoStyled(page, path);
+      // La case est invisible : c'est son étiquette qu'il faut avoir sous les yeux.
+      const stops = [
+        ['input[name="tool"]:checked', 'input[name="tool"]:checked + label'],
+        ...journey.questions.map((_, i) => [`#stamp-${i + 1}`, `.question:nth-child(${i + 1}) label`]),
+        ['#door', '.lane-hint'],
+      ];
+      for (const [box, seen] of stops) {
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await page.locator(box).focus();
+        await expect(page.locator(seen), `${box} choisi, mais hors de l'écran`).toBeInViewport({ ratio: 0.95 });
+      }
+    });
   }
 });

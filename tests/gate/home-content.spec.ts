@@ -11,6 +11,7 @@
 import { test, expect } from '@playwright/test';
 import { homes } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
+import { gotoStyled } from '../fixtures/styled-page.ts';
 
 /** Le titre écrit le nombre d'outils en lettres : il ne suit pas tout seul. */
 const EIGHT = { fr: 'Huit', en: 'Eight' } as const;
@@ -77,6 +78,69 @@ test.describe("Contenu de l'accueil", () => {
         .locator('.addresses a')
         .evaluateAll((els) => els.map((el) => `${el.querySelector('b')?.textContent} → ${el.getAttribute('href')}`));
       expect(contacts.sort()).toEqual(d.contact.items.map(({ value, href }) => `${value} → ${href}`).sort());
+    });
+
+    test(`${path} — les étiquettes de chaque outil tiennent dans l'écran`, async ({ page }) => {
+      await gotoStyled(page, path);
+      const lost: string[] = [];
+      // Des fenêtres hautes : le dessin suit la hauteur, et pousse ses étiquettes.
+      for (const [width, height] of [[1120, 800], [1280, 1300], [1920, 1200]]) {
+        await page.setViewportSize({ width, height });
+        for (const { name } of repos(lang)) {
+          await page.locator(`#tool-${name}`).press('Space');
+          const out = await page.locator('.notes span').evaluateAll((notes) =>
+            notes
+              .filter((note) => note.checkVisibility({ visibilityProperty: true }))
+              .filter((note) => {
+                const { left, right } = note.getBoundingClientRect();
+                return left < 0 || right > document.documentElement.clientWidth;
+              })
+              .map((note) => note.textContent),
+          );
+          lost.push(...out.map((text) => `${width}x${height} ${name} : ${text}`));
+        }
+      }
+      expect(lost).toEqual([]);
+    });
+
+    test(`${path} — en couleurs forcées, aucun texte n'est fondu dans son fond`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await gotoStyled(page, path);
+      const forced = await page.evaluate(() => matchMedia('(forced-colors: active)').matches);
+      test.skip(!forced, 'ce navigateur ne sait pas simuler les couleurs forcées');
+
+      // Sur un fond noir imposé, un texte en `multiply` devient noir lui aussi.
+      const blended = await page.locator('body *').evaluateAll((els) =>
+        els
+          .filter((el) => [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim()))
+          .filter((el) => {
+            for (let at: Element | null = el; at; at = at.parentElement) {
+              if (getComputedStyle(at).mixBlendMode !== 'normal') return true;
+            }
+            return false;
+          })
+          .map((el) => el.textContent?.trim()),
+      );
+      expect(blended).toEqual([]);
+    });
+
+    test(`${path} — un texte espacé par le visiteur reste atteignable derrière la porte`, async ({ page }) => {
+      await gotoStyled(page, path);
+      // Les espacements que le critère WCAG 1.4.12 demande de supporter.
+      await page.addStyleTag({
+        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+          p { margin-bottom: 2em !important; }`,
+      });
+      await page.locator('#door').press('Space');
+      for (const part of ['b', 'a', 'button']) {
+        const seen = page.locator(`.answer ${part}`);
+        await seen.scrollIntoViewIfNeeded();
+        const cut = await seen.evaluate((el) => {
+          const [text, zone] = [el, el.closest('.lanes') as Element].map((e) => e.getBoundingClientRect());
+          return Math.round(Math.max(zone.top - text.top, text.bottom - zone.bottom, text.right - zone.right));
+        });
+        expect(cut, `« ${await seen.textContent()} » coupé, en pixels`).toBeLessThanOrEqual(0);
+      }
     });
   }
 });
