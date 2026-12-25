@@ -120,8 +120,10 @@ test.describe("Contenu de l'accueil", () => {
           const plain = await page.evaluate(readLostTexts);
           await page.addStyleTag({ content: SPACED_TEXT });
           const spaced = await page.evaluate(readLostTexts);
-          lost.push(...plain.map((text) => `${width}x${height} « ${state.name} » ${text}`));
-          lost.push(...spaced.map((text) => `${width}x${height} « ${state.name} » espacé, ${text}`));
+          const hidden = spaced.covered.filter((text) => !plain.covered.includes(text));
+          lost.push(...plain.lost.map((text) => `${width}x${height} « ${state.name} » ${text}`));
+          lost.push(...spaced.lost.map((text) => `${width}x${height} « ${state.name} » espacé, ${text}`));
+          lost.push(...hidden.map((text) => `${width}x${height} « ${state.name} » espacé, recouvert : ${text}`));
         }
       }
       expect(lost, lost.join('\n')).toEqual([]);

@@ -1254,8 +1254,10 @@ main > * {
 /* Contact: a camp for the night, and one more traveller                      */
 /* -------------------------------------------------------------------------- */
 .contact {
-  height: max(100svh, 800px);
-  max-height: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: clamp(800px, 100svh, 1100px);
   --away: calc(92 * var(--px));
 }
 .camp-0 {
@@ -1275,10 +1277,8 @@ main > * {
   opacity: 0;
 }
 .contact h2 {
-  position: absolute;
-  top: 44px;
-  left: 24px;
-  right: 24px;
+  position: relative;
+  margin: 44px 24px 0;
   text-align: center;
   text-shadow:
     4px 4px var(--night),
@@ -1317,12 +1317,9 @@ main > * {
 }
 
 .dialogue {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 28px;
+  position: relative;
   width: min(880px, 100% - 56px);
-  margin-inline: auto;
+  margin: auto auto 28px;
   font: 400 30px/34px var(--console);
   text-align: center;
 }
@@ -1354,6 +1351,9 @@ main > * {
 }
 .dialogue:not(:has(label:hover)) :is(.answers label:first-child .choice:first-child, .joined label)::before {
   opacity: 1;
+}
+.joined label {
+  margin-left: 10px;
 }
 .joined p:first-child {
   font: 400 48px/48px var(--gothic);
@@ -1469,10 +1469,10 @@ main > * {
 /* The last section, the footer and the switch fill the screen together. */
 @media (min-width: 960px) {
   .contact {
-    height: max(100svh - var(--band) - var(--footer), 752px);
+    min-height: clamp(752px, 100svh - var(--band) - var(--footer), 1100px);
   }
   .contact h2 {
-    top: 14px;
+    margin-top: 14px;
   }
   /* The last words take the place of the heading. */
   .tools:not(:has(input:not(:checked))) h2 {
@@ -1615,10 +1615,10 @@ main > * {
   }
   .contact {
     --px: 3px;
-    height: max(100svh - var(--band) - var(--footer), 660px);
+    min-height: max(100svh - var(--band) - var(--footer), 660px);
   }
   .contact h2 {
-    top: 8px;
+    margin-top: 8px;
   }
 }
 
@@ -1835,7 +1835,7 @@ main > * {
   .contact {
     --px: 2px;
     --away: calc(50 * var(--px));
-    height: 880px;
+    min-height: 880px;
   }
   .contact .scenery {
     bottom: 270px;
@@ -1851,7 +1851,7 @@ main > * {
     margin: 0;
   }
   .contact h2 {
-    top: 32px;
+    margin-top: 32px;
     font-size: 48px;
     line-height: 44px;
     text-wrap: balance;
