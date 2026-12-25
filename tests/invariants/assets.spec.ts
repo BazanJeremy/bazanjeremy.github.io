@@ -27,6 +27,7 @@ const OG_IMAGES = [
 /** La veille et chaque univers préchargent leurs deux polices, et pas celles des autres. */
 const FONTS = {
   xray: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
+  guitar: ['fonts/six-caps-latin-400-normal.woff2', 'fonts/league-gothic-latin-400-normal.woff2'],
   game: ['fonts/jersey-15-latin-400-normal.woff2', 'fonts/jersey-25-latin-400-normal.woff2'],
   blog: ['fonts/inter-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'],
 } as const;

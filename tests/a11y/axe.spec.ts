@@ -102,6 +102,16 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
     '.customs': ['bgGradient', 'shortTextContent', 'bgOverlap'], // papier à trame, numéros
     '.exit': ['elmPartiallyObscured', 'elmPartiallyObscuring', 'bgOverlap'], // portiques
   },
+  // Contraste réel mesuré le 25.12, chaque geste compris : tout passe, à trois tailles.
+  guitar: {
+    '.menu': ['pseudoContent'], // posé sur un voile sombre
+    '.opening': ['bgGradient', 'elmPartiallyObscuring', 'bgOverlap'], // le bas du manche, dans l'ombre
+    '.tools': ['bgOverlap', 'bgGradient'], // les noms sur l'épicéa, l'étiquette du luthier
+    '.posts': ['pseudoContent', 'bgGradient', 'shortTextContent'], // le papier, ses scotchs, les rangs
+    '.journey': ['bgGradient', 'bgOverlap'], // un fond bordeaux, toujours sombre
+    '.contact': ['bgGradient', 'imgNode'], // le palissandre, et les étiquettes à fond opaque
+    '.foot': ['bgImage', 'bgOverlap'], // le palissandre, sous l'échantillon qui dépasse
+  },
   game: {
     '.menu': ['bgImage'], // posé sur le château, avec un contour noir
     '.opening': ['bgImage', 'bgOverlap', 'elmPartiallyObscuring'], // fenêtres à fond opaque, sur la scène

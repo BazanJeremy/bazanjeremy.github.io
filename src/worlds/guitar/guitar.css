@@ -1,0 +1,1759 @@
+/* -------------------------------------------------------------------------- */
+/* Home page, "guitar" world: a neck, eight sound holes, a set list, a chord.  */
+/*                                                                            */
+/* Nothing moves by itself. A string is a drawing bent as far as it goes, that */
+/* `--v` flattens: 1 pulled up, 0 at rest. A gesture sets one of the numbers   */
+/* below, the browser glides to it, and the rest is computed from it.          */
+/* -------------------------------------------------------------------------- */
+@import "../base.css";
+@import "../switch.css";
+
+@font-face {
+  font-family: "Six Caps";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/six-caps-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "League Gothic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/league-gothic-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/alegreya-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("/fonts/alegreya-sans-latin-800-normal.woff2") format("woff2");
+}
+
+/* How far a string is from its last pluck: it goes to 1, or back to 0. */
+@property --pluck {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* The chord: from 0, when it is struck, to 1. */
+@property --ring {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* How flat the string of G is: 1, out of tune; 0, in tune. */
+@property --flat {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --light {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --played {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+:root {
+  --ebony: #140705;
+  --mahogany: #5a1208;
+  --red: #c22f0c;
+  --orange: #f0740f;
+  --amber: #ffc04a;
+  --ivory: #fff1d6;
+  --sunburst: url("./images/sunburst.webp");
+  --rosewood: url("./images/rosewood.webp");
+  --tall: "Six Caps", "League Gothic", sans-serif;
+  --title: "League Gothic", "Arial Narrow", sans-serif;
+  --text: "Alegreya Sans", Candara, sans-serif;
+  --side: clamp(16px, 2.4vw, 36px);
+  --footer: 44px;
+  /* The switch: the colour of the frame, and the pace. */
+  --frame: #e9a23b;
+  --unroll: 0.9s;
+  --unroll-down: cubic-bezier(0.3, 0, 0.2, 1);
+  --unroll-wide: cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page                                                                       */
+/* -------------------------------------------------------------------------- */
+html {
+  background: var(--ebony);
+}
+body {
+  background: var(--ebony);
+  color: var(--ivory);
+  font: 500 18px/1.42 var(--text);
+  font-variant-numeric: lining-nums;
+}
+b {
+  font-weight: 800;
+}
+h2 {
+  font: 400 clamp(44px, 5vw, 76px)/0.95 var(--title);
+  letter-spacing: 0.005em;
+}
+h3 {
+  font: 400 clamp(28px, 2.5vw, 36px)/1 var(--title);
+  letter-spacing: 0.01em;
+}
+:focus-visible,
+input:focus-visible + label {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--ebony);
+}
+main > * {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.shared {
+  position: absolute;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 20px;
+  border-radius: 3px;
+  background: var(--ivory);
+  color: var(--ebony);
+  box-shadow: inset 0 -4px #e2a33a;
+  font: 800 17px/1.1 var(--text);
+  transition: background 0.15s, color 0.15s;
+}
+.button:hover {
+  background: var(--amber);
+}
+.button.plain {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--ivory);
+}
+.button.plain:hover {
+  background: var(--ivory);
+  color: var(--ebony);
+}
+.button:focus-visible {
+  box-shadow: 0 0 0 4px var(--ebony);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Strings                                                                    */
+/* -------------------------------------------------------------------------- */
+/* `--since` goes from 0, when a string is let go, to 1, when it is still.     */
+.string {
+  --since: calc(1 - var(--pluck));
+  --fade: calc((1 - var(--since)) * (1 - var(--since)));
+  --rung: 0;
+  --rung-fade: 0;
+  --v: calc(var(--fade) * cos(var(--since) * 11turn) + var(--rung));
+  transition: --pluck 1.7s linear;
+}
+.string path:not(.blur) {
+  fill: none;
+}
+.string path {
+  vector-effect: non-scaling-stroke;
+  transform: scale(1, calc(var(--v) + 0.0007));
+}
+.string .blur {
+  transform: scale(1, calc((var(--fade) + var(--rung-fade)) * 1.35 + 0.0007));
+  opacity: calc((var(--fade) + var(--rung-fade)) * 0.6);
+}
+.still path {
+  transform: none;
+}
+.shadow {
+  stroke: #000;
+  stroke-opacity: 0.28;
+  stroke-width: calc(var(--thick) * 2.1);
+}
+.shadow.near {
+  stroke-opacity: 0.42;
+  stroke-width: calc(var(--thick) * 1.1);
+}
+.edge {
+  stroke: #2b1206;
+  stroke-width: calc(var(--thick) + 2.4px);
+}
+.core {
+  stroke: #c9c6c0;
+  stroke-width: var(--thick);
+}
+.core.wound {
+  stroke: #8a4a18;
+}
+.winding {
+  stroke: #e3a55a;
+  stroke-width: var(--thick);
+  stroke-dasharray: 2.6px 1.5px;
+}
+.shine {
+  stroke: #fff;
+  stroke-width: calc(var(--thick) * 0.34);
+}
+.shine.wound {
+  stroke: #fff0cc;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 2.6px 1.5px;
+  stroke-width: calc(var(--thick) * 0.3);
+}
+.string-1 {
+  --thick: max(2.4px, 0.2vw);
+  --turn: 5;
+}
+.string-2 {
+  --thick: max(3px, 0.27vw);
+  --turn: 4;
+}
+.string-3 {
+  --thick: max(3.8px, 0.36vw);
+  --turn: 3;
+}
+.string-4 {
+  --thick: max(5px, 0.55vw);
+  --turn: 2;
+}
+.string-5 {
+  --thick: max(6.5px, 0.76vw);
+  --turn: 1;
+}
+.string-6 {
+  --thick: max(8px, 0.98vw);
+  --turn: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Menu                                                                       */
+/* -------------------------------------------------------------------------- */
+.menu {
+  position: absolute;
+  z-index: 5;
+  top: var(--band);
+  left: 0;
+  right: 0;
+  min-height: 60px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px var(--side);
+  font-weight: 800;
+  font-size: 17px;
+}
+.menu::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -34px;
+  z-index: -1;
+  background: linear-gradient(#140705eb, #140705d6 56%, #14070500);
+  pointer-events: none;
+}
+.menu :is(ul, [role="group"]) {
+  display: flex;
+}
+.menu ul {
+  gap: 0 26px;
+}
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.menu a:hover,
+.foot a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--amber);
+}
+.menu [aria-current],
+.foot [aria-current] {
+  color: var(--amber);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Opening: a neck, and a string out of tune                                  */
+/* -------------------------------------------------------------------------- */
+.opening {
+  --flat: 1;
+  --light: 0;
+  --beat: calc(var(--flat) * sin(var(--flat) * var(--flat) * 5turn));
+  min-height: calc(100svh - var(--band));
+  display: flex;
+  flex-direction: column;
+  padding-top: 38px;
+  background: var(--ebony);
+  transition: --flat 0.5s, --light 1.6s cubic-bezier(0.45, 0, 0.4, 1);
+}
+/* While the peg is held, the string tightens: it beats slower and slower. */
+.opening:has(label[for="tune"]:active, #tune:active) {
+  --flat: 0;
+  transition: --flat 2.2s linear;
+}
+.opening:has(#tune:checked) {
+  --flat: 0;
+  --light: 1;
+}
+/* Held again, it goes out of tune. */
+.opening:has(#tune:checked):has(label[for="tune"]:active, #tune:active) {
+  --flat: 1;
+  --light: 0;
+}
+
+.wood {
+  z-index: -3;
+  background:
+    linear-gradient(#1407058c, #14070500 14%, #14070500 60%, #140705d9 84%),
+    var(--sunburst) center/100% 100%;
+}
+/* The light of a single lamp, until the string is in tune. */
+.shade,
+.veil {
+  --r: calc(0.42 - var(--flat) * 0.17 + var(--light) * 2.6);
+  background: radial-gradient(circle at 50% 35vh, #12050400 0, #12050433 calc(21vmax * var(--r)), #120504a8 calc(40vmax * var(--r)), #120504f0 calc(63vmax * var(--r)), #120504f0);
+}
+.veil {
+  z-index: 1;
+  background: radial-gradient(circle at 50% 35vh, #12050400 0, #12050426 calc(30vmax * var(--r)), #12050478 calc(63vmax * var(--r)), #12050478);
+}
+.glow {
+  z-index: -1;
+  inset: 20vh 0 auto;
+  height: 30vh;
+  background: radial-gradient(closest-side, #ff8a1f66, #ff8a1f00);
+  opacity: 0.5;
+  transition: opacity 1s;
+}
+.opening:has(#tune:checked) .glow {
+  opacity: 0;
+}
+.gleam {
+  inset: -20% -60%;
+  z-index: 1;
+  background: linear-gradient(105deg, #fff0 40%, #fff6e277 48%, #fff6e299 50%, #fff6e222 53%, #fff0 60%);
+  transform: translateX(-70%);
+  opacity: 0;
+}
+.opening:has(#tune:checked) .gleam {
+  transform: translateX(75%);
+  opacity: 0.6;
+  transition: transform 1.9s cubic-bezier(0.2, 0.6, 0.2, 1) 0.2s, opacity 0.3s 0.2s;
+}
+
+.neck {
+  position: relative;
+  flex: 1 1 300px;
+  min-height: 300px;
+  max-height: max(62vh, 48vw);
+}
+.fretboard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.narrow {
+  display: none;
+}
+.strip {
+  stroke: #2a0b05;
+  stroke-width: 26px;
+  paint-order: stroke;
+}
+.ghost.low {
+  fill: var(--orange);
+}
+.ghost.high {
+  fill: var(--amber);
+}
+.letter {
+  font: 400 1000px var(--tall);
+  transform: translateY(calc(var(--v) * var(--bend) * 1px));
+}
+
+/* The string of G: its strip of the name is shifted, and it beats against the others. */
+.opening .string-3 {
+  --v: calc(var(--fade) * cos(var(--since) * 11turn) + var(--rung) + var(--flat) * 1.5 + var(--beat) * 0.55);
+}
+.string-3 .strip {
+  transform: translate(calc(var(--flat) * 50px), calc(var(--beat) * 3px));
+}
+.string-3 .low {
+  transform: translate(calc(var(--flat) * 76px + var(--beat) * 16px), calc(var(--beat) * -11px));
+  opacity: calc(var(--flat) * 0.55);
+}
+.string-3 .high {
+  transform: translate(calc(var(--flat) * 26px - var(--beat) * 16px), calc(var(--beat) * 11px));
+  opacity: calc(var(--flat) * 0.4);
+}
+
+/* A hand over a string holds it up; it rings when the hand leaves. A tap does both. */
+.pluck {
+  --from: 86;
+  --gap: 75;
+  --of: 540;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% * (var(--from) + var(--n) * var(--gap)) / var(--of));
+  height: calc(100% * var(--gap) / var(--of));
+  cursor: default;
+}
+.pull {
+  cursor: grab;
+}
+.pull:active {
+  cursor: grabbing;
+}
+.opening:has(#tune:checked) .pull {
+  pointer-events: none;
+}
+.neck {
+  &:has(#pluck-1:checked) .string-1,
+  &:has(#pluck-2:checked) .string-2,
+  &:has(#pluck-3:checked) .string-3,
+  &:has(#pluck-4:checked) .string-4,
+  &:has(#pluck-5:checked) .string-5,
+  &:has(#pluck-6:checked) .string-6 {
+    --pluck: 1;
+    --since: var(--pluck);
+  }
+}
+@media (hover: hover) {
+  .neck {
+    &:has([for="pluck-1"]:hover) .string-1,
+    &:has([for="pluck-2"]:hover) .string-2,
+    &:has([for="pluck-3"]:hover, .pull:hover) .string-3,
+    &:has([for="pluck-4"]:hover) .string-4,
+    &:has([for="pluck-5"]:hover) .string-5,
+    &:has([for="pluck-6"]:hover) .string-6 {
+      --pluck: 1;
+      transition: none;
+    }
+    &:has(#pluck-1:checked):has([for="pluck-1"]:hover) .string-1,
+    &:has(#pluck-2:checked):has([for="pluck-2"]:hover) .string-2,
+    &:has(#pluck-3:checked):has([for="pluck-3"]:hover) .string-3,
+    &:has(#pluck-4:checked):has([for="pluck-4"]:hover) .string-4,
+    &:has(#pluck-5:checked):has([for="pluck-5"]:hover) .string-5,
+    &:has(#pluck-6:checked):has([for="pluck-6"]:hover) .string-6 {
+      --pluck: 0;
+    }
+  }
+}
+/* In tune: the six strings ring one after the other. A chord does the same. */
+.opening:has(#tune:checked) .string,
+.contact:has(#strum:checked) .string {
+  --ring: 1;
+  --rung-fade: calc((1 - var(--ring)) * (1 - var(--ring)) * min(1, var(--ring) * 9));
+  --rung: calc((1 - var(--ring)) * (1 - var(--ring)) * 1.25 * sin(var(--ring) * 11turn));
+  transition: --pluck 1.7s linear, --ring 2s linear calc(0.15s + var(--turn) * 0.09s);
+}
+
+.bottom {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) auto;
+  gap: 16px clamp(24px, 3.4vw, 54px);
+  align-items: center;
+  margin-top: auto;
+  padding: 10px var(--side) 26px;
+}
+.signature {
+  margin-bottom: 5px;
+  font-weight: 800;
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.1;
+}
+.job {
+  font: 400 clamp(26px, 2.2vw, 40px)/1.02 var(--title);
+  letter-spacing: 0.01em;
+}
+.offer {
+  margin: 8px 0 18px;
+  color: var(--amber);
+  font-weight: 800;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.25;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pitch {
+  max-width: 42ch;
+  font-size: 17.5px;
+}
+.thesis {
+  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.25;
+}
+.tuner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.hint {
+  display: grid;
+  align-items: center;
+  width: 178px;
+  text-align: right;
+  text-wrap: balance;
+}
+.hint p {
+  grid-area: 1/1;
+  line-height: 1.25;
+}
+.hint b {
+  display: block;
+  margin-bottom: 6px;
+  font: 400 28px/1 var(--title);
+  color: var(--amber);
+}
+.after {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+:is(.opening:has(#tune:checked), .contact:has(#strum:checked)) {
+  .before {
+    visibility: hidden;
+  }
+  .after {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0.5s;
+  }
+}
+
+/* The peg, seen from its end. */
+.peg {
+  position: relative;
+  flex: none;
+  width: clamp(150px, 25vh, 226px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.peg i {
+  position: absolute;
+  inset: 14.5%;
+  border-radius: 50%;
+}
+.dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dial path {
+  stroke: var(--ivory);
+  stroke-width: 1.6;
+  opacity: 0.75;
+}
+.dial .zero {
+  stroke: var(--amber);
+  stroke-width: 4;
+  opacity: 1;
+}
+.dial .needle {
+  fill: #ff6a2b;
+  stroke: var(--ebony);
+  stroke-width: 1;
+  opacity: 1;
+  transform: rotate(calc(var(--flat) * -38deg + var(--beat) * 5deg));
+}
+.opening:has(#tune:checked) .needle {
+  fill: var(--amber);
+}
+.rim {
+  background: conic-gradient(from 20deg, #6e5a45, #f6e8cc 12%, #8c7458 22%, #3c2b1e 34%, #d9c3a0 48%, #fff6e2 54%, #7c654c 64%, #33241a 78%, #c7ae8a 90%, #6e5a45);
+  box-shadow: 0 14px 30px #000c, 0 3px 0 #1a0c07, 0 0 46px #ff8a1f80, inset 0 0 0 2px #fff6;
+}
+.opening:has(#tune:checked) .rim {
+  box-shadow: 0 14px 30px #000c, 0 3px 0 #1a0c07, inset 0 0 0 2px #fff6;
+}
+.peg .screw {
+  inset: 19%;
+  background: repeating-conic-gradient(#e8d3ae 0 3deg, #5d4631 3deg 6deg);
+  transform: rotate(calc((var(--flat) - 1) * 330deg));
+  box-shadow: 0 5px 12px #000a;
+}
+.screw::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #1a0d07 0 15%, #0000 16%),
+    repeating-radial-gradient(circle, #0000 0 3px, #0002 3px 4px),
+    linear-gradient(120deg, #8a7155, #ead8b6 45%, #735b43);
+}
+.peg .screw i {
+  inset: 43% 4%;
+  border-radius: 3px;
+  background: linear-gradient(#0d0604, #3a261a);
+  box-shadow: 0 1px 0 #fff8;
+}
+.screw::after {
+  content: "";
+  position: absolute;
+  inset: 27%;
+  border-radius: 50%;
+  border: 4px solid #e9e4da;
+  box-shadow: 0 0 0 2px #6b5a48, 0 0 0 6px #d8d1c4, 0 0 0 7px #4c3d30, inset 0 0 6px #000;
+}
+.reflection {
+  background: linear-gradient(155deg, #fffb 4%, #fff0 34%, #fff0 70%, #ff8a1f55);
+  mix-blend-mode: overlay;
+}
+.peg:hover .rim {
+  filter: brightness(1.18);
+}
+.peg:active .rim {
+  filter: brightness(1.3);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tools: eight sound holes                                                   */
+/* -------------------------------------------------------------------------- */
+.tools {
+  --light: 0;
+  --d: clamp(600px, min(60vw, 100svh), 1060px);
+  min-height: 100svh;
+  display: grid;
+  grid-template: 1fr auto 1fr / minmax(0, 48fr) minmax(0, 52fr);
+  gap: clamp(18px, 3.6vh, 38px) 0;
+  padding: clamp(24px, 4vh, 44px) 0;
+  color: var(--ebony);
+  transition: --light 0.9s;
+}
+.tools:has(.rosettes :checked) {
+  --light: 1;
+}
+.spruce {
+  background: url("./images/spruce.webp") center/100% 100%;
+}
+.tools h2 {
+  align-self: end;
+  padding-left: var(--side);
+}
+.rosettes {
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 3vh, 30px) clamp(10px, 1.4vw, 22px);
+  margin: 0;
+  padding: 0 clamp(16px, 2.4vw, 40px) 0 var(--side);
+  border: 0;
+}
+.rosettes label {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  font: 400 clamp(19px, 1.75vw, 28px)/1 var(--title);
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+.rosettes svg {
+  width: 100%;
+  max-width: 190px;
+  filter: drop-shadow(0 1.5px 0 #ffe3a8);
+  transition: scale 0.2s;
+}
+.rosettes span {
+  padding: 3px 7px 4px;
+  overflow-wrap: anywhere;
+  border-radius: 3px;
+}
+.dark {
+  fill: #0d0503;
+  stroke: #b97a35;
+  stroke-width: 2;
+}
+.lit {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.rosettes label:hover .lit {
+  opacity: 0.45;
+}
+.rosettes label:active svg {
+  scale: 0.96;
+}
+.rosettes :checked + label {
+  .lit {
+    opacity: 1;
+  }
+  span {
+    background: var(--ebony);
+    color: var(--ivory);
+  }
+}
+
+.hole {
+  grid-area: 1 / 2 / 4 / 3;
+  position: relative;
+  min-height: calc(var(--d) * 0.9);
+  display: grid;
+  place-items: center;
+  translate: 4vw;
+}
+.hole > * {
+  grid-area: 1/1;
+}
+/* The groove, before the marquetry is laid in it. */
+.inside {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--d) * 0.8);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #0d0503;
+  box-shadow:
+    0 0 0 calc(var(--d) * 0.01) #efc684,
+    0 0 0 calc(var(--d) * 0.013) #6b3a14,
+    0 0 0 calc(var(--d) * 0.087) #d0954a,
+    0 0 0 calc(var(--d) * 0.09) #6b3a14,
+    0 calc(var(--d) * 0.004) 0 calc(var(--d) * 0.091) #ffe3a8;
+}
+.inside::before,
+.inside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.inside::before {
+  background:
+    linear-gradient(#0000 11%, #5d3413 11%, #e6b26a 12%, #c98d4a 15.4%, #5d3413 16%, #0000 16% 84%, #5d3413 84%, #e6b26a 84.6%, #c98d4a 88%, #5d3413 89%, #0000 89%),
+    var(--rosewood) center / 170% 130%;
+  filter: brightness(calc(0.14 + var(--light) * 1.06));
+}
+.inside::after {
+  background: radial-gradient(circle at 36% 26%, rgb(255 236 190 / calc(var(--light) * 0.72)), rgb(255 176 80 / calc(var(--light) * 0.36)) 36%, rgb(255 150 50 / 0) 70%);
+  box-shadow: inset 0 calc(var(--d) * 0.035) calc(var(--d) * 0.08) calc(var(--d) * 0.02) #000;
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--d);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: -24deg;
+  opacity: 0;
+  transition: opacity 0.3s, rotate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lead {
+  position: relative;
+  max-width: 15em;
+  color: var(--ivory);
+  font: 400 clamp(28px, 2.6vw, 40px)/1.12 var(--title);
+  text-align: center;
+  text-wrap: balance;
+}
+.paper {
+  position: relative;
+  width: clamp(320px, calc(var(--d) * 0.54), 540px);
+  display: grid;
+  gap: 10px;
+  padding: 30px 34px 24px;
+  background: linear-gradient(100deg, #f3dfb4, #fbeecb 40%, #efd6a2);
+  box-shadow: 0 8px 24px #000b;
+  rotate: -1.4deg;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.5s 0.15s;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px solid #8a3a12;
+  outline: 1px solid #8a3a12;
+  outline-offset: -7px;
+  pointer-events: none;
+}
+.tool {
+  grid-area: 1/1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+}
+.tool h3 {
+  font-size: clamp(38px, 3.6vw, 60px);
+}
+.tool p {
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.34;
+  text-wrap: balance;
+}
+.tool .family {
+  color: #7a2a0b;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tool .button {
+  margin-top: 4px;
+  background: var(--ebony);
+  color: var(--ivory);
+  box-shadow: none;
+}
+.tool .button:hover {
+  background: #7a2a0b;
+}
+.maker {
+  padding-top: 8px;
+  border-top: 1px solid #8a3a12;
+  color: #7a2a0b;
+  font: 400 20px/1 var(--title);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.tools:has(.rosettes :checked) {
+  .lead {
+    visibility: hidden;
+  }
+  .paper {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.tools {
+  &:has(div:nth-of-type(1) > :checked) :is(.ring:nth-child(2), .tool:nth-child(1)),
+  &:has(div:nth-of-type(2) > :checked) :is(.ring:nth-child(3), .tool:nth-child(2)),
+  &:has(div:nth-of-type(3) > :checked) :is(.ring:nth-child(4), .tool:nth-child(3)),
+  &:has(div:nth-of-type(4) > :checked) :is(.ring:nth-child(5), .tool:nth-child(4)),
+  &:has(div:nth-of-type(5) > :checked) :is(.ring:nth-child(6), .tool:nth-child(5)),
+  &:has(div:nth-of-type(6) > :checked) :is(.ring:nth-child(7), .tool:nth-child(6)),
+  &:has(div:nth-of-type(7) > :checked) :is(.ring:nth-child(8), .tool:nth-child(7)),
+  &:has(div:nth-of-type(8) > :checked) :is(.ring:nth-child(9), .tool:nth-child(8)) {
+    visibility: visible;
+    opacity: 1;
+    rotate: 0deg;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Posts: the set list, and the sleeve of the one pointed at                  */
+/* -------------------------------------------------------------------------- */
+.posts {
+  --view: clamp(330px, 31vw, 560px);
+  min-height: 100svh;
+  display: grid;
+  padding-right: calc(var(--view) + var(--side) + 1vw);
+  background: #170907 var(--rosewood) center/cover;
+}
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: -10px 0 -10px -24px;
+  padding: clamp(34px, 5vh, 50px) 22px clamp(34px, 5vh, 50px) clamp(46px, 4vw, 60px);
+  background: linear-gradient(100deg, #efddb8, #fff4de 30%, #f7e7c6);
+  color: #1c0a05;
+  rotate: -0.7deg;
+  box-shadow: 0 20px 50px #000b;
+}
+.sheet::before,
+.sheet::after {
+  content: "";
+  position: absolute;
+  right: -44px;
+  width: 120px;
+  height: 44px;
+  background: repeating-linear-gradient(90deg, #26201d 0 3px, #2f2824 3px 5px);
+  box-shadow: 0 3px 6px #0006;
+}
+.sheet::before {
+  top: 34px;
+  rotate: 38deg;
+}
+.sheet::after {
+  bottom: 44px;
+  rotate: -41deg;
+}
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: clamp(6px, 1.4vh, 14px);
+}
+.sheet h2 {
+  font-size: clamp(40px, 4.4vw, 64px);
+}
+.sheet .button {
+  background: #1c0a05;
+  color: #fff4de;
+  box-shadow: none;
+}
+.sheet .button:hover {
+  background: #9e1f05;
+}
+.sheet li > a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5em 82px minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: center;
+  min-height: clamp(35px, 4.9vh, 48px);
+  font: 400 clamp(18px, 1.9vw, 34px)/1 var(--title);
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+.sheet li > a b {
+  font-weight: 400;
+}
+.rank {
+  color: #a5290a;
+  text-align: right;
+}
+.sheet li > a img {
+  width: 82px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 2px;
+  background: #43110a;
+}
+.sheet li > a svg {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 8px;
+  overflow: visible;
+}
+.sheet li > a path {
+  fill: none;
+  stroke: #1c0a05;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transform: scaleY(calc(var(--fade) * cos(var(--since) * 11turn) * 1.6 + 0.001));
+  transform-origin: 0 4px;
+}
+.sheet li > a {
+  --since: calc(1 - var(--pluck));
+  --fade: calc((1 - var(--since)) * (1 - var(--since)));
+}
+/* The line under a title is a string: it rings when the pointer goes. */
+.sheet li > a:is(:hover, :focus-visible) {
+  --pluck: 1;
+  color: #9e1f05;
+}
+.sheet li > a:not(:hover, :focus-visible) {
+  transition: color 0.2s, --pluck 1.3s linear;
+}
+.sheet li > a:is(:hover, :focus-visible) path {
+  stroke: var(--red);
+  stroke-opacity: 1;
+  stroke-width: 4px;
+}
+.posts:has(li > a:is(:hover, :focus-visible)) li > a:not(:hover, :focus-visible) {
+  color: #6e5442;
+}
+
+.view {
+  position: absolute;
+  left: calc(100% + 1vw - 6px);
+  top: 50%;
+  z-index: 1;
+  width: var(--view);
+  translate: 0 -50%;
+  rotate: 2.1deg;
+  background:
+    linear-gradient(#1407050d 18%, #140705e6 35%, #140705f2),
+    var(--sunburst) center/190% 130%;
+  color: var(--ivory);
+  box-shadow: 0 26px 60px #000c, 0 0 0 1px #0008;
+  visibility: hidden;
+  transition: visibility 0s 99999s;
+}
+.view img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 5px 0 var(--ebony);
+}
+.view div {
+  min-height: min(42vh, 370px);
+  padding: 22px 28px 34px;
+  font-size: 19px;
+  line-height: 1.36;
+}
+.view-day {
+  color: var(--amber);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.view-title {
+  margin: 10px 0 12px;
+  font: 400 clamp(32px, 3.1vw, 46px)/1 var(--title);
+  text-wrap: balance;
+}
+/* The latest article is there first. A sleeve then stays until another title  */
+/* is pointed at: putting it away would take a day, as written above.          */
+.posts li:first-child .view {
+  visibility: visible;
+}
+.posts:has(li > a:is(:hover, :focus-visible)) .view {
+  visibility: hidden;
+  transition: none;
+}
+.posts li:has( > a:is(:hover, :focus-visible)) .view.view {
+  visibility: visible;
+}
+/* The pointer wins over a link still focused by the keyboard. */
+.posts:has(li > a:hover) li:not(:has( > a:hover)) .view.view {
+  visibility: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Journey: a song in three parts                                             */
+/* -------------------------------------------------------------------------- */
+.journey {
+  --played: 0%;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: linear-gradient(var(--mahogany), #3a0c06 55%, #1c0805);
+  transition: --played 0.3s;
+}
+.journey:has(label[for="play"]:active, #play:active, #play:checked) {
+  --played: 100%;
+  transition: --played 4.4s linear;
+}
+/* Pressed again, it rewinds. */
+.journey:has(#play:checked):has(label[for="play"]:active, #play:active) {
+  --played: 0%;
+  transition: --played 0.3s;
+}
+.journey-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 30px;
+  padding: clamp(26px, 5vh, 48px) var(--side) clamp(18px, 2.6vh, 24px);
+}
+.journey-head div {
+  position: relative;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 22px 6px 18px;
+  border-radius: 3px;
+  background: var(--amber);
+  color: var(--ebony);
+  box-shadow: 0 6px 0 #8a3a08;
+  font-weight: 800;
+  font-size: 19px;
+  transition: translate 0.1s, box-shadow 0.1s;
+}
+.play i {
+  width: 18px;
+  height: 22px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.play:hover {
+  background: #ffd98a;
+}
+.play:active {
+  translate: 0 5px;
+  box-shadow: 0 1px 0 #8a3a08;
+}
+.track {
+  position: relative;
+  height: clamp(180px, 28vh, 300px);
+  background: #260a05;
+}
+.track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.track path {
+  fill: none;
+  stroke: #a8451c;
+  stroke-width: 4.4;
+}
+.played {
+  position: absolute;
+  inset: 0;
+  background: var(--sunburst) center/100% 150%;
+  clip-path: inset(0 calc(100% - var(--played)) 0 0);
+}
+.played path {
+  stroke: #fff6e2;
+  stroke-width: 5;
+}
+.head {
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  left: var(--played);
+  width: 5px;
+  margin-left: -3px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--ebony), 0 0 26px 6px var(--amber);
+}
+.parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 30fr 40fr 30fr;
+}
+.part {
+  padding: 12px var(--side) 34px;
+  border-left: 2px solid #ffc04a55;
+}
+.part:first-child {
+  border: 0;
+}
+.part-name {
+  position: relative;
+  width: max-content;
+  margin-bottom: 6px;
+  color: #d9744a;
+  font: 400 clamp(70px, 8.4vw, 128px)/0.95 var(--tall);
+  letter-spacing: 0.02em;
+}
+.part-name i {
+  position: absolute;
+  inset: 0;
+  color: var(--amber);
+  clip-path: inset(-10% calc(100% - var(--done)) -10% 0);
+}
+/* The share of each part that is already played. */
+.part-1 {
+  --done: clamp(0%, var(--played)*3.33, 100%);
+}
+.part-2 {
+  --done: clamp(0%, (var(--played) - 30%)*2.5, 100%);
+}
+.part-3 {
+  --done: clamp(0%, (var(--played) - 70%)*3.33, 100%);
+}
+.part h3 + p {
+  max-width: 44ch;
+  margin: 8px 0 16px;
+  font-size: 19px;
+  line-height: 1.36;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  color: #ffd98a;
+  font-weight: 800;
+}
+.proofs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  font-size: 16.5px;
+  line-height: 1.32;
+}
+.proofs dt {
+  margin-bottom: 4px;
+  color: #ffd98a;
+  font: 400 26px/1.05 var(--title);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Contact: a chord                                                           */
+/* -------------------------------------------------------------------------- */
+.contact {
+  min-height: calc(100svh - var(--band) - var(--footer));
+  display: flex;
+  flex-direction: column;
+}
+.rosewood {
+  background: linear-gradient(#0009, #0003 40%, #0006), var(--rosewood) center/cover;
+}
+.blaze {
+  z-index: -1;
+  background:
+    linear-gradient(#140705b0, #14070599 26%, #14070500 44%, #0000 60%, #0005),
+    var(--sunburst) center/cover;
+  clip-path: circle(0 at 92% 62%);
+  transition: clip-path 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.contact:has(#strum:checked) .blaze {
+  clip-path: circle(120% at 92% 62%);
+}
+.contact-head {
+  position: relative;
+  z-index: 2;
+  padding: clamp(20px, 3.6vh, 36px) var(--side) clamp(30px, 4.6vh, 50px);
+}
+.contact h2 {
+  font: 400 clamp(84px, min(12vw, 21vh), 180px)/0.86 var(--tall);
+  letter-spacing: 0.012em;
+}
+.state {
+  display: grid;
+  align-items: center;
+  min-height: 50px;
+  margin-top: 8px;
+  font-size: 21px;
+}
+.state p {
+  grid-area: 1/1;
+}
+.state .after {
+  font: 400 clamp(34px, 3.6vw, 52px)/1 var(--title);
+  text-shadow: 0 0 14px var(--ebony), 0 0 4px var(--ebony);
+}
+.board {
+  position: relative;
+  flex: 1;
+  min-height: clamp(360px, 54vh, 640px);
+}
+.close-up {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.contact .string {
+  --v: calc(var(--fade) * cos(var(--since) * 11turn) + var(--rung));
+  --turn: 0;
+}
+.contact .string-3 {
+  --turn: 1;
+}
+.contact .string-2 {
+  --turn: 2;
+}
+.contact .string-1 {
+  --turn: 3;
+}
+/* D major leaves the two lowest strings alone. */
+.contact :is(.string-5, .string-6) {
+  --v: 0;
+  --fade: 0;
+  --rung-fade: 0;
+}
+.contact:has(.strum:active, #strum:active) .string-4 {
+  --pluck: 1;
+  transition: none;
+}
+.contact:has(.finger-1:is(:hover, :focus-visible)) .string-1,
+.contact:has(.finger-2:is(:hover, :focus-visible)) .string-2,
+.contact:has(.finger-3:is(:hover, :focus-visible)) .string-3 {
+  --pluck: 1;
+  transition: none;
+}
+
+.finger {
+  --x: var(--x0);
+  --y: var(--y0);
+  --size: clamp(88px, min(15.2vh, 11vw), 136px);
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  translate: -50% -50%;
+}
+.finger b {
+  display: grid;
+  place-items: center;
+  min-width: var(--size);
+  height: var(--size);
+  padding: 0 4px;
+  border-radius: calc(var(--size) / 2);
+  background: radial-gradient(circle at 36% 28%, #ffe9bc, var(--amber) 42%, var(--orange) 88%);
+  color: var(--ebony);
+  box-shadow: 0 14px 20px #000a, 0 0 0 3px #2a0b05;
+  font-size: 21px;
+  transition: scale 0.16s, box-shadow 0.16s;
+}
+.finger-2 {
+  --size: clamp(98px, min(17vh, 12.4vw), 152px);
+}
+.finger-2 b {
+  font-size: 27px;
+}
+.finger span {
+  position: absolute;
+  left: calc(100% + 6px);
+  bottom: calc(50% + 12px);
+  width: max-content;
+  max-width: calc((100 - var(--x)) * 1vw - var(--size) / 2 - 16px);
+  padding: 5px 8px;
+  border-radius: 3px;
+  background: #140705e6;
+  font-weight: 800;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+:is(.finger-1, .finger-3) span {
+  left: auto;
+  right: calc(100% + 6px);
+  max-width: calc(var(--x) * 1vw - var(--size) / 2 - 16px);
+}
+.finger:is(:hover, :focus-visible) b {
+  scale: 0.9;
+  box-shadow: 0 3px 5px #000c, 0 0 0 3px #2a0b05, 0 0 0 9px var(--ivory);
+}
+.finger:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.finger:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.finger:focus-visible b {
+  outline: 3px solid #fff;
+  outline-offset: 12px;
+}
+
+.board input {
+  left: 92%;
+  top: 59%;
+}
+.strum {
+  position: absolute;
+  left: 92%;
+  top: 59.3%;
+  width: clamp(96px, 14vh, 130px);
+  translate: -50% -72%;
+  border-radius: 12px;
+  filter: drop-shadow(0 12px 10px #000a);
+  transition: translate 0.3s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.strum svg {
+  width: 100%;
+  height: auto;
+}
+.strum:hover {
+  filter: drop-shadow(0 12px 10px #000a) brightness(1.1);
+}
+.contact:has(#strum:checked) .strum {
+  translate: -50% calc(-72% - 38vh);
+}
+.contact .strum.strum:active {
+  translate: -50% -84%;
+  transition-duration: 0.12s;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Footer                                                                     */
+/* -------------------------------------------------------------------------- */
+.foot {
+  min-height: var(--footer);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--side);
+  font-size: 16px;
+}
+.foot [role="group"] {
+  display: flex;
+}
+.foot a {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  min-height: 44px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Smaller screens                                                            */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .bottom {
+    grid-template-columns: 1fr auto;
+  }
+  .pitch {
+    grid-row: 2;
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .posts {
+    display: block;
+    padding: 0 24px 0 0;
+  }
+  .view {
+    display: none;
+  }
+  .proofs {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 960px) {
+  .tools {
+    --d: min(116vw, 700px);
+    grid-template: auto auto auto/minmax(0, 1fr);
+  }
+  .hole {
+    grid-area: 2/1/3/2;
+    min-height: calc(var(--d) * 0.96);
+    translate: none;
+  }
+  .rosettes {
+    padding: 0 var(--side);
+  }
+  .rosettes label {
+    font-size: clamp(16px, 2.8vw, 24px);
+  }
+  .paper {
+    width: min(100vw - 32px, 440px);
+  }
+}
+@media (max-width: 760px) {
+  body {
+    font-size: 17px;
+  }
+  .menu {
+    min-height: 52px;
+    padding: 4px 14px;
+    font-size: 16px;
+  }
+  .menu ul {
+    gap: 0 13px;
+  }
+  .menu ul a {
+    padding: 0;
+  }
+  .opening {
+    padding-top: 52px;
+  }
+  .neck {
+    flex: none;
+    height: 43svh;
+    max-height: none;
+  }
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+  .pluck {
+    --from: 46;
+    --gap: 58;
+    --of: 400;
+  }
+  .string-3 .strip {
+    transform: translate(calc(var(--flat) * 26px), calc(var(--beat) * 2px));
+  }
+  .string-3 .low {
+    transform: translate(calc(var(--flat) * 37px + var(--beat) * 6px), calc(var(--beat) * -6px));
+  }
+  .string-3 .high {
+    transform: translate(calc(var(--flat) * 15px - var(--beat) * 6px), calc(var(--beat) * 6px));
+  }
+  .bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 16px 26px;
+    background: linear-gradient(#14070500, #140705e6 26px);
+  }
+  .tuner {
+    order: -1;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+  .hint {
+    flex: 1;
+    width: auto;
+    text-align: left;
+  }
+  .hint b {
+    font-size: 26px;
+  }
+  .peg {
+    width: 124px;
+  }
+  .job {
+    font-size: 26px;
+  }
+  .offer {
+    margin: 4px 0 12px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .button {
+    padding: 4px 16px;
+  }
+  .tools {
+    gap: 14px;
+    padding: 30px 0 34px;
+  }
+  .tools h2 {
+    font-size: 40px;
+  }
+  .lead {
+    max-width: 11em;
+  }
+  .paper {
+    padding: 26px 26px 20px;
+  }
+  .sheet {
+    margin: 0;
+    padding: 34px 14px;
+    rotate: none;
+  }
+  .sheet::before,
+  .sheet::after {
+    display: none;
+  }
+  .posts {
+    padding: 0;
+  }
+  .sheet li > a {
+    grid-template-columns: 1.2em 82px minmax(0, 1fr);
+    min-height: 52px;
+    padding: 9px 0;
+    font-size: 22px;
+  }
+  .track {
+    height: 150px;
+  }
+  .parts {
+    grid-template-columns: 1fr;
+  }
+  .part {
+    padding: 14px 16px 26px;
+    border: 0;
+    border-top: 2px solid #ffc04a55;
+  }
+  .part-name {
+    font-size: 84px;
+  }
+  .contact h2 {
+    font-size: 23vw;
+    line-height: 0.9;
+  }
+  .state {
+    font-size: 18px;
+  }
+  .board {
+    min-height: 440px;
+    margin-top: 10px;
+  }
+  .finger {
+    --x: var(--x1);
+    --y: var(--y1);
+    --size: 60px;
+  }
+  .finger-2 {
+    --size: 64px;
+  }
+  .finger b {
+    padding: 0 3px;
+    font-size: 14.5px;
+  }
+  .finger-2 b {
+    font-size: 17px;
+  }
+  .finger.finger span {
+    left: calc(100% + 3px);
+    right: auto;
+    max-width: calc((100 - var(--x)) * 1vw - var(--size) / 2 - 10px);
+    bottom: calc(50% + 8px);
+    padding: 4px;
+    font-size: 14.5px;
+  }
+  .board input {
+    left: 86%;
+    top: 58%;
+  }
+  .strum {
+    left: 86%;
+    top: 58%;
+    width: 84px;
+  }
+  .contact:has(#strum:checked) .strum {
+    translate: -50% calc(-72% - 286px);
+  }
+}
+/* A short phone: the job and the gesture still show without a scroll. */
+@media (max-width: 760px) and (max-height: 660px) {
+  .neck {
+    height: 38svh;
+    min-height: 232px;
+  }
+  .signature {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .menu {
+    padding: 4px 10px;
+    font-size: 15px;
+  }
+  .menu ul {
+    gap: 0 9px;
+  }
+}
+
+/* High contrast: the drawings to act on stay, and the tall titles, which come with a
+   plate as high as their font, stop hiding the line below. */
+@media (forced-colors: active) {
+  .peg,
+  .strum,
+  .part-name {
+    forced-color-adjust: none;
+  }
+  .part-name {
+    color: CanvasText;
+  }
+  .part-name i {
+    display: none;
+  }
+  .play,
+  .finger b {
+    border: 2px solid;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Paper                                                                      */
+/* -------------------------------------------------------------------------- */
+@media print {
+  html,
+  body,
+  main * {
+    background: none !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .scenery,
+  .neck,
+  .tuner,
+  .signature,
+  .rosettes,
+  .inside,
+  .ring,
+  .lead,
+  .maker,
+  .view,
+  .rank,
+  .sheet li > a svg,
+  .sheet::before,
+  .sheet::after,
+  .paper::before,
+  .play,
+  .track,
+  .part-name i,
+  .state,
+  .close-up,
+  .strum,
+  .menu {
+    display: none !important;
+  }
+  main > section {
+    display: block;
+    min-height: 0;
+    padding: 0 0 20px;
+  }
+  main h1 .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .hole,
+  .paper,
+  .sheet,
+  .finger,
+  .finger span {
+    position: static;
+    display: block;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    translate: none;
+    rotate: none;
+    visibility: visible;
+    opacity: 1;
+  }
+  .tool {
+    visibility: visible;
+    opacity: 1;
+    break-inside: avoid;
+    margin-bottom: 20px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .sheet li > a {
+    grid-template-columns: 82px minmax(0, 1fr);
+    margin-bottom: 6px;
+    font-size: 20px;
+  }
+  .part {
+    padding-bottom: 0;
+  }
+  .finger b {
+    display: inline;
+    padding: 0;
+    box-shadow: none;
+    font-size: inherit;
+  }
+  .board {
+    min-height: 0;
+  }
+}

@@ -24,9 +24,21 @@ Self-hosted web fonts (latin subset)
   https://github.com/googlefonts/soft-type-jersey
   Retrieved from https://fonts.google.com/specimen/Jersey+15
 
+- Six Caps — SIL Open Font License 1.1
+  https://github.com/googlefonts/sixcaps
+  Retrieved from https://fonts.google.com/specimen/Six+Caps
+
+- League Gothic — SIL Open Font License 1.1
+  https://github.com/googlefonts/league-gothic
+  Retrieved from https://fonts.google.com/specimen/League+Gothic
+
+- Alegreya Sans — SIL Open Font License 1.1
+  https://github.com/huertatipografica/Alegreya-Sans
+  Retrieved from https://fonts.google.com/specimen/Alegreya+Sans
+
 The files named switch-*.woff2 hold only the letters of one word each, for the
 buttons that lead from one home page to another: switch-xray from Martian Mono,
-switch-game from Jersey 15.
+switch-guitar from League Gothic, switch-game from Jersey 15.
 
 All of them are redistributed under the OFL 1.1. Full license text:
 https://openfontlicense.org/

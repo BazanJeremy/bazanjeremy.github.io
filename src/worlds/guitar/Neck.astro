@@ -1,0 +1,109 @@
+---
+/** The neck of the opening: the frets, the name cut into six, and the strings. */
+import { fret, letters, round } from './neck';
+import GuitarString from './GuitarString.astro';
+
+interface Props {
+  id: 'wide' | 'narrow';
+  width: number;
+  height: number;
+  /** Where the first string runs, and the gap between two of them. */
+  top: number;
+  gap: number;
+  margin: number;
+  /** One line, or two. */
+  words: readonly string[];
+  /** From the nut to the bridge. */
+  scale: number;
+  pick: number;
+}
+
+const { id, width, height, top, gap, margin, words, scale, pick } = Astro.props;
+
+const frets = Array.from({ length: 20 }, (_, n) => round(fret(scale, n + 1))).filter((x) => x < width + 5);
+const perWord = 6 / words.length;
+const inset = words.length > 1 ? 7 : 0;
+const lines = words.map((word, i) =>
+  letters(word, width, margin, top + i * perWord * gap + inset, top + (i + 1) * perWord * gap - inset)
+);
+
+const bends = [14, 15, 17, 19, 22, 25].map((bend) => round(bend * Math.min(1, gap / 60)));
+const strings = bends.map((bend, i) => {
+  const row = i % perWord;
+  // The first and the last strip of a word are taller: they hold what sticks out.
+  const above = row === 0 ? 12 : 0;
+  const below = row === perWord - 1 ? 12 : 0;
+  return {
+    bend,
+    line: Math.floor(i / perWord),
+    first: row === 0,
+    y: round(top + i * gap - 1.4 - above),
+    height: round(gap + 2.8 + above + below),
+    middle: round(top + (i + 0.5) * gap),
+    // The string of G is out of tune: its strip of the name is seen three times.
+    strips: i === 2 ? ['ghost low', 'ghost high', 'strip'] : ['strip'],
+  };
+});
+---
+
+<svg class:list={['fretboard', id]} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    {
+      strings.map(({ y, height }, i) => (
+        <clipPath id={`${id}-strip-${i}`}>
+          <rect x="-300" y={y} width={width + 600} height={height} />
+        </clipPath>
+      ))
+    }
+    {
+      lines.map((line, l) =>
+        line.map(({ char, transform }, i) => (
+          <text id={`${id}-letter-${l}-${i}`} transform={transform}>
+            {char}
+          </text>
+        ))
+      )
+    }
+  </defs>
+  {
+    frets.map((x) => (
+      <g>
+        <path d={`M${x + 6} -80V${height + 24}`} stroke="#000" stroke-opacity=".35" stroke-width="7" />
+        <path d={`M${x} -80V${height + 24}`} stroke="url(#nickel)" stroke-width="6" />
+        <path d={`M${x - 1} -80V${height + 24}`} stroke="#fff3dc" stroke-opacity=".75" stroke-width="1.4" />
+      </g>
+    ))
+  }
+  {
+    strings.map(({ bend, line, first, strips }, i) => (
+      <g class={`string string-${i + 1}`}>
+        {strips.map((strip) => (
+          <g class={strip} fill={strip === 'strip' ? 'url(#pearl)' : undefined}>
+            {lines[line].map(({ accent, middle, transform }, k) => (
+              <g class="letter" style={`--bend:${round(bend * Math.sin((Math.PI * middle) / width))}`}>
+                <g clip-path={`url(#${id}-strip-${i})`}>
+                  <use href={`#${id}-letter-${line}-${k}`} />
+                </g>
+                {accent && first && strip === 'strip' && (
+                  <use
+                    href="#pick"
+                    transform={`translate(${round(middle + 4)} ${round(strings[i].y + 13.4 + inset - 42 * pick)}) rotate(14) scale(${pick})`}
+                  />
+                )}
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+    ))
+  }
+  {
+    strings.map(({ bend, middle }, i) => (
+      <g class={`string string-${i + 1}`} transform={`translate(0 ${middle})`}>
+        <GuitarString length={width} height={bend} wound={i > 2} />
+      </g>
+    ))
+  }
+  <rect x="-2" y="-80" width={width > 600 ? 13 : 7} height={height + 104} fill="#f7e3bc"></rect>
+  <path d={`M${width > 600 ? 12 : 6} -80V${height + 24}`} stroke="#2a0b05" stroke-width="3"></path>
+</svg>

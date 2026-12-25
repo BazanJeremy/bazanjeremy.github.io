@@ -1,0 +1,88 @@
+---
+/** The journey: a song in three parts. Hold to play it. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { round } from './neck';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.guitar.journey;
+const [years, today, mobility] = t.journey.items;
+
+/** The sound of the song: a quiet verse, a loud chorus, a bridge that rises. */
+const bars = 180;
+const noise = (i: number) => {
+  const x = Math.sin(i * 127.1) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+};
+const loudness = (at: number, i: number) => {
+  if (at < 0.3) return 0.16 + 0.18 * Math.abs(Math.sin(i * 0.9));
+  if (at < 0.7) return 0.62 + 0.36 * Math.abs(Math.sin(i * 1.7));
+  return 0.28 + (at - 0.7) * 1.7 * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.1)));
+};
+const track = Array.from({ length: bars }, (_, i) => {
+  const height = 120 * Math.min(1, loudness(i / bars, i) * (0.78 + 0.22 * Math.abs(noise(i))));
+  return `M${i * 8 + 4} ${round(130 - height)}V${round(130 + height)}`;
+}).join('');
+---
+
+<section id={t.journey.id} class="journey">
+  <div class="journey-head">
+    <h2>{copy.heading}</h2>
+    <div>
+      <input class="visually-hidden" type="checkbox" id="play" />
+      <label class="play" for="play">
+        <i aria-hidden="true"></i>
+        <span class="if-mouse">{copy.hold}</span>
+        <span class="if-touch">{copy.tap}</span>
+      </label>
+    </div>
+  </div>
+  <div class="track" aria-hidden="true">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none"><path d={track}></path></svg>
+    <div class="played"><svg viewBox="0 0 1440 260" preserveAspectRatio="none"><path d={track}></path></svg></div>
+    <i class="head"></i>
+  </div>
+  <div class="parts">
+    {
+      [years, today, mobility].map(({ label, text }, i) => (
+        <div class={`part part-${i + 1}`}>
+          <p class="part-name">
+            {copy.parts[i]}
+            <i aria-hidden="true">{copy.parts[i]}</i>
+          </p>
+          <h3>{label}</h3>
+          <p>{text}</p>
+          {i === 0 && (
+            <Fragment>
+              <span class="visually-hidden" id={t.stack.id} />
+              <ul class="stack">
+                {t.stack.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </Fragment>
+          )}
+          {i === 1 && (
+            <dl id={t.proofs.id} class="proofs">
+              {t.proofs.items.map(({ value, text }) => (
+                <div>
+                  <dt>{value}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {i === 2 && (
+            <a class="button" href={t.hero.cta_secondary.href}>
+              {t.hero.cta_secondary.label}
+            </a>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,29 @@
+---
+/** A sound hole: the marquetry of a tool, and the dark inside. */
+import { rosette } from './rosettes';
+
+interface Props {
+  tool: string;
+  /** Where the marquetry starts and ends, the drawing being 200 wide. */
+  inner: number;
+  outer: number;
+}
+
+const { tool, inner, outer } = Astro.props;
+---
+
+<svg viewBox="-100 -100 200 200" fill="none" aria-hidden="true">
+  {
+    rosette(tool, inner, outer).map(({ r, width, colour, turn, dash, shift }) => (
+      <circle
+        r={r}
+        stroke={colour}
+        stroke-width={width}
+        pathLength={turn}
+        stroke-dasharray={dash}
+        stroke-dashoffset={shift}
+      />
+    ))
+  }
+  <slot />
+</svg>

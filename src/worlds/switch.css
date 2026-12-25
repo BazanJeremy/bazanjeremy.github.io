@@ -15,6 +15,11 @@
   src: url("/fonts/switch-xray.woff2") format("woff2");
 }
 @font-face {
+  font-family: "Switch Guitar";
+  font-display: swap;
+  src: url("/fonts/switch-guitar.woff2") format("woff2");
+}
+@font-face {
   font-family: "Switch Game";
   font-display: swap;
   src: url("/fonts/switch-game.woff2") format("woff2");
@@ -112,6 +117,16 @@
 .worlds .world-xray span {
   padding: 6px clamp(2px, 1.2vw, 8px);
   background: #fff;
+}
+.worlds .world-guitar {
+  background-image: url("./images/guitar.webp");
+  color: #fff3da;
+  font: 400 clamp(21px, 5.6vw, 27px) / 1.24 "Switch Guitar", sans-serif;
+  letter-spacing: 0.02em;
+}
+.worlds .world-guitar span {
+  padding: 0 clamp(3px, 1.6vw, 12px) 1px;
+  background: #180806;
 }
 .worlds .world-game {
   background-image: url("./images/game.webp");

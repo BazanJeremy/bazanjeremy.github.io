@@ -243,6 +243,7 @@
     "switch_low": "Change world, bottom of the page",
     "names": {
       "xray": "X-ray",
+      "guitar": "Guitar",
       "game": "Video game"
     },
     "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
@@ -287,6 +288,37 @@
       "joined": "Jérémy has joined the team!",
       "tell": "All that's left is to pass on the news.",
       "again": "Ask again"
+    }
+  },
+  "guitar": {
+    "opening": {
+      "flat": "The G string is out of tune.",
+      "hold": "Hold the tuning peg, then let go.",
+      "tap": "Tap the tuning peg.",
+      "peg": "Tune the G string",
+      "tuned": "The tuner measures. The ear decides.",
+      "play": "Run over the strings, they answer.",
+      "touch": "Touch the strings, they answer."
+    },
+    "tools": {
+      "heading": "Tools: eight rosettes",
+      "choose": "Pick a rosette",
+      "lead": "It is dark inside the guitar. Pick a rosette: the light comes in."
+    },
+    "posts": { "heading": "Insights: the setlist" },
+    "journey": {
+      "heading": "Background: verse, chorus, bridge",
+      "hold": "Hold to play",
+      "tap": "Tap to play",
+      "parts": ["Verse", "Chorus", "Bridge"]
+    },
+    "contact": {
+      "heading": "Let's strike a chord.",
+      "lead": "D major: three fingers, three addresses.",
+      "hold": "Hold the pick, then let go.",
+      "tap": "Tap the pick.",
+      "strum": "Strum the chord",
+      "found": "That's the one. Write to me."
     }
   },
   "footer": {

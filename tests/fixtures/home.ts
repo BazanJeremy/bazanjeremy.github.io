@@ -33,6 +33,13 @@ export const homeStates: Readonly<Record<World, readonly HomeState[]>> = {
     { name: 'déclaration complète', boxes: ['stamp-2', 'stamp-3'] },
     { name: 'porte ouverte', boxes: ['door'] },
   ],
+  guitar: [
+    { name: 'au repos', boxes: [] },
+    { name: 'corde accordée', boxes: ['tune'] },
+    { name: 'une rosace éclairée', boxes: tools.slice(-1) },
+    { name: 'morceau joué', boxes: ['play'] },
+    { name: 'accord gratté', boxes: ['strum'] },
+  ],
   game: [
     { name: 'au repos', boxes: [] },
     { name: 'feu allumé', boxes: ['fire'] },

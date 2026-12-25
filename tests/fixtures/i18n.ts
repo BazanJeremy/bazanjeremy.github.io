@@ -64,6 +64,12 @@ export interface Dictionary {
   readonly worlds: Record<'switch' | 'switch_low' | 'offer' | 'open_repo', string> & {
     readonly names: Readonly<Record<World, string>>;
   };
+  /** L'univers « Guitare » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly guitar: {
+    readonly opening: Record<'flat' | 'peg' | 'tuned', string>;
+    readonly tools: Record<'heading' | 'choose' | 'lead', string>;
+    readonly contact: Record<'lead' | 'strum' | 'found', string>;
+  };
   /** L'univers « Jeu vidéo » : les mots de ses gestes, et ce qu'ils révèlent. */
   readonly game: {
     readonly opening: Record<'hold' | 'tap' | 'put_out' | 'checkpoint', string>;

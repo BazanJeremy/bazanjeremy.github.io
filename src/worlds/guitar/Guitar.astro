@@ -1,0 +1,67 @@
+---
+/** Home page, "guitar" world: a neck, eight sound holes, a set list and a chord. */
+import './guitar.css';
+import type { Locale } from '../../i18n/utils';
+import World from '../World.astro';
+import Contact from './Contact.astro';
+import Journey from './Journey.astro';
+import Opening from './Opening.astro';
+import Posts from './Posts.astro';
+import Tools from './Tools.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const fonts = ['six-caps-latin-400-normal', 'league-gothic-latin-400-normal'];
+---
+
+<World lang={lang} world="guitar" fonts={fonts}>
+  {/* The colours that several drawings of the page share. */}
+  <svg class="shared" width="0" height="0" aria-hidden="true">
+    <defs>
+      <linearGradient id="nickel" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="560">
+        <stop offset="0" stop-color="#8a7a66"></stop>
+        <stop offset=".45" stop-color="#eadbc0"></stop>
+        <stop offset="1" stop-color="#7b6a56"></stop>
+      </linearGradient>
+      <linearGradient id="pearl" x1="0" y1="0" x2=".25" y2="1">
+        <stop offset="0" stop-color="#fffbf2"></stop>
+        <stop offset=".4" stop-color="#ffefd0"></stop>
+        <stop offset=".62" stop-color="#fff7e8"></stop>
+        <stop offset="1" stop-color="#fbd9a0"></stop>
+      </linearGradient>
+      <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe3a0"></stop>
+        <stop offset=".5" stop-color="#ffc04a"></stop>
+        <stop offset="1" stop-color="#f0740f"></stop>
+      </linearGradient>
+      <linearGradient id="blur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff3d0" stop-opacity=".95"></stop>
+        <stop offset=".22" stop-color="#ffd98a" stop-opacity=".4"></stop>
+        <stop offset=".5" stop-color="#ffc04a" stop-opacity=".16"></stop>
+        <stop offset=".78" stop-color="#ffd98a" stop-opacity=".4"></stop>
+        <stop offset="1" stop-color="#fff3d0" stop-opacity=".95"></stop>
+      </linearGradient>
+      <radialGradient id="day" cx=".5" cy=".58" r=".56">
+        <stop offset="0" stop-color="#ffdc8f"></stop>
+        <stop offset=".72" stop-color="#f3a53a"></stop>
+        <stop offset="1" stop-color="#8a3a0c"></stop>
+      </radialGradient>
+      <g id="pick" fill="none" stroke-linecap="round">
+        <path
+          d="M-30 -30Q0 -42 30 -30Q40 -25 34 -12Q22 16 6 34Q0 40 -6 34Q-22 16 -34 -12Q-40 -25 -30 -30Z"
+          fill="url(#shell)"
+          stroke="#2a0b05"
+          stroke-width="5"></path>
+        <path d="M-25 -26Q0 -35 25 -27" stroke="#fff6e2" stroke-width="4" opacity=".85"></path>
+      </g>
+    </defs>
+  </svg>
+  <Opening lang={lang} />
+  <Tools lang={lang} />
+  <Posts lang={lang} />
+  <Journey lang={lang} />
+  <Contact lang={lang} />
+</World>
