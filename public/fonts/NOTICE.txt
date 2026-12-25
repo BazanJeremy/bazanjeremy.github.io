@@ -1,4 +1,4 @@
-Self-hosted web fonts (variable, latin subset)
+Self-hosted web fonts (latin subset)
 
 - Inter — SIL Open Font License 1.1
   https://github.com/rsms/inter
@@ -15,6 +15,18 @@ Self-hosted web fonts (variable, latin subset)
 - Martian Mono — SIL Open Font License 1.1
   https://github.com/evilmartians/mono
   Retrieved from https://fonts.google.com/specimen/Martian+Mono
+
+- Jacquard 24 — SIL Open Font License 1.1
+  https://github.com/googlefonts/soft-type-jacquard
+  Retrieved from https://fonts.google.com/specimen/Jacquard+24
+
+- Jersey 10, Jersey 15, Jersey 25 — SIL Open Font License 1.1
+  https://github.com/googlefonts/soft-type-jersey
+  Retrieved from https://fonts.google.com/specimen/Jersey+15
+
+The files named switch-*.woff2 hold only the letters of one word each, for the
+buttons that lead from one home page to another: switch-xray from Martian Mono,
+switch-game from Jersey 15.
 
 All of them are redistributed under the OFL 1.1. Full license text:
 https://openfontlicense.org/

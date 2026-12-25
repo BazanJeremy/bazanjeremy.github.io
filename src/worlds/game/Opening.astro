@@ -1,0 +1,55 @@
+---
+/** Opening: a camp in the dark. Hold, and the fire lights up the castle. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.game.opening;
+
+/** When each level of light comes, in seconds after the fire starts. */
+const night = [0, 0.55, 0.85, 1.15, 1.45, 1.75, 2.05];
+const name = [0, 1.15, 1.5, 1.8, 2.1];
+---
+
+<section id={t.hero.id} class="opening">
+  <div class="scene">
+    {night.map((when, i) => <i class={`scenery night-${i}`} style={`--when:${when}s`} aria-hidden="true" />)}
+    <i class="fire" aria-hidden="true"></i>
+    {/* The visible name is a picture. */}
+    <h1>
+      <span class="visually-hidden">{t.hero.name}</span>
+      <span class="name" aria-hidden="true">
+        {name.map((when, i) => <i class={`name-${i}`} style={`--when:${when}s`} />)}
+      </span>
+    </h1>
+    <p class="job"><span>{t.hero.title}</span></p>
+    <p class="checkpoint" aria-live="polite"><span>{copy.checkpoint}</span></p>
+    <input class="visually-hidden" type="checkbox" id="fire" />
+    <label class="light" for="fire">
+      <span class="unlit if-mouse">{copy.hold}</span>
+      <span class="unlit if-touch">{copy.tap}</span>
+      <span class="lit">{copy.put_out}</span>
+    </label>
+  </div>
+  <div class="start window">
+    <p>{copy.start}</p>
+    <ul>
+      {
+        [t.hero.cta_primary, t.hero.cta_secondary].map(({ href, label }) => (
+          <li>
+            <a class="choice" href={href}>
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="pitch window">
+    <p><b>{t.worlds.offer}</b>{t.hero.pitch}</p>
+  </div>
+</section>

@@ -4,6 +4,12 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { satteri } from '@astrojs/markdown-satteri';
 import scrollableTables from './src/plugins/satteri-scrollable-tables.mjs';
+import worlds from './src/worlds/paths.json' with { type: 'json' };
+
+// The other worlds of the home page show the same content as the X-ray one:
+// search engines only need the first.
+const { xray: _home, ...variants } = worlds;
+const variantPaths = Object.values(variants).flatMap(Object.values);
 
 // https://astro.build/config
 export default defineConfig({
@@ -24,7 +30,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({ hastPlugins: [scrollableTables] }),
   },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !variantPaths.includes(new URL(page).pathname) })],
   vite: {
     plugins: [tailwindcss()],
   },

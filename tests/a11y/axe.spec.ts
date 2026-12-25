@@ -78,7 +78,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
-import { pages } from '../fixtures/pages.ts';
+import { pages, type World } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 /**
@@ -89,21 +89,31 @@ import { gotoStyled } from '../fixtures/styled-page.ts';
  */
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const;
 
-/** Les sections de l'accueil où du texte reste indécis, et les motifs d'axe relevés. */
-const TOLERATED_INCOMPLETE: Readonly<Record<string, readonly string[]>> = {
-  // Les étiquettes d'abord, plus précises que leur section `.tools`. Leur fond est
-  // opaque : ce qui est dessous ne compte pas. L'une d'elles arrive au bord du dessin,
-  // où axe tranche sous Windows et hésite sous Linux.
-  '.notes': ['elmPartiallyObscuring'],
-  '.bag': ['bgOverlap', 'elmPartiallyObscuring'], // étiquettes posées sur la radio du sac
-  '.tools': ['elmPartiallyObscured'], // grand nom d'outil, sous le bord du dessin
-  '.posts': ['elmPartiallyObscuring'], // titre d'article à côté de son dessin
-  '.customs': ['bgGradient', 'shortTextContent', 'bgOverlap'], // papier à trame, numéros
-  '.exit': ['elmPartiallyObscured', 'elmPartiallyObscuring', 'bgOverlap'], // portiques
+/** Par univers, les sections où du texte reste indécis, et les motifs d'axe relevés. */
+const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, readonly string[]>>>> = {
+  xray: {
+    // Les étiquettes d'abord, plus précises que leur section `.tools`. Leur fond est
+    // opaque : ce qui est dessous ne compte pas. L'une d'elles arrive au bord du dessin,
+    // où axe tranche sous Windows et hésite sous Linux.
+    '.notes': ['elmPartiallyObscuring'],
+    '.bag': ['bgOverlap', 'elmPartiallyObscuring'], // étiquettes posées sur la radio du sac
+    '.tools': ['elmPartiallyObscured'], // grand nom d'outil, sous le bord du dessin
+    '.posts': ['elmPartiallyObscuring'], // titre d'article à côté de son dessin
+    '.customs': ['bgGradient', 'shortTextContent', 'bgOverlap'], // papier à trame, numéros
+    '.exit': ['elmPartiallyObscured', 'elmPartiallyObscuring', 'bgOverlap'], // portiques
+  },
+  game: {
+    '.menu': ['bgImage'], // posé sur le château, avec un contour noir
+    '.opening': ['bgImage', 'bgOverlap', 'elmPartiallyObscuring'], // fenêtres à fond opaque, sur la scène
+    '.tools': ['elmPartiallyObscured', 'bgOverlap', 'bgImage'], // fonds opaques, sur la salle
+    '.steps': ['pseudoContent'], // la pierre sous chaque feu, à côté du texte
+    '.contact': ['bgImage', 'elmPartiallyObscuring'], // le titre sur la montagne, le dialogue
+  },
 };
 
 /** Analyse la page telle qu'elle est affichée, et juge les trois points de l'en-tête. */
-async function expectAccessible(page: Page, what: string): Promise<void> {
+async function expectAccessible(page: Page, what: string, world?: World): Promise<void> {
+  const tolerated = world ? TOLERATED_INCOMPLETE[world] : {};
   const result = await new AxeBuilder({ page }).withTags([...WCAG_AA_TAGS]).analyze();
 
   // --- 1. Aucune violation --------------------------------------------------
@@ -147,13 +157,13 @@ async function expectAccessible(page: Page, what: string): Promise<void> {
   const sections = await page.evaluate(
     ({ targets, known }) =>
       targets.map((t) => known.find((section) => document.querySelector(t)?.closest(section)) ?? ''),
-    { targets: undecided.map((n) => n.target), known: Object.keys(TOLERATED_INCOMPLETE) },
+    { targets: undecided.map((n) => n.target), known: Object.keys(tolerated) },
   );
   const unexpected = undecided
     .map((node, i) => ({ ...node, section: sections[i] }))
     .filter(
       ({ rule, motive, section }) =>
-        rule !== 'color-contrast' || !TOLERATED_INCOMPLETE[section]?.includes(motive),
+        rule !== 'color-contrast' || !tolerated[section]?.includes(motive),
     )
     .map(({ rule, target, motive, section }) => `${rule} (${motive}) : ${target} [${section || 'hors section'}]`);
   expect(
@@ -177,19 +187,19 @@ test.describe('Axe — WCAG 2.1 AA', () => {
       // `gotoStyled` et non `domcontentloaded` : cette spec lit du STYLE
       // CALCULÉ. Voir le point 2 de l'en-tête.
       await gotoStyled(page, p.path);
-      await expectAccessible(page, p.path);
+      await expectAccessible(page, p.path, p.world);
     });
   }
 
-  for (const { path } of homes) {
+  for (const { path, world } of homes) {
     for (const width of [1280, 375]) {
       test(`${path} — chaque geste, à ${width} px`, async ({ page }) => {
-        test.slow(); // six pages analysées dans un seul test
+        test.slow(); // six ou sept pages analysées dans un seul test
         await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
-        for (const state of homeStates) {
+        for (const state of homeStates[world]) {
           await gotoStyled(page, path);
           await putHomeIn(page, state);
-          await expectAccessible(page, `${path} « ${state.name} » à ${width} px`);
+          await expectAccessible(page, `${path} « ${state.name} » à ${width} px`, world);
         }
       });
     }

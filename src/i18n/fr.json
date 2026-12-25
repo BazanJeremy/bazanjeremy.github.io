@@ -177,7 +177,6 @@
   },
   "xray": {
     "bag": {
-      "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
       "hold": "Maintenez pour avancer le tapis",
       "tap": "Touchez pour avancer le tapis",
       "verdict": "7 objets reconnus. Rien à signaler.",
@@ -199,7 +198,6 @@
     "tools": {
       "heading": "Huit outils, vus de l'intérieur.",
       "lead": "Choisissez un bac, il passe au scanner.",
-      "open_repo": "Ouvrir le dépôt",
       "notes": {
         "EvalForge": ["juge sous calibration", "checks déterministes non compensables", "Cohen's kappa"],
         "testscribe": [
@@ -246,6 +244,57 @@
       "looking": "Je cherche un CDI en Suisse romande, Vaud en priorité.",
       "write": "Écrivez-moi.",
       "back": "Revenir aux deux files"
+    }
+  },
+  "worlds": {
+    "switch": "Changer d'univers",
+    "switch_low": "Changer d'univers, en bas de page",
+    "names": {
+      "xray": "Rayons X",
+      "game": "Jeu vidéo"
+    },
+    "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
+    "open_repo": "Ouvrir le dépôt"
+  },
+  "game": {
+    "opening": {
+      "start": "Commencer par",
+      "hold": "Maintenez pour allumer le feu",
+      "tap": "Touchez pour allumer le feu",
+      "put_out": "Éteindre le feu",
+      "checkpoint": "Point de contrôle atteint."
+    },
+    "tools": {
+      "heading": "Huit outils",
+      "bug": "Le Bug non reproductible",
+      "lead": "Il apparaît quand personne ne regarde. Huit outils l'attendent\u00a0: choisissez celui qui frappe.",
+      "won": "Reproduit.",
+      "won_text": "Un bug qu'on sait reproduire est à moitié corrigé.",
+      "again": "Recommencer"
+    },
+    "posts": { "heading": "Le grimoire" },
+    "journey": {
+      "heading": "La route",
+      "lead": "Trois feux à allumer sur la carte.",
+      "class": "Classe",
+      "oath": "Serment",
+      "feats": "Hauts faits",
+      "gear": "Équipement"
+    },
+    "contact": {
+      "heading": "Jérémy peut rejoindre votre équipe.",
+      "questions": [
+        "L'accueillir\u00a0?",
+        "Vraiment\u00a0? Il insiste poliment. L'accueillir\u00a0?",
+        "Il a déjà fait son sac. L'accueillir\u00a0?",
+        "Bon. On va simplifier la question. L'accueillir\u00a0?"
+      ],
+      "undecided": "Pas encore répondu",
+      "yes": "Oui",
+      "no": "Non",
+      "joined": "Jérémy a rejoint l'équipe\u00a0!",
+      "tell": "Reste à le prévenir.",
+      "again": "Reposer la question"
     }
   },
   "footer": {

@@ -24,9 +24,10 @@ const OG_IMAGES = [
   'og-image-en.png',
   ...articles.filter((a) => a.drawing).map((a) => `og/${a.slug}.png`),
 ];
-/** Chaque mise en page précharge ses deux polices, et pas celles de l'autre. */
+/** La veille et chaque univers préchargent leurs deux polices, et pas celles des autres. */
 const FONTS = {
-  home: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
+  xray: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
+  game: ['fonts/jersey-15-latin-400-normal.woff2', 'fonts/jersey-25-latin-400-normal.woff2'],
   blog: ['fonts/inter-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'],
 } as const;
 
@@ -82,7 +83,7 @@ test.describe('Assets', () => {
         .map((m) => m[0])
         .filter((tag) => /as="font"/i.test(tag));
       const found = tags.map((tag) => /href="\/([^"]+)"/i.exec(tag)?.[1] ?? tag).sort();
-      const wanted = [...FONTS[p.kind === 'home' ? 'home' : 'blog']].sort();
+      const wanted = [...FONTS[p.world ?? 'blog']].sort();
       if (found.join() !== wanted.join()) problems.push(`${p.path} précharge ${found.join(', ') || 'rien'}`);
       for (const tag of tags) {
         if (!/crossorigin/i.test(tag)) problems.push(`${p.path} : sans crossorigin, ${tag}`);

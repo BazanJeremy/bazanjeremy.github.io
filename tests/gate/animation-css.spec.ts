@@ -26,28 +26,39 @@
  * `nightly/reduced-motion` : un gate ne dépend jamais de l'avancement d'une
  * animation.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
-import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
+import { homes, homeStates, homesOf, putHomeIn } from '../fixtures/home.ts';
 import { repos } from '../fixtures/i18n.ts';
+import { worldPaths, worlds } from '../fixtures/pages.ts';
 
 /** Les noms d'animation définis, et ceux que des règles emploient, vus par le moteur. */
 const readAnimations = () => {
   const defined = new Set<string>();
   const used = new Set<string>();
+  const written: string[] = [];
   const walk = (rules: CSSRuleList): void => {
     for (const rule of [...rules]) {
       if (rule instanceof CSSKeyframesRule) defined.add(rule.name);
       // Une règle de style porte elle aussi des `cssRules` depuis le nesting :
       // lire ses déclarations d'abord, puis descendre.
       if (rule instanceof CSSStyleRule) {
-        for (const name of rule.style.animationName.split(',')) used.add(name.trim());
+        const { animation, animationName } = rule.style;
+        if (animationName.includes('var(') || animation.includes('var(')) written.push(animation, animationName);
+        else for (const name of animationName.split(',')) used.add(name.trim());
+        for (const property of rule.style) {
+          if (property.startsWith('--')) written.push(rule.style.getPropertyValue(property));
+        }
       }
       if ('cssRules' in rule && !(rule instanceof CSSKeyframesRule)) walk(rule.cssRules as CSSRuleList);
     }
   };
   for (const sheet of [...document.styleSheets]) walk(sheet.cssRules);
+  // Dès qu'une déclaration contient `var()`, le CSSOM n'en donne plus que le texte.
+  for (const word of written.flatMap((value) => value.match(/[\w-]+/g) ?? [])) {
+    if (defined.has(word)) used.add(word);
+  }
   used.delete('');
   used.delete('none');
   return { defined: [...defined].sort(), used: [...used].sort() };
@@ -73,23 +84,75 @@ test.describe('Animations — les octets servis', () => {
     ).toEqual([]);
   });
 
-  test('le moteur ACCEPTE les animations de l\'accueil (CSSOM)', async ({ page }) => {
-    // Le CSSOM, pas le rendu : ce projet tourne en `reduce`, où rien ne bouge. Une
-    // déclaration rejetée n'y figure pas, et sa keyframe se retrouve orpheline.
-    await gotoStyled(page, '/');
-    const { defined, used } = await page.evaluate(readAnimations);
-    expect(defined.length, 'aucune keyframe : l\'accueil n\'anime plus rien').toBeGreaterThan(0);
-    expect(used, 'une keyframe sans règle, ou une règle sans keyframe').toEqual(defined);
-  });
+  for (const world of worlds) {
+    test(`${worldPaths[world][0]} — le moteur ACCEPTE les animations (CSSOM)`, async ({ page }) => {
+      // Le CSSOM, pas le rendu : ce projet tourne en `reduce`, où rien ne bouge. Une
+      // déclaration rejetée n'y figure pas, et sa keyframe se retrouve orpheline.
+      await gotoStyled(page, worldPaths[world][0]);
+      const { defined, used } = await page.evaluate(readAnimations);
+      expect(defined.length, 'aucune keyframe : l\'accueil n\'anime plus rien').toBeGreaterThan(0);
+      expect(used, 'une keyframe sans règle, ou une règle sans keyframe').toEqual(defined);
+    });
+  }
 });
 
+/**
+ * Ce que chaque élément finit par montrer, ses animations menées à leur terme. Celles
+ * que le défilement conduit n'ont pas de terme : leurs éléments sont mis de côté.
+ */
+const readFinalLook = (page: Page) =>
+  page.evaluate(() => {
+    const scrolled = new Set<Element | null>();
+    for (const animation of document.getAnimations()) {
+      const { effect } = animation;
+      if (animation.timeline !== document.timeline) scrolled.add((effect as KeyframeEffect).target);
+      else if (effect?.getComputedTiming().endTime !== Infinity) animation.finish();
+    }
+    return [...document.querySelectorAll('main *')].map((el) => {
+      const look = ['', '::before', '::after'].map((part) => {
+        const { opacity, visibility, content } = getComputedStyle(el, part || null);
+        return part && content === 'none' ? '' : `${part} ${opacity} ${visibility}`;
+      });
+      return { name: `<${el.tagName.toLowerCase()} class="${el.className}">`, look: scrolled.has(el) ? null : look.join('') };
+    });
+  });
+
 test.describe('Sans mouvement', () => {
-  for (const { path } of homes) {
+  for (const { path, world } of homes) {
+    test(`${path} — un visiteur qui refuse le mouvement voit la même fin`, async ({ page }) => {
+      // Mesuré le 25.12 : la carte du jeu ne s'éclairait que par une animation. Sans elle,
+      // les trois feux allumés ne révélaient rien.
+      for (const state of homeStates[world]) {
+        const looks = [];
+        for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+          await page.emulateMedia({ reducedMotion });
+          await gotoStyled(page, path);
+          await putHomeIn(page, state);
+          looks.push(await readFinalLook(page));
+        }
+        const [moving, still] = looks;
+        const missing = moving
+          .map(({ name, look }, i) => ({ name, look, still: still[i].look }))
+          .filter(({ look, still }) => look !== null && look !== still)
+          .map(({ name, look, still }) => `${name} : ${look} avec, ${still} sans`);
+        expect(missing, `« ${state.name} »`).toEqual([]);
+      }
+    });
+  }
+
+  for (const { path, world } of homes) {
     test(`${path} — sous \`reduce\`, aucun état ne bouge`, async ({ page }) => {
-      for (const state of homeStates) {
+      for (const state of homeStates[world]) {
         await gotoStyled(page, path);
         await putHomeIn(page, state);
-        const moving = await page.evaluate(() => document.getAnimations().length);
+        // Le rang du dernier outil choisi tient dans une transition d'un jour : elle
+        // retient un ordre (`z-index`), et ne bouge rien.
+        const moving = await page.evaluate(
+          () =>
+            document
+              .getAnimations()
+              .filter((a) => !(a instanceof CSSTransition && a.transitionProperty === 'z-index')).length,
+        );
         expect(moving, `« ${state.name} » bouge malgré la préférence du visiteur`).toBe(0);
       }
     });
@@ -106,11 +169,18 @@ test.describe('Sans mouvement', () => {
         const tool = page.locator('.tool').filter({ has: page.getByRole('heading', { name, exact: true }) });
         await expect(tool.getByText(description), `${name} manque à l'impression`).toBeVisible();
       }
+      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+    });
+  }
+
+  for (const { path } of homesOf('xray')) {
+    test(`${path} — à l'impression, aucun rayon sur les dessins`, async ({ page }) => {
+      await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+      await gotoStyled(page, path);
       const beams = await page
         .locator('.beam-line')
         .evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity));
-      expect([...new Set(beams)], 'un rayon s\'imprime sur un dessin').toEqual(['0']);
-      expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+      expect([...new Set(beams)]).toEqual(['0']);
     });
   }
 });

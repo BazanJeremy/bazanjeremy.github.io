@@ -20,9 +20,10 @@
  */
 import { test, expect } from '@playwright/test';
 import { listHtmlFiles, readDistText, requireDist } from '../fixtures/dist.ts';
+import { homes } from '../fixtures/home.ts';
 
-/** Un échantillon couvrant chaque gabarit distinct, pas les 26 pages. */
-const SAMPLE = ['/', '/en/', '/blog/', '/en/blog/'] as const;
+/** Un échantillon couvrant chaque mise en page, pas toutes les pages. */
+const SAMPLE = [...homes.map((p) => p.path), '/blog/', '/en/blog/'];
 
 test.describe('Invariant 0 requête externe', () => {
   test.beforeAll(() => requireDist());

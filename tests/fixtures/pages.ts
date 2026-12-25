@@ -45,6 +45,13 @@ export interface Page {
   readonly altPath?: string;
   /** Pour une page de liste : ce qu'elle doit montrer. */
   readonly list?: ArticleList;
+  /** Pour un accueil : son univers. */
+  readonly world?: World;
+  /**
+   * L'adresse donnée aux moteurs de recherche, quand ce n'est pas la sienne. Les
+   * univers disent tous la même chose : seul le premier est à indexer.
+   */
+  readonly canonical?: string;
 }
 
 export interface ArticleList {
@@ -188,6 +195,28 @@ const categoryPaths: Record<string, readonly [path: string, altPath: string]> = 
   'Security & QA': ['/en/blog/category/security-qa/', '/blog/categorie/securite-qa/'],
 };
 
+/**
+ * Les univers de l'accueil, dans l'ordre du bouton. Écrits en dur eux aussi : ces
+ * adresses sont publiques, et l'accueil reste sur `/`.
+ */
+export const worldPaths = {
+  xray: ['/', '/en/'],
+  game: ['/jeu-video/', '/en/video-game/'],
+} as const;
+export type World = keyof typeof worldPaths;
+export const worlds = Object.keys(worldPaths) as World[];
+
+function buildHomes(): Page[] {
+  return worlds.flatMap((world) => {
+    const [fr, en] = worldPaths[world];
+    const variant = world !== 'xray';
+    return [
+      { path: fr, lang: 'fr', kind: 'home', altPath: en, world, canonical: variant ? '/' : undefined },
+      { path: en, lang: 'en', kind: 'home', altPath: fr, world, canonical: variant ? '/en/' : undefined },
+    ] satisfies Page[];
+  });
+}
+
 function buildLists(lang: Locale): Page[] {
   const posts = articlesByLang(lang);
   const index = lang === 'fr' ? ['/blog/', '/en/blog/'] : ['/en/blog/', '/blog/'];
@@ -217,8 +246,7 @@ function buildLists(lang: Locale): Page[] {
 
 function buildPages(): Page[] {
   const out: Page[] = [
-    { path: '/', lang: 'fr', kind: 'home', altPath: '/en/' },
-    { path: '/en/', lang: 'en', kind: 'home', altPath: '/' },
+    ...buildHomes(),
     ...buildLists('fr'),
     ...buildLists('en'),
   ];

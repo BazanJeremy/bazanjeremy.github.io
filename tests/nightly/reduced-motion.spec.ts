@@ -13,20 +13,30 @@
  * la machine. On attend la fin, avec une borne.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { homes, homeStates, opacityOf, putHomeIn } from '../fixtures/home.ts';
+import { homes, homesOf, homeStates, opacityOf, putHomeIn } from '../fixtures/home.ts';
 import { dict } from '../fixtures/i18n.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
-/** Animations et transitions en cours. Finie, une animation `both` reste listée. */
+/**
+ * Animations et transitions en cours. Finie, une animation `both` reste listée.
+ *
+ * Deux familles se disent « en cours » sans que rien ne bouge, et ne comptent pas :
+ * une animation menée par le défilement, qui attend que le visiteur défile, et une
+ * transition retardée d'un jour, par laquelle la page se souvient du dernier geste.
+ */
 const moving = (page: Page) =>
-  page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter((a) => a.playState === 'running' && a.timeline === document.timeline)
+        .filter((a) => (a.effect?.getComputedTiming().delay ?? 0) < 3_600_000).length,
+  );
 
 test.describe('Le mouvement, quand il est accepté', () => {
-  for (const { path, lang } of homes) {
-    const { bag, contact } = dict[lang].xray;
-
+  for (const { path, world } of homes) {
     test(`${path} — chaque geste bouge, puis s'arrête`, async ({ page }) => {
-      for (const state of homeStates.filter(({ boxes }) => boxes.length)) {
+      for (const state of homeStates[world].filter(({ boxes, still }) => boxes.length && !still)) {
         await gotoStyled(page, path);
         await expect.poll(() => moving(page), 'la page ne se calme pas à l\'ouverture').toBe(0);
 
@@ -37,6 +47,10 @@ test.describe('Le mouvement, quand il est accepté', () => {
           .toBe(0);
       }
     });
+  }
+
+  for (const { path, lang } of homesOf('xray')) {
+    const { bag, contact } = dict[lang].xray;
 
     test(`${path} — ce que le mouvement révèle finit visible`, async ({ page }) => {
       await gotoStyled(page, path);

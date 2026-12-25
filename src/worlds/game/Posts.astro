@@ -1,0 +1,44 @@
+---
+/** Every article is a page of the grimoire: the one pointed at is open. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, blog, posts } = await getContent(lang);
+---
+
+<section id={t.blog.id} class="posts">
+  <div class="posts-head">
+    <h2>{t.game.posts.heading}</h2>
+    <a class="choice" href={blog}>{t.blog.all}</a>
+  </div>
+  <ul>
+    {
+      posts.map(({ href, title, day, tag, excerpt, drawing }) => (
+        <li>
+          <a href={href}>
+            <i>
+              <img src={`/jeu-video/${drawing}.card.webp`} alt="" loading="lazy" />
+            </i>
+            <b>{title}</b>
+          </a>
+          {/* What the page shows is the article itself, one click away. */}
+          <div class="view" aria-hidden="true">
+            <img src={`/jeu-video/${drawing}.webp`} alt="" loading="lazy" />
+            <div>
+              <p class="view-title">{title}</p>
+              <p class="view-day">
+                {day} · {tag}
+              </p>
+              <p>{excerpt}</p>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</section>

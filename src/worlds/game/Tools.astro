@@ -1,0 +1,94 @@
+---
+/** The tools: eight weapons against a bug. Each one takes its share of its life. */
+import type { ImageMetadata } from 'astro';
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, tools } = await getContent(lang);
+const copy = t.game.tools;
+
+const icons = import.meta.glob<{ default: ImageMetadata }>('./images/tools/*.webp', { eager: true });
+
+/** Where each one hits, in pixels of the drawing, from the middle of the bug. */
+const hits = [
+  [0, 0],
+  [-34, 10],
+  [30, 34],
+  [-8, 60],
+  [44, 6],
+  [-46, 44],
+  [10, -14],
+  [0, 84],
+];
+
+const weapons = tools.map((tool, i) => ({
+  ...tool,
+  icon: icons[`./images/tools/${tool.name}.webp`].default.src,
+  hit: `--x:${hits[i][0]};--y:${hits[i][1]}`,
+}));
+---
+
+{/* A form for its reset button. `dialog`: the Enter key sends nothing. */}
+<form id={t.portfolio.id} class="tools" method="dialog">
+  {[0, 1, 2, 3].map((i) => <i class={`scenery hall-${i}`} aria-hidden="true" />)}
+  <i class="torch" aria-hidden="true"></i>
+  <i class="torch" aria-hidden="true"></i>
+  <h2>{copy.heading}</h2>
+  <div class="arena" aria-hidden="true">
+    <i class="melting"><i class="bug"></i></i>
+    {
+      weapons.map(({ icon, hit }) => (
+        <Fragment>
+          <img class="thrown" src={icon} alt="" style={hit} />
+          <i class="burst" style={hit} />
+        </Fragment>
+      ))
+    }
+  </div>
+  <div class="commands">
+    <div class="life">
+      <p>{copy.bug}</p>
+      <div aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <ul class="weapons window">
+      {
+        weapons.map(({ id, icon, name }) => (
+          <li>
+            {/* One group each: a weapon that has struck stays checked. */}
+            <input class="visually-hidden" type="radio" name={id} id={id} />
+            {/* Safari gives no focus to a radio button on a click: the label takes it. */}
+            <label for={id} tabindex="-1">
+              <img src={icon} alt="" />
+              {name}
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="told window" aria-live="polite">
+      <p class="lead">{copy.lead}</p>
+      {
+        weapons.map(({ name, description, url }) => (
+          <article class="tool">
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <a class="choice" href={url} target="_blank" rel="noopener noreferrer">
+              {t.worlds.open_repo}
+              <span class="visually-hidden">{name}</span>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+  <div class="won" aria-live="polite">
+    <p>{copy.won}</p>
+    <p>{copy.won_text}</p>
+    <button class="window" type="reset">{copy.again}</button>
+  </div>
+</form>

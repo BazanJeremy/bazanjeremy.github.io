@@ -3,23 +3,26 @@
  *
  * Risque : probabilité moyenne × impact haut.
  *
- * L'accueil met en scène des textes tenus dans `src/i18n/*.json`. Un outil, un
- * chiffre ou un contact que la mise en scène oublie ne casse rien au build : la
- * page est belle, et il manque quelque chose. Les articles, eux, sont comptés
- * dans `post-cards`.
+ * Chaque univers de l'accueil met en scène les mêmes textes, tenus dans
+ * `src/i18n/*.json`. Un outil, un chiffre ou un contact que la mise en scène oublie
+ * ne casse rien au build : la page est belle, et il manque quelque chose. Les
+ * articles, eux, sont comptés dans `post-cards`, et les gestes propres à chaque
+ * univers sont dans `world-<univers>`.
  */
 import { test, expect } from '@playwright/test';
-import { homes } from '../fixtures/home.ts';
+import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
+import { readLostTexts, SPACED_TEXT } from '../helpers/lost-text.ts';
 
 /** Le titre écrit le nombre d'outils en lettres : il ne suit pas tout seul. */
-const EIGHT = { fr: 'Huit', en: 'Eight' } as const;
+const EIGHT = { fr: /\bhuit\b/i, en: /\beight\b/i } as const;
 
-const text = (els: Element[]) => els.map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
+const clean = (value: string | null | undefined) => value?.replace(/\s+/g, ' ').trim() ?? '';
+const texts = (els: Element[]) => els.map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
 
 test.describe("Contenu de l'accueil", () => {
-  for (const { path, lang } of homes) {
+  for (const { path, lang, world } of homes) {
     const d = dict[lang];
 
     test(`${path} — un seul h1, et des titres sans saut de niveau`, async ({ page }) => {
@@ -33,74 +36,95 @@ test.describe("Contenu de l'accueil", () => {
       expect(jumps, `niveaux lus : ${levels.join(' ')}`).toEqual([]);
     });
 
-    test(`${path} — chaque outil avec sa description, ses notes et son dépôt`, async ({ page }) => {
+    test(`${path} — chaque outil avec sa description et son dépôt`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const shown = await page.locator('.tool').evaluateAll((tools) =>
         tools.map((tool) => ({
-          name: tool.querySelector('h3')?.textContent,
-          description: tool.querySelector('.family + p')?.textContent,
+          name: tool.querySelector('h3')?.textContent?.trim(),
           url: tool.querySelector('a')?.getAttribute('href'),
-          notes: [...tool.querySelectorAll('.notes span')].map((note) => note.textContent?.trim()),
+          texts: [...tool.querySelectorAll('p')].map((p) => p.textContent),
         })),
       );
-      const wanted = repos(lang).map(({ name, description, url }) => ({
-        name,
-        description,
-        url,
-        notes: d.xray.tools.notes[name],
-      }));
-      expect(shown).toEqual(wanted);
+      const wanted = repos(lang);
+      expect(shown.map(({ name, url }) => ({ name, url }))).toEqual(wanted.map(({ name, url }) => ({ name, url })));
+      for (const [i, { name, description }] of wanted.entries()) {
+        expect(shown[i].texts.map(clean), `la description de ${name}`).toContain(clean(description));
+      }
 
       expect(wanted, "le nombre d'outils a changé : le titre l'écrit en lettres").toHaveLength(8);
-      expect(d.xray.tools.heading).toContain(EIGHT[lang]);
+      await expect(page.locator(`#${d.portfolio.id} h2`)).toHaveText([EIGHT[lang]]);
     });
 
     test(`${path} — le parcours, les chiffres, le matériel et les contacts`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
-      const clean = (values: readonly string[]) => values.map((v) => v.replace(/\s+/g, ' ').trim());
 
-      const question = page.locator('.question');
-      expect(await question.locator('h3').evaluateAll(text)).toEqual(
-        clean(d.journey.items.map((item) => item.label)),
+      const steps = await page
+        .locator(`#${d.journey.id} h3 + p`)
+        .evaluateAll((els) => els.map((el) => [el.previousElementSibling?.textContent, el.textContent]));
+      expect(steps.map((step) => step.map(clean))).toEqual(
+        expect.arrayContaining(d.journey.items.map(({ label, text }) => [clean(label), clean(text)])),
       );
-      expect(await question.locator('h3 + p').evaluateAll(text)).toEqual(
-        clean(d.journey.items.map((item) => item.text)),
-      );
-      expect(await page.locator('.declared dt').evaluateAll(text)).toEqual(
-        clean(d.proofs.items.map((proof) => proof.value)),
-      );
-      expect(await page.locator('.declared dd').evaluateAll(text)).toEqual(
-        clean(d.proofs.items.map((proof) => proof.text)),
-      );
-      expect(await page.locator('.declared li').evaluateAll(text)).toEqual(clean(d.stack.items));
+      expect(await page.locator('main dt').evaluateAll(texts)).toEqual(d.proofs.items.map((p) => clean(p.value)));
+      expect(await page.locator('main dd').evaluateAll(texts)).toEqual(d.proofs.items.map((p) => clean(p.text)));
+      expect(await page.locator(`#${d.stack.id} ~ ul li`).evaluateAll(texts)).toEqual(d.stack.items.map(clean));
 
       const contacts = await page
         .locator('.addresses a')
-        .evaluateAll((els) => els.map((el) => `${el.querySelector('b')?.textContent} → ${el.getAttribute('href')}`));
-      expect(contacts.sort()).toEqual(d.contact.items.map(({ value, href }) => `${value} → ${href}`).sort());
+        .evaluateAll((els) => els.map((el) => [el.getAttribute('href'), el.textContent]));
+      for (const { href, value } of d.contact.items) {
+        expect(clean(contacts.find(([to]) => to === href)?.[1]), `le contact ${href}`).toContain(value);
+      }
+      expect(contacts).toHaveLength(d.contact.items.length);
     });
 
-    test(`${path} — les étiquettes de chaque outil tiennent dans l'écran`, async ({ page }) => {
+    test(`${path} — au clavier, l'écran suit jusqu'à ce qu'on va activer`, async ({ page }) => {
       await gotoStyled(page, path);
+      // Une case est invisible : c'est son étiquette qu'il faut avoir sous les yeux, ou,
+      // quand l'étiquette est tout un décor, la consigne écrite dedans.
       const lost: string[] = [];
-      // Des fenêtres hautes : le dessin suit la hauteur, et pousse ses étiquettes.
-      for (const [width, height] of [[1120, 800], [1280, 1300], [1920, 1200]]) {
+      for (const id of await page.locator('main input').evaluateAll((els) => els.map((el) => el.id))) {
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        await page.locator(`#${id}`).focus();
+        const seen = await page.evaluate(async (input) => {
+          const measure = () =>
+            [...document.querySelectorAll<HTMLElement>(`label[for="${input}"]`)]
+              .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+              .map((label) => {
+                const hint = [...label.querySelectorAll('.if-mouse, .if-touch')].find((el) => el.checkVisibility());
+                const { top, bottom } = (hint ?? label).getBoundingClientRect();
+                return (Math.min(bottom, innerHeight) - Math.max(top, 0)) / (bottom - top);
+              });
+          // Safari fait défiler l'écran un peu après avoir donné le focus.
+          const limit = performance.now() + 500;
+          let parts = measure();
+          while (parts.length && Math.max(...parts) < 0.95 && performance.now() < limit) {
+            await new Promise(requestAnimationFrame);
+            parts = measure();
+          }
+          return parts;
+        }, id);
+        // Sans étiquette affichée, la case appartient à une question pas encore posée.
+        if (seen.length && Math.max(...seen) < 0.95) lost.push(`#${id} (${seen.map((s) => s.toFixed(2))})`);
+      }
+      expect(lost, "choisis, mais hors de l'écran").toEqual([]);
+    });
+
+    test(`${path} — aucun texte coupé ni recouvert, même espacé par le visiteur`, async ({ page }) => {
+      test.slow(); // chaque état, à trois tailles d'écran
+      const lost: string[] = [];
+      for (const [width, height] of [[1280, 800], [1920, 1080], [375, 667]]) {
         await page.setViewportSize({ width, height });
-        for (const { name } of repos(lang)) {
-          await page.locator(`#tool-${name}`).press('Space');
-          const out = await page.locator('.notes span').evaluateAll((notes) =>
-            notes
-              .filter((note) => note.checkVisibility({ visibilityProperty: true }))
-              .filter((note) => {
-                const { left, right } = note.getBoundingClientRect();
-                return left < 0 || right > document.documentElement.clientWidth;
-              })
-              .map((note) => note.textContent),
-          );
-          lost.push(...out.map((text) => `${width}x${height} ${name} : ${text}`));
+        for (const state of homeStates[world]) {
+          await gotoStyled(page, path);
+          await putHomeIn(page, state);
+          const plain = await page.evaluate(readLostTexts);
+          await page.addStyleTag({ content: SPACED_TEXT });
+          const spaced = await page.evaluate(readLostTexts);
+          lost.push(...plain.map((text) => `${width}x${height} « ${state.name} » ${text}`));
+          lost.push(...spaced.map((text) => `${width}x${height} « ${state.name} » espacé, ${text}`));
         }
       }
-      expect(lost).toEqual([]);
+      expect(lost, lost.join('\n')).toEqual([]);
     });
 
     test(`${path} — en couleurs forcées, aucun texte n'est fondu dans son fond`, async ({ page }) => {
@@ -122,26 +146,6 @@ test.describe("Contenu de l'accueil", () => {
           .map((el) => el.textContent?.trim()),
       );
       expect(blended).toEqual([]);
-    });
-
-    test(`${path} — un texte espacé par le visiteur reste atteignable derrière la porte`, async ({ page }) => {
-      await gotoStyled(page, path);
-      // Les espacements que le critère WCAG 1.4.12 demande de supporter.
-      await page.addStyleTag({
-        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
-          p { margin-bottom: 2em !important; }`,
-      });
-      await page.locator('#door').press('Space');
-      for (const part of ['b', 'a', 'button']) {
-        const seen = page.locator(`.answer ${part}`);
-        await seen.scrollIntoViewIfNeeded();
-        const cut = await seen.evaluate((el) => {
-          const [text, zone] = [el, el.closest('.lanes') as Element].map((e) => e.getBoundingClientRect());
-          return Math.round(Math.max(zone.top - text.top, text.bottom - zone.bottom, text.right - zone.right));
-        });
-        // Marge : 1 px mesuré sur Firefox, sans doute l'arrondi du défilement. Le défaut en faisait 120.
-        expect(cut, `« ${await seen.textContent()} » coupé, en pixels`).toBeLessThanOrEqual(2);
-      }
     });
   }
 });

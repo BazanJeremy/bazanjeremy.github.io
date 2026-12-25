@@ -177,7 +177,6 @@
   },
   "xray": {
     "bag": {
-      "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
       "hold": "Hold to move the belt",
       "tap": "Tap to move the belt",
       "verdict": "7 objects recognized. Nothing to report.",
@@ -199,7 +198,6 @@
     "tools": {
       "heading": "Eight tools, seen from the inside.",
       "lead": "Pick a tray and it goes through the scanner.",
-      "open_repo": "Open the repository",
       "notes": {
         "EvalForge": ["calibrated judge", "non-compensable deterministic checks", "Cohen's kappa"],
         "testscribe": ["bug-report enrichment", "CVSS-lite severity, IEC 62304 classes", "duplicate detection"],
@@ -238,6 +236,57 @@
       "looking": "I'm looking for a permanent role in French-speaking Switzerland, Vaud in particular.",
       "write": "Write to me.",
       "back": "Back to the two lanes"
+    }
+  },
+  "worlds": {
+    "switch": "Change world",
+    "switch_low": "Change world, bottom of the page",
+    "names": {
+      "xray": "X-ray",
+      "game": "Video game"
+    },
+    "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
+    "open_repo": "Open the repository"
+  },
+  "game": {
+    "opening": {
+      "start": "Start with",
+      "hold": "Hold to light the fire",
+      "tap": "Tap to light the fire",
+      "put_out": "Put the fire out",
+      "checkpoint": "Checkpoint reached."
+    },
+    "tools": {
+      "heading": "Eight tools",
+      "bug": "The Unreproducible Bug",
+      "lead": "It shows up when nobody is watching. Eight tools are waiting for it: pick the one that strikes.",
+      "won": "Reproduced.",
+      "won_text": "A bug you can reproduce is half fixed.",
+      "again": "Start again"
+    },
+    "posts": { "heading": "The grimoire" },
+    "journey": {
+      "heading": "The road",
+      "lead": "Three fires to light on the map.",
+      "class": "Class",
+      "oath": "Oath",
+      "feats": "Achievements",
+      "gear": "Gear"
+    },
+    "contact": {
+      "heading": "Jérémy can join your team.",
+      "questions": [
+        "What do you say?",
+        "Really? Jérémy insists, politely. What do you say?",
+        "The bag is already packed. What do you say?",
+        "Fine. Let's make the question simpler. What do you say?"
+      ],
+      "undecided": "No answer yet",
+      "yes": "Yes",
+      "no": "No",
+      "joined": "Jérémy has joined the team!",
+      "tell": "All that's left is to pass on the news.",
+      "again": "Ask again"
     }
   },
   "footer": {

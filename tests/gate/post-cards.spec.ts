@@ -23,7 +23,7 @@ test.describe('Cartes des articles', () => {
         cards.map((card) => ({
           href: `${card.getAttribute('href')}/`,
           images: [...card.querySelectorAll('img')].map((img) => ({
-            // `/_astro/<nom>.<hash>.svg` ou `/rayons-x/<nom>.svg` : on garde le nom.
+            // `/_astro/<nom>.<hash>.svg`, `/rayons-x/<nom>.svg`… : on garde le nom.
             drawing: img.getAttribute('src')?.split('/').pop()?.split('.')[0],
             alt: img.getAttribute('alt'),
           })),

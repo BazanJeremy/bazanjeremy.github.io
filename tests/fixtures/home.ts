@@ -1,30 +1,48 @@
 /**
- * Les états de l'accueil. La page n'a pas de script : chaque état est une case
- * cochée, que la feuille de style lit.
+ * Les états de chaque univers de l'accueil. Aucune page n'a de script : un état est
+ * une case cochée, que la feuille de style lit.
  *
  * Les contrôles qui valent partout (axe, textes lisibles) les parcourent par ici.
- * Que chaque geste mène bien à son état est vérifié par `gate/home-states`.
+ * Que chaque geste mène bien à son état est vérifié par `gate/world-<univers>`.
  */
 import { expect, type Page } from '@playwright/test';
 import { repos } from './i18n.ts';
-import { pages } from './pages.ts';
+import { pages, type Page as SitePage, type World } from './pages.ts';
 
-export const homes = pages.filter((p) => p.kind === 'home');
+export type Home = SitePage & { readonly world: World };
+
+export const homes = pages.filter((p): p is Home => p.world !== undefined);
+export const homesOf = (world: World): readonly Home[] => homes.filter((p) => p.world === world);
 
 export interface HomeState {
   readonly name: string;
   /** Les `id` des cases à cocher, dans l'ordre. */
   readonly boxes: readonly string[];
+  /** Le geste change des mots, et rien ne bouge. */
+  readonly still?: true;
 }
 
-export const homeStates: readonly HomeState[] = [
-  { name: 'au repos', boxes: [] },
-  { name: 'sac scanné', boxes: ['scan'] },
-  { name: 'bug trouvé', boxes: ['scan', 'bug'] },
-  { name: 'autre outil choisi', boxes: [`tool-${repos('fr').at(-1)?.name}`] },
-  { name: 'déclaration complète', boxes: ['stamp-2', 'stamp-3'] },
-  { name: 'porte ouverte', boxes: ['door'] },
-];
+const tools = repos('fr').map(({ name }) => `tool-${name}`);
+
+export const homeStates: Readonly<Record<World, readonly HomeState[]>> = {
+  xray: [
+    { name: 'au repos', boxes: [] },
+    { name: 'sac scanné', boxes: ['scan'] },
+    { name: 'bug trouvé', boxes: ['scan', 'bug'] },
+    { name: 'autre outil choisi', boxes: tools.slice(-1) },
+    { name: 'déclaration complète', boxes: ['stamp-2', 'stamp-3'] },
+    { name: 'porte ouverte', boxes: ['door'] },
+  ],
+  game: [
+    { name: 'au repos', boxes: [] },
+    { name: 'feu allumé', boxes: ['fire'] },
+    { name: 'une arme choisie', boxes: tools.slice(-1) },
+    { name: 'bug vaincu', boxes: tools },
+    { name: 'carte éclairée', boxes: ['step-1', 'step-2', 'step-3'] },
+    { name: 'trois fois non', boxes: ['no-3'], still: true },
+    { name: 'accueilli', boxes: ['yes'] },
+  ],
+};
 
 /** Coche au clavier : ces cases sont hors de vue, mais on les atteint toutes. */
 export async function putHomeIn(page: Page, { boxes }: HomeState): Promise<void> {

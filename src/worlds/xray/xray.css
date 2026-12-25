@@ -1,12 +1,9 @@
 /* -------------------------------------------------------------------------- */
 /* Home page, "X-ray" world: a bag goes through an airport scanner.           */
-/*                                                                            */
-/* Its own stylesheet, without Tailwind: `global.css` skips this folder, so    */
-/* the two never mix.                                                         */
-/*                                                                            */
-/* The page has no script. Every gesture is a checkbox or a radio button: the  */
-/* label is `:active` while it is held, and the input `:checked` afterwards.   */
 /* -------------------------------------------------------------------------- */
+@import "../base.css";
+@import "../switch.css";
+
 @font-face {
   font-family: "Gasoek One";
   font-style: normal;
@@ -34,81 +31,28 @@
   --menu: 52px;
   --footer: 44px;
   --side: clamp(16px, 2.8vw, 40px);
+
+  /* The switch: the colour of the frame, and the pace of the belt. */
+  --frame: #e5106e;
+  --unroll: 0.9s;
+  --unroll-down: cubic-bezier(0.4, 0, 0.6, 1);
+  --unroll-wide: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* -------------------------------------------------------------------------- */
 /* Page                                                                       */
 /* -------------------------------------------------------------------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  min-width: 0;
-}
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: var(--menu);
   background: var(--paper);
-  -webkit-text-size-adjust: 100%;
 }
 body {
   font: 400 14px/1.55 var(--mono);
   font-stretch: 80%;
   color: var(--ink);
-  overflow-x: clip;
-  /* Safari would take a tray that rises for a layout shift, and move the page. */
-  overflow-anchor: none;
-}
-body,
-h1,
-h2,
-h3,
-p,
-ul,
-dl,
-dd {
-  margin: 0;
-  padding: 0;
-}
-ul {
-  list-style: none;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-img,
-svg {
-  display: block;
-  max-width: 100%;
-}
-i {
-  font-style: normal;
-}
-a,
-label,
-button {
-  touch-action: manipulation;
 }
 button {
   align-self: start;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
-}
-label,
-button {
-  cursor: pointer;
-}
-label {
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
-}
-h2,
-h3 {
-  font-weight: 400;
 }
 h2 {
   font: 400 clamp(32px, 4.6vw, 76px) / 1 var(--display);
@@ -117,48 +61,6 @@ h2 {
 :focus-visible {
   outline: 4px solid var(--signal);
   outline-offset: 3px;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* A click on a label focuses its input, and the browser scrolls to it. While   */
-/* a label is hovered, every input therefore waits in the middle of the screen. */
-body:has(label:hover) input.visually-hidden:not(:focus-visible) {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-}
-
-.if-touch {
-  display: none;
-}
-@media (hover: none) {
-  .if-mouse {
-    display: none;
-  }
-  .if-touch {
-    display: inline;
-  }
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  padding: 14px 20px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 700;
-}
-.skip-link:focus {
-  left: 0;
 }
 
 /* What the scanner does each time it reveals something. */
@@ -227,10 +129,6 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
 [role="group"] {
   display: flex;
 }
-/* The slash between the two languages. */
-[role="group"] > span {
-  display: none;
-}
 .menu a {
   height: 100%;
   display: flex;
@@ -249,7 +147,7 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
 /* Opening: the bag on its belt                                               */
 /* -------------------------------------------------------------------------- */
 .bag {
-  height: calc(100svh - var(--menu));
+  height: calc(100svh - var(--band) - var(--menu));
   min-height: 540px;
   display: grid;
   grid-template-rows: 1fr auto;
@@ -552,16 +450,21 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
   color: #fff;
 }
 
+/* The result shares the place of the button: with more text, both grow. */
 .stub {
   position: relative;
+  display: grid;
   background: var(--signal);
   color: #fff;
   -webkit-mask: radial-gradient(circle 6px at 0 50%, #0000 96%, #000) 0 0 / 100% 20px;
   mask: radial-gradient(circle 6px at 0 50%, #0000 96%, #000) 0 0 / 100% 20px;
 }
+.hold,
+.result {
+  grid-area: 1/1;
+}
 .hold {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: flex;
   align-items: center;
   padding: 0 28px 14px 32px;
@@ -588,8 +491,7 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
   transition: transform 0.7s;
 }
 .result {
-  position: absolute;
-  inset: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1259,7 +1161,7 @@ input:focus-visible ~ label {
 /* Contact: the two lanes after customs                                       */
 /* -------------------------------------------------------------------------- */
 .exit {
-  min-height: calc(100svh - var(--menu) - var(--footer));
+  min-height: calc(100svh - var(--menu) - var(--footer) - var(--band));
   display: grid;
   /* The least height is on the row: set on .lanes, Chrome counts `cqh` as 0. */
   grid-template-rows: minmax(470px, 1fr) auto;
@@ -1603,7 +1505,7 @@ input:focus-visible ~ label {
 
   .bag {
     height: auto;
-    min-height: calc(100svh - var(--menu));
+    min-height: calc(100svh - var(--band) - var(--menu));
     grid-template-rows: minmax(300px, 1fr) auto;
   }
   .scene {
@@ -1907,17 +1809,5 @@ input:focus-visible ~ label {
     visibility: visible;
     margin: 22px 0 0;
     break-inside: avoid;
-  }
-}
-
-@media print, (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
   }
 }
