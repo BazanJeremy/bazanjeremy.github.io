@@ -50,8 +50,9 @@ const place = ({ wide, phone }: (typeof finds)[number]) => {
 <form id={t.hero.id} class="bag" method="dialog">
   {/* The visible name is a picture. */}
   <h1 class="visually-hidden">{t.hero.name}</h1>
-  <input class="visually-hidden" type="checkbox" id="scan" />
-  <input class="visually-hidden" type="checkbox" id="bug" aria-label={bag.show_me} />
+  {/* Two labels each, one of them empty over the picture: this says which one is the name. */}
+  <input class="visually-hidden" type="checkbox" id="scan" aria-labelledby="scan-name" />
+  <input class="visually-hidden" type="checkbox" id="bug" aria-labelledby="bug-name" />
 
   <div class="belt">
     <div class="outside" aria-hidden="true">
@@ -143,7 +144,7 @@ const place = ({ wide, phone }: (typeof finds)[number]) => {
       </div>
     </div>
     <div class="stub" aria-live="polite">
-      <label class="hold" for="scan">
+      <label class="hold" for="scan" id="scan-name">
         <span class="if-mouse">{bag.hold}</span>
         <span class="if-touch">{bag.tap}</span>
         <i class="gauge" aria-hidden="true"></i>
@@ -152,7 +153,7 @@ const place = ({ wide, phone }: (typeof finds)[number]) => {
         <p>{bag.verdict}</p>
         <p>
           {bag.look_closer}
-          <label class="show" for="bug">{bag.show_me}</label>
+          <label class="show" for="bug" id="bug-name">{bag.show_me}</label>
         </p>
         <p class="found">{bag.found}</p>
         <button type="reset">{bag.close}</button>

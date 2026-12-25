@@ -1251,12 +1251,12 @@ input:focus-visible ~ label {
 .exit {
   min-height: calc(100svh - var(--menu) - var(--footer));
   display: grid;
-  grid-template-rows: 1fr auto;
+  /* The least height is on the row: set on .lanes, Chrome counts `cqh` as 0. */
+  grid-template-rows: minmax(470px, 1fr) auto;
   border-top: 2px solid var(--ink);
 }
 .lanes {
   position: relative;
-  min-height: 470px;
   container-type: size;
   overflow: hidden;
   background: var(--paper);
@@ -1264,15 +1264,15 @@ input:focus-visible ~ label {
 .lanes h2 {
   position: absolute;
   z-index: 4;
-  inset: 26px 0 auto;
-  font-size: min(10.4cqw, 21cqh);
+  inset: 16px 0 auto;
+  font-size: min(10.4cqw, 20cqh);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
   transition: opacity 0.3s;
 }
 .lanes h2:lang(en) {
-  font-size: min(9.3cqw, 21cqh);
+  font-size: min(8.8cqw, 18cqh);
 }
 .lane {
   position: absolute;
@@ -1312,7 +1312,7 @@ input:focus-visible ~ label {
   inset: 0;
 }
 .tunnel i {
-  transform-origin: 50% 74%;
+  transform-origin: 50% 88%; /* low, so that the title stays on the light ones */
   scale: calc(1 - var(--i) * 0.072);
   background: rgb(var(--rays) / 0.2);
   border: solid rgb(var(--rays) / 0.3);
@@ -1328,7 +1328,7 @@ input:focus-visible ~ label {
   text-align: center;
 }
 .green .lane-name {
-  font-size: min(3.7cqw, 8cqh);
+  font-size: min(3.3cqw, 7.4cqh);
 }
 .lane-offer {
   position: relative;
@@ -1359,16 +1359,10 @@ input:focus-visible ~ label {
   justify-content: center;
   gap: 20px;
   padding: 0 clamp(20px, 7cqw, 120px);
+  background: rgb(170 4 72 / 0.84);
   color: #fff;
   visibility: hidden;
   opacity: 0;
-}
-.answer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: rgb(170 4 72 / 0.84);
 }
 .answer p {
   max-width: 15em;
@@ -1379,6 +1373,7 @@ input:focus-visible ~ label {
 }
 .answer b {
   display: block;
+  margin-bottom: 0.1em;
   font-size: 1.7em;
   font-weight: 400;
   line-height: 0.9;
@@ -1786,8 +1781,8 @@ input:focus-visible ~ label {
     padding-left: 0;
   }
 
-  .lanes {
-    min-height: 610px;
+  .exit {
+    grid-template-rows: minmax(610px, 1fr) auto;
   }
   .lanes h2 {
     position: relative;
@@ -1810,6 +1805,10 @@ input:focus-visible ~ label {
     padding: 0 0 30px;
     clip-path: polygon(0 0, 100% 0, 100% 68%, 0 100%);
   }
+  /* Closer together: the names are wide here and must stay on the dark ones. */
+  .tunnel i {
+    scale: calc(1 - var(--i) * 0.05);
+  }
   .green .tunnel i {
     transform-origin: 50% 60%;
   }
@@ -1821,10 +1820,10 @@ input:focus-visible ~ label {
   }
   .lane-name {
     max-width: none;
-    font-size: 11cqw;
+    font-size: min(10.4cqw, 52px);
   }
   .green .lane-name {
-    font-size: 8cqw;
+    font-size: min(7.6cqw, 42px);
   }
   .lane-offer {
     padding: 8px 12px;
