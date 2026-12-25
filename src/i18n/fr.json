@@ -20,17 +20,15 @@
   },
   "hero": {
     "id": "accueil",
-    "eyebrow": "Outils QA × IA",
     "name": "Jérémy Bazan",
     "title": "QA Engineer confirmé · Testing augmenté par l'IA",
     "thesis": "Le déterministe d'abord, l'IA là où elle apporte — le QA reste l'arbitre.",
     "pitch": "Ingénieur QA et référent IA de mon pôle. J'automatise les tests du web à l'embarqué et je les augmente avec l'IA — LLM, agents, MCP.",
-    "cta_primary": { "label": "Voir les outils →", "href": "#outils" },
-    "cta_secondary": { "label": "Me contacter →", "href": "#contact" }
+    "cta_primary": { "label": "Voir les outils", "href": "#outils" },
+    "cta_secondary": { "label": "Me contacter", "href": "#contact" }
   },
   "proofs": {
     "id": "preuves",
-    "heading": "Preuves chiffrées",
     "items": [
       {
         "value": "100 % des user stories",
@@ -48,7 +46,6 @@
   },
   "portfolio": {
     "id": "outils",
-    "heading": "Cartographie sectorielle",
     "blocks": [
       {
         "title": "IA × Quality engineering",
@@ -117,7 +114,7 @@
     "heading": "Veille QA × IA",
     "lead": "Notes et analyses partagées sur LinkedIn — chaque encart ouvre l'article complet.",
     "read_more": "Lire l'article →",
-    "all": "Toute la veille →",
+    "all": "Toute la veille",
     "on_linkedin": "aussi sur LinkedIn ↗",
     "back": "← Toute la veille",
     "reading_time": "min de lecture",
@@ -132,7 +129,6 @@
   },
   "stack": {
     "id": "stack",
-    "heading": "Stack",
     "items": [
       "Playwright (TypeScript · Python)",
       "Pytest",
@@ -144,25 +140,23 @@
   },
   "journey": {
     "id": "parcours",
-    "heading": "Parcours",
     "items": [
-      {
-        "label": "Aujourd'hui",
-        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre : web, mobile, embarqué."
-      },
       {
         "label": "Près de 6 ans en qualité logicielle",
         "text": "ISTQB Foundation v4 (2024). Anglais bilingue (expérience professionnelle au Royaume-Uni)."
       },
       {
+        "label": "Aujourd'hui",
+        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre : web, mobile, embarqué."
+      },
+      {
         "label": "Mobilité",
-        "text": "ouvert à un CDI en Suisse romande, Vaud en priorité. Citoyen français, libre circulation UE/AELE."
+        "text": "Ouvert à un CDI en Suisse romande, Vaud en priorité. Citoyen français, libre circulation UE/AELE."
       }
     ]
   },
   "contact": {
     "id": "contact",
-    "heading": "Contact",
     "items": [
       {
         "label": "LinkedIn",
@@ -180,6 +174,79 @@
         "href": "mailto:jeremy.bazan1@gmail.com"
       }
     ]
+  },
+  "xray": {
+    "bag": {
+      "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
+      "hold": "Maintenez pour avancer le tapis",
+      "tap": "Touchez pour avancer le tapis",
+      "verdict": "7 objets reconnus. Rien à signaler.",
+      "look_closer": "Regardez mieux.",
+      "show_me": "Me le montrer",
+      "found": "Un bug. L'IA n'avait rien vu. Vous, si.",
+      "found_label": "bug, trouvé par vous",
+      "close": "Refermer le sac",
+      "objects": {
+        "guitar": "guitare",
+        "rings": "anneaux de gymnastique",
+        "gloves": "gants de boxe",
+        "laptop": "ordinateur portable",
+        "fan": "éventail japonais",
+        "gamepad": "manette",
+        "shoe": "chaussure de trail"
+      }
+    },
+    "tools": {
+      "heading": "Huit outils, vus de l'intérieur.",
+      "lead": "Choisissez un bac, il passe au scanner.",
+      "open_repo": "Ouvrir le dépôt",
+      "notes": {
+        "EvalForge": ["juge sous calibration", "checks déterministes non compensables", "Cohen's kappa"],
+        "testscribe": [
+          "enrichissement de bug reports",
+          "sévérité CVSS-lite, classes IEC 62304",
+          "détection de doublons"
+        ],
+        "skyguard": ["threat modeling STRIDE", "surface d'attaque avionique simulée", "agents"],
+        "anomaly-sentinel": ["détection d'anomalies", "simulations medtech et fintech", "aucune clé API requise"],
+        "flakysense": [
+          "historique CI",
+          "analyse statistique déterministe",
+          "couche IA optionnelle",
+          "rapport actionnable en sortie"
+        ],
+        "ReleaseGuard": ["tests", "couverture", "flakiness", "verdict GO / CONDITIONAL\u00a0GO / NO\u00a0GO"],
+        "loadlens": ["résultats JMeter et LoadRunner", "fondé sur la statistique", "pas sur un seuil isolé"],
+        "claude-qa-toolkit": [
+          "clôture de session",
+          "triage déterministe des tests flaky",
+          "plan de test dérivé d'une user story"
+        ]
+      }
+    },
+    "posts": {
+      "heading": "Un bagage, un article."
+    },
+    "journey": {
+      "heading": "Déclaration en douane",
+      "questions": ["Votre expérience\u00a0?", "Votre poste actuel\u00a0?", "Votre destination\u00a0?"],
+      "stamp": "Tamponnez ici",
+      "stamps": ["Vu", "En poste", "Libre circulation"],
+      "done": "Déclaration complète. Bon voyage.",
+      "declared": "Contenu déclaré",
+      "equipment": "Matériel transporté"
+    },
+    "contact": {
+      "heading": "Rien à déclarer\u00a0?",
+      "green": "Rien à déclarer",
+      "red": "À déclarer",
+      "hold": "Maintenez pour pousser la porte",
+      "tap": "Touchez pour pousser la porte",
+      "yes": "Si.",
+      "looking": "Je cherche un CDI en Suisse romande, Vaud en priorité.",
+      "write": "Écrivez-moi.",
+      "back": "Revenir aux deux files"
+    }
   },
   "footer": {
     "copyright": "© 2026 Jérémy Bazan"

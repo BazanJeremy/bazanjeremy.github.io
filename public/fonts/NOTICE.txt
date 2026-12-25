@@ -8,5 +8,13 @@ Self-hosted web fonts (variable, latin subset)
   https://github.com/JetBrains/JetBrainsMono
   Retrieved via https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono
 
-Both fonts are redistributed under the OFL 1.1. Full license text:
+- Gasoek One — SIL Open Font License 1.1
+  https://github.com/JAMO-TYPEFACE/Gasoek
+  Retrieved from https://fonts.google.com/specimen/Gasoek+One
+
+- Martian Mono — SIL Open Font License 1.1
+  https://github.com/evilmartians/mono
+  Retrieved from https://fonts.google.com/specimen/Martian+Mono
+
+All of them are redistributed under the OFL 1.1. Full license text:
 https://openfontlicense.org/

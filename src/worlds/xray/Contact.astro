@@ -1,0 +1,65 @@
+---
+/** Contact: the green lane, the red lane, and a door to push. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.xray.contact;
+
+const [linkedin, github, email] = t.contact.items;
+const portals = Array.from({ length: 9 }, (_, i) => i);
+---
+
+<form id={t.contact.id} class="exit" method="dialog">
+  <input class="visually-hidden" type="checkbox" id="door" />
+  <div class="lanes">
+    <h2>{copy.heading}</h2>
+    <div class="lane green">
+      <i class="tunnel" aria-hidden="true">
+        {portals.map((i) => <i style={`--i:${i}`} />)}
+      </i>
+      <span class="lane-name">{copy.green}</span>
+    </div>
+    <label class="lane red" for="door">
+      <i class="tunnel" aria-hidden="true">
+        {portals.map((i) => <i style={`--i:${i}`} />)}
+      </i>
+      <span class="lane-name">{copy.red}</span>
+      <span class="lane-offer">{t.xray.bag.offer}</span>
+      <span class="lane-hint">
+        <span class="if-mouse">{copy.hold}</span>
+        <span class="if-touch">{copy.tap}</span>
+      </span>
+    </label>
+    <div class="answer">
+      <p>
+        <b>{copy.yes}</b>
+        {copy.looking}
+      </p>
+      <a href={email.href}>{copy.write}</a>
+      <button type="reset">{copy.back}</button>
+    </div>
+  </div>
+  <ul class="addresses">
+    <li>
+      <a href={email.href}>
+        <span>{email.label}</span>
+        <b>{email.value}</b>
+      </a>
+    </li>
+    {
+      [linkedin, github].map((item) => (
+        <li>
+          <a href={item.href} target="_blank" rel="noopener noreferrer">
+            <span>{item.label}</span>
+            <b>{item.value}</b>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</form>

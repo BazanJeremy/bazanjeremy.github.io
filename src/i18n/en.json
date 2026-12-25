@@ -20,17 +20,15 @@
   },
   "hero": {
     "id": "accueil",
-    "eyebrow": "QA × AI Tools",
     "name": "Jérémy Bazan",
     "title": "Senior QA Engineer · AI-augmented testing",
     "thesis": "Deterministic first, AI where it earns its place — QA stays the arbiter.",
     "pitch": "QA engineer and AI lead for my unit. I automate testing from web to embedded and augment it with AI — LLMs, agents, MCP.",
-    "cta_primary": { "label": "View the tools →", "href": "#outils" },
-    "cta_secondary": { "label": "Get in touch →", "href": "#contact" }
+    "cta_primary": { "label": "View the tools", "href": "#outils" },
+    "cta_secondary": { "label": "Get in touch", "href": "#contact" }
   },
   "proofs": {
     "id": "preuves",
-    "heading": "By the numbers",
     "items": [
       {
         "value": "100% of user stories",
@@ -48,7 +46,6 @@
   },
   "portfolio": {
     "id": "outils",
-    "heading": "Mapped by domain",
     "blocks": [
       {
         "title": "AI × Quality engineering",
@@ -117,7 +114,7 @@
     "heading": "QA × AI insights",
     "lead": "Notes and analyses shared on LinkedIn — each card opens the full article.",
     "read_more": "Read the article →",
-    "all": "All insights →",
+    "all": "All insights",
     "on_linkedin": "also on LinkedIn ↗",
     "back": "← All insights",
     "reading_time": "min read",
@@ -132,7 +129,6 @@
   },
   "stack": {
     "id": "stack",
-    "heading": "Stack",
     "items": [
       "Playwright (TypeScript · Python)",
       "Pytest",
@@ -144,25 +140,23 @@
   },
   "journey": {
     "id": "parcours",
-    "heading": "Background",
     "items": [
-      {
-        "label": "Today",
-        "text": "QA Engineer / QA Tech Lead at EDF Solutions Solaires (Limonest, France), AI lead for the unit. Scope: web, mobile, embedded."
-      },
       {
         "label": "Nearly 6 years in software quality",
         "text": "ISTQB Foundation v4 (2024). Bilingual French / English (professional experience in the United Kingdom)."
       },
       {
+        "label": "Today",
+        "text": "QA Engineer / QA Tech Lead at EDF Solutions Solaires (Limonest, France), AI lead for the unit. Scope: web, mobile, embedded."
+      },
+      {
         "label": "Mobility",
-        "text": "open to a permanent role in French-speaking Switzerland, Vaud in particular. French citizen, EU/EFTA freedom of movement."
+        "text": "Open to a permanent role in French-speaking Switzerland, Vaud in particular. French citizen, EU/EFTA freedom of movement."
       }
     ]
   },
   "contact": {
     "id": "contact",
-    "heading": "Contact",
     "items": [
       {
         "label": "LinkedIn",
@@ -180,6 +174,71 @@
         "href": "mailto:jeremy.bazan1@gmail.com"
       }
     ]
+  },
+  "xray": {
+    "bag": {
+      "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
+      "hold": "Hold to move the belt",
+      "tap": "Tap to move the belt",
+      "verdict": "7 objects recognized. Nothing to report.",
+      "look_closer": "Look closer.",
+      "show_me": "Show me",
+      "found": "A bug. The AI had missed it. You didn't.",
+      "found_label": "bug, found by you",
+      "close": "Close the bag",
+      "objects": {
+        "guitar": "guitar",
+        "rings": "gymnastic rings",
+        "gloves": "boxing gloves",
+        "laptop": "laptop",
+        "fan": "Japanese fan",
+        "gamepad": "gamepad",
+        "shoe": "trail shoe"
+      }
+    },
+    "tools": {
+      "heading": "Eight tools, seen from the inside.",
+      "lead": "Pick a tray and it goes through the scanner.",
+      "open_repo": "Open the repository",
+      "notes": {
+        "EvalForge": ["calibrated judge", "non-compensable deterministic checks", "Cohen's kappa"],
+        "testscribe": ["bug-report enrichment", "CVSS-lite severity, IEC 62304 classes", "duplicate detection"],
+        "skyguard": ["STRIDE threat modeling", "simulated avionics attack surface", "agent-assisted"],
+        "anomaly-sentinel": ["anomaly detection", "medtech and fintech simulations", "no API key required"],
+        "flakysense": [
+          "CI history",
+          "deterministic statistical analysis",
+          "optional AI layer",
+          "actionable report out"
+        ],
+        "ReleaseGuard": ["tests", "coverage", "flakiness", "GO / CONDITIONAL\u00a0GO / NO\u00a0GO verdict"],
+        "loadlens": ["JMeter and LoadRunner results", "backed by statistics", "not by a single threshold"],
+        "claude-qa-toolkit": ["session close-out", "deterministic flaky-test triage", "test plan derived from a user story"]
+      }
+    },
+    "posts": {
+      "heading": "One bag, one article."
+    },
+    "journey": {
+      "heading": "Customs declaration",
+      "questions": ["Your experience?", "Your current job?", "Your destination?"],
+      "stamp": "Stamp here",
+      "stamps": ["Seen", "Employed", "Free movement"],
+      "done": "Declaration complete. Have a good trip.",
+      "declared": "Declared contents",
+      "equipment": "Equipment carried"
+    },
+    "contact": {
+      "heading": "Nothing to declare?",
+      "green": "Nothing to declare",
+      "red": "Goods to declare",
+      "hold": "Hold to push the door",
+      "tap": "Tap to push the door",
+      "yes": "Actually, yes.",
+      "looking": "I'm looking for a permanent role in French-speaking Switzerland, Vaud in particular.",
+      "write": "Write to me.",
+      "back": "Back to the two lanes"
+    }
   },
   "footer": {
     "copyright": "© 2026 Jérémy Bazan"
