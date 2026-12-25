@@ -5,8 +5,8 @@ risque** : il dit ce que la suite verrouille, ce qu'elle ne verrouille
 **délibérément pas**, et pourquoi.
 
 La seconde liste compte autant que la première. Le test exhaustif est
-impossible ; sur un site statique sans interactivité, l'essentiel du risque
-n'est pas là où une suite E2E regarde d'habitude. Une omission argumentée est
+impossible ; sur un site statique, l'essentiel du risque n'est pas là où une
+suite E2E regarde d'habitude. Une omission argumentée est
 une décision ; une omission tacite est un trou.
 
 > **Note sur ce fichier.** Il ne reproduit aucun des mots de la liste rouge du
@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (414 tests au 23.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (457 tests au 25.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -105,20 +105,22 @@ déterministe et ne dépendre que de nous.
 |---|---|---|
 | `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur les 26 pages (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur les 22 articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
 | `gate/links-anchors` | P moy-haute × I haut | Ancres mortes y compris inter-pages ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
-| `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
-| `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. |
+| `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, avec ce que l'accueil garde masqué jusqu'à un geste, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
+| `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
 | `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
-| `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
+| `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. L'accueil montre **tous** les articles, du plus récent au plus ancien, avec une valise à défaut de dessin. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
+| `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène de l'accueil : les huit outils avec leur description, leurs notes et leur dépôt, le parcours, les chiffres, le matériel, les contacts. Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : étiquettes des outils dans l'écran quelle que soit la fenêtre, textes visibles en couleurs forcées, texte espacé encore atteignable derrière la porte. |
+| `gate/home-states` | P moyenne × I haut | Les quatre gestes de l'accueil, **à la souris et au clavier** : scanner le sac, y trouver le bug et le refermer ; choisir chaque outil sans que les bacs bougent ; tamponner la déclaration ; pousser la porte et revenir. Chaque commande porte le nom écrit à l'écran, et au clavier l'écran suit jusqu'à elle. |
 | `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
-| `gate/reveal-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS de la révélation au scroll : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille, pas la règle), `.reveal` déclare bien sa timeline en longhand **dans son propre bloc**, la portée `screen` est là, et le moteur a réellement ACCEPTÉ la déclaration (CSSOM). Verrouille un défaut qui a vécu en production depuis sa mise en place sans être vu. |
-| `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs. Et « un seul Tab suffit » là où Tab atteint les liens. |
-| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur les 26 pages (`best-practice` exclu : opinion d'outil, pas critère de conformité). Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un nœud dont il refuse de trancher le contraste n'est toléré que dans le Hero ou le header translucide. Ferme le seul contrôle manuel que la suite ne reprenait pas. |
+| `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation de l'accueil (CSSOM). Sous `reduce`, aucun état ne bouge. À l'impression, les huit outils sont écrits et aucun rayon ne reste en travers. |
+| `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
+| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur l'accueil **dans chacun de ses états**, à 1280 et 375 px. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections de l'accueil, pour les motifs relevés dans chacune. |
 | `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
-| `invariants/assets` | P basse × I moyen | Polices présentes, preloads avec `crossorigin`, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
+| `invariants/assets` | P basse × I moyen | Polices présentes, chaque page précharge **les deux siennes** avec `crossorigin`, aucune feuille de style ne pointe un fichier absent, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
 | `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et, pour chaque article illustré, une image à jour : elle porte l'empreinte du titre et du dessin qui ont servi à la faire. |
 
 Détail important de `vocabulary` : il scanne les **valeurs** des dictionnaires
@@ -139,8 +141,8 @@ couvre.
 |---|---|---|
 | `nightly/prod-http` | impact faible-moyen | **Production uniquement.** Chaque page et chaque URL du sitemap en 200 ; un lien non canonique redirige en **une seule** étape vers exactement sa canonique ; un chemin inconnu répond 404 ; la feuille de style référencée est bien servie. Avec un garde-fou qui échoue si aucune redirection n'est observée — sinon la spec passerait sans rien vérifier de propre à la production. |
 | `nightly/external-links` | P basse-moy × I moyen | Les dépôts de la cartographie, LinkedIn, GitHub et le champ `linkedin:` des articles. Un statut qu'on ne peut pas interpréter est compté « inconnu », pas « vérifié ». |
-| `nightly/reduced-motion` | P basse × I moyen | La seule spec autorisée à s'intéresser au mouvement : sous `reduce` rien n'est animé et tout est visible ; sous `no-preference` l'animation s'applique ; **aucun contenu ne RESTE masqué** (chaque `.reveal` amené dans la vue atteint l'opacité 1) ; et à l'impression rien n'est animé ni masqué. Le mode de panne grave de ce motif est du contenu qui reste invisible, pas du contenu invisible à un instant donné. |
-| `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Justifié, pas réflexe : le site a 0 JS et une seule feuille de style, et la seule fonctionnalité sensible au moteur est derrière un `@supports`. |
+| `nightly/reduced-motion` | P basse × I moyen | La seule spec qui regarde du mouvement : quand le visiteur l'accepte, chaque geste de l'accueil **bouge puis s'arrête**, ce que le mouvement révèle **finit visible**, et le tapis avance tant qu'on appuie. Le mode de panne grave est du contenu qui reste masqué, pas une animation absente. |
+| `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Le site a 0 JS : tout ce que fait l'accueil passe par la feuille de style, donc par le moteur. Deux défauts du 25.12 ne se voyaient que sur un seul des trois — voir les pièges. |
 
 ### Hors suite, dans le meme gate
 
@@ -158,10 +160,11 @@ couvre.
    le CSS haché. **Rejeté sur le coût, avec une alternative nommée.**
 2. **Un vérificateur de contraste maison.** La règle `color-contrast` d'axe le
    fait dans un vrai navigateur depuis le 10.10 ; un second finirait par le
-   contredire. Y compris — et c'est là que la tentation revient — pour les 10
-   nœuds de l'accueil qu'axe refuse de trancher : écrire notre propre calcul
-   pour ces 10-là, c'est exactement le second vérificateur. **Ils restent donc
-   inconnus**, ce que `a11y/axe` borne et affiche au lieu de le combler.
+   contredire. Y compris — et c'est là que la tentation revient — pour les
+   textes de l'accueil qu'axe refuse de trancher, parce qu'ils sont posés sur
+   des images et des dégradés. **Aucun test ne les surveille** : `a11y/axe` les
+   borne et les affiche au lieu de combler. Ils ont été mesurés une fois, à la
+   main, le 25.12 — voir « Pas encore en place ».
 3. **Lighthouse / budgets de performance.** Une page à 0 JS, deux polices
    auto-hébergées et une feuille de style n'a presque rien à régresser, et les
    scores varient de plusieurs points d'un run à l'autre sur un runner
@@ -209,7 +212,8 @@ produit de cette suite.
 - **La révélation au scroll, morte en production** (08.10). Le récit mesuré est
   passé plus bas, dans les pièges, parce que la leçon survit au correctif : le
   minifieur peut détruire une déclaration correcte. Assertions dans
-  `gate/reveal-css.spec.ts`.
+  `gate/animation-css.spec.ts`. Cette animation a disparu avec l'ancien accueil,
+  le 25.12.
 - **`og:type` valait `website` sur les pages d'article** (09.10). Voir juste
   après.
 - **Un tableau d'article était hors d'atteinte au clavier à 375px** (09.10).
@@ -297,8 +301,9 @@ Un test qui dépend d'une course ne vaut rien, qu'il passe ou non.
 Remède : `fixtures/styled-page.ts` expose `gotoStyled(page, path)`, qui navigue
 en `load` **et** attend que la feuille externe soit appliquée, avec un message
 d'échec qui dit « la page n'est pas stylée » au lieu de « le site est cassé ».
-Les 4 specs qui lisent du style y passent (`reveal-css`, `skip-link`,
-`mobile-375`, `reduced-motion`) ; les 5 qui ne lisent que du DOM restent en
+Les specs qui lisent du style y passent (`animation-css`, `home-states`,
+`skip-link`, `mobile-375`, `reduced-motion`, `a11y/axe`) ; celles qui ne lisent que
+du DOM restent en
 `domcontentloaded`, mesuré : aucune n'appelle `getComputedStyle`,
 `getBoundingClientRect` ni `styleSheets`. **Ce tri avait oublié les clics** : voir
 le piège suivant.
@@ -393,7 +398,7 @@ Le correctif est d'écrire **tous les longhands** et aucun raccourci : mesuré,
 contournements testés ont échoué ou sont pires — **deux règles au même
 sélecteur** sont fusionnées, raccourci reconstruit inclus, et une indirection
 par `var()` marche mais rend la règle illisible. Comme rien ne garantit qu'une
-version future ne se remettra pas à fusionner, c'est `gate/reveal-css.spec.ts`
+version future ne se remettra pas à fusionner, c'est `gate/animation-css.spec.ts`
 qui tient la garantie, et pas une confiance dans le minifieur.
 
 Leçon transférable : pour une propriété récente portée par un raccourci,
@@ -405,6 +410,33 @@ une timeline de vue ne progresse jamais et `animation-fill-mode: both` fige les
 sections à opacité 0 — mesuré sous `media: print`, 11 `.reveal` sur 11. D'où la
 portée `screen` du bloc. Tant que le raccourci était rejeté, l'impression était
 intacte **par accident**.
+
+### Une unité de conteneur peut valoir zéro sur Chrome seul
+
+**Mesuré le 25.12.** La réponse derrière la porte (« Je cherche un CDI… »)
+s'écrivait en taille 0 sur Chrome, à moins de 760 px de large : invisible, donc,
+sur un téléphone Android. Firefox et WebKit l'affichaient. Sa taille est en `cqh`,
+1 % de la hauteur de sa zone, et Chrome compte cette hauteur pour **zéro** quand
+elle ne vient que d'un `min-height` :
+
+| zone de 390 × 610 px | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| `100cqh` | **0 px** | 610 px | 610 px |
+
+Le minimum est maintenant porté par la ligne de la grille
+(`minmax(610px, 1fr)`), et les trois moteurs s'accordent : 168 zones mesurées, à
+14 tailles d'écran et dans les deux langues, aucun écart.
+
+Aucun contrôle ne le voyait : rien ne débordait, le lien sous la phrase marchait,
+et `toBeVisible()` ne disait rien puisque aucun test ne cherchait la phrase. C'est
+une image regardée à l'œil qui l'a montré.
+
+### Safari prend un élément qui se soulève pour un décalage de page
+
+**Mesuré le 25.12.** Après une touche du clavier, choisir un bac faisait sauter la
+page de 14 px sur WebKit seul : la hauteur exacte dont le bac choisi se soulève.
+C'est l'ancrage du défilement, qui compense ce qu'il prend pour un contenu inséré.
+`overflow-anchor: none` sur `body` le supprime.
 
 ### Lire le CSSOM : un `CSSStyleRule` a lui aussi des `cssRules`
 
@@ -423,6 +455,9 @@ par mutation, et c'est précisément à ça que servent les mutations : l'assert
 ne mesurait rien.
 
 ### Une opacité lue à l'ouverture n'est pas déterministe
+
+(L'animation dont parle ce piège a disparu avec l'ancien accueil, le 25.12. La
+leçon vaut pour toute apparition au défilement.)
 
 **Mesuré neuf fois le 08.10** sur le même build, au même `scrollY`, au même
 viewport : l'opacité des `.reveal` à l'ouverture, sous `no-preference`, rend
@@ -720,12 +755,14 @@ au lieu de coder un nombre en dur.
   **200 sans redirection** sous `astro preview` (mesuré). Le slash final est
   donc le sujet d'une seule spec, en production uniquement — ailleurs, c'est une
   source de conclusions fausses.
-- **`reducedMotion: 'reduce'` partout.** Les `.reveal` animent leur opacité au
-  scroll derrière `@media screen and (prefers-reduced-motion: no-preference)`.
-  Motion réduit, ils restent à opacité 1 et les assertions sont déterministes.
-  Le gate ne doit jamais dépendre de l'avancement d'une animation — ce que
-  `gate/reveal-css` respecte en lisant le CSSOM et les octets servis, jamais un
-  rendu animé.
+- **`reducedMotion: 'reduce'` partout.** L'accueil révèle son contenu par des
+  animations, que cette préférence annule : chaque état est immédiat, et les
+  assertions sont déterministes. Le gate ne doit jamais dépendre de l'avancement
+  d'une animation — ce que `gate/animation-css` respecte en lisant le CSSOM et les
+  octets servis, jamais un rendu animé.
+- **`toBeVisible()` ne regarde pas l'opacité** : pour Playwright, un texte à
+  opacité 0 est visible. Sur l'accueil, où presque tout attend masqué, vérifier
+  aussi `opacityOf` (`fixtures/home.ts`).
 - **Retries à 0 dans le gate.** Un gate est une mesure à tentative unique ; les
   retries sont un instrument de mesure de l'instabilité, pas un comportement de
   gate. Les deux ne partagent jamais le même run — et le quality gate d'Allure
@@ -761,7 +798,8 @@ exécutées le 07.10 :
 | Une URL de depot morte dans la cartographie | `external-links` rouge, URL nommee, et la parite FR/EN rouge aussi |
 | `.reveal { opacity: 0 }` sans animation pour le rattraper | `reduced-motion` rouge sur le contenu masqué |
 
-Mutations exécutées le 08.10, sur la révélation au scroll :
+Mutations exécutées le 08.10, sur la révélation au scroll (`animation-css`
+s'appelait alors `reveal-css`) :
 
 | Mutation | Résultat |
 |---|---|
@@ -846,6 +884,38 @@ le même jour par ces pages (`category-filter` n'existe plus) :
 | Une catégorie déjà choisie à l'ouverture | rouge sur les deux listes |
 | Faute de frappe dans un `tag` français | rouge sur « un seul nom dans chaque langue », en nommant l'article |
 | Texte d'un bouton glissé sous le bouton radio | `a11y/axe` rouge sur les deux listes : contraste impossible à mesurer |
+
+Mutations exécutées le 25.12, dans `dist/`, sur le nouvel accueil :
+
+| Mutation | Résultat |
+|---|---|
+| Hauteur minimale remise sur la zone de contact au lieu de sa grille, le défaut d'origine | `mobile-375` rouge, « texte illisible » |
+| La case du scanner ne déclenche plus rien | `home-states` rouge, à la souris et au clavier |
+| La réponse derrière la porte reste à opacité 0 | `home-states` rouge |
+| Les bacs se décalent avec l'outil choisi | `home-states` rouge, « les autres bacs bougent » |
+| Le troisième tampon ne complète rien | `home-states` rouge |
+| La case du scanner nommée autrement que son étiquette | `home-states` rouge |
+| Un article absent, ou le dessin d'un autre | `post-cards` rouge |
+| Un outil vers le mauvais dépôt, un contact en moins, un titre qui saute un niveau | `home-content` rouge |
+| Animations maintenues sous `reduce` | `animation-css` rouge, dès l'état au repos |
+| Outils masqués à l'impression | `animation-css` rouge, en nommant le premier |
+| Raccourci `animation` porteur d'une timeline | `animation-css` rouge |
+| Keyframe renommée sans la règle qui l'emploie | `animation-css` rouge |
+| Police absente dans une feuille, ou préchargée par la mauvaise page | `assets` rouge |
+| Mot interdit dans une phrase masquée | `vocabulary` rouge |
+| Texte trop pâle dans le seul état « sac scanné » | `a11y/axe` rouge, en nommant l'état |
+| Dégradé derrière le menu | `a11y/axe` rouge, texte indécis hors des sections |
+| Notes d'un outil laissées à opacité 0 en fin d'animation | `reduced-motion` rouge |
+
+Et quatre défauts **réels**, trouvés le même jour par une relecture à froid alors que
+toute la suite était verte. Chaque test a été écrit et vu rouge avant la correction :
+
+| Défaut | Ce qui le voit maintenant |
+|---|---|
+| Au clavier, le bac choisi et la porte restaient hors de l'écran | `home-states`, « l'écran suit » |
+| Étiquettes des outils hors de l'écran dans une fenêtre haute (1120 × 800, 1280 × 1300) | `home-content` |
+| Noms des outils et textes des deux files invisibles en contraste élevé sous Windows | `home-content`, en couleurs forcées |
+| « Si. » et « Revenir aux deux files » coupés quand le visiteur espace le texte (WCAG 1.4.12) | `home-content` |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2
@@ -1085,16 +1155,20 @@ Mesure du 12.10, les deux scenarios qui comptent : historique absent → annonce
 ⚠️ **Lire le piege de la jonction d'identite avant de croire un verdict NO GO.**
 
 ## Pas encore en place
-- **Le contraste de 10 nœuds de l'accueil reste INCONNU.** Ce n'est pas un
-  défaut trouvé, ni un contrôle oublié : axe refuse de trancher, et refuser est
-  son comportement correct. `a11y/axe` borne cette indécision par une règle et
-  la fait apparaître dans le rapport, mais ne la lève pas. Mesuré le 10.10 :
-  6 nœuds du Hero (`.hero__bg` empile deux `radial-gradient`) et 4 liens de
-  navigation (`.header-blur` est translucide, et le `<svg>` `.hero__arcs` passe
-  dessous), sur les deux accueils FR et EN. La lever demanderait soit un
-  vérificateur maison — rejeté plus haut, point 2 —, soit un changement de
-  design qui rende le fond réductible à une couleur sous ces textes. **À
-  arbitrer, et à ne pas relire comme « conforme ».**
+- **Rien ne surveille le contraste des textes de l'accueil qu'axe refuse de
+  trancher** : 34 à 46 selon l'état, mesuré le 25.12, posés sur des images, des
+  dégradés ou des formes qui se chevauchent. `a11y/axe` borne cette indécision et
+  la fait apparaître dans le rapport, mais ne la lève pas.
+  Mesuré à la main le même jour, dans Chromium : le contraste sous chaque lettre,
+  lu sur les pixels affichés, à 12 tailles d'écran de 320 à 1920 px, dans les six
+  états et les deux langues. Sur environ 13 200 textes relevés, un seul passe sous
+  le seuil AA, d'**un pixel** : le titre anglais « Nothing to declare? », à la
+  couture des deux files. Cette mesure prenait la couleur **déclarée** des lettres ;
+  refaite à 7 de ces tailles avec la couleur **affichée**, que les fondus de calques
+  modifient, elle donne le même résultat. Hors mesure : les chiffres 1, 2, 3 de la
+  déclaration, pâles et décoratifs (`aria-hidden`).
+  La surveiller demanderait de faire entrer cette mesure dans la suite, donc le
+  vérificateur maison rejeté plus haut, point 2. **À arbitrer.**
 - **La jonction d'identite entre FlakySense et ReleaseGuard.** Mesuree cassee
   le 12.10 sur du JUnit Playwright — voir le piege dedie. La chaine est branchee
   et utile sans elle, mais l'**excuse** d'un echec connu comme instable ne se

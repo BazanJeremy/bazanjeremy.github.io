@@ -9,7 +9,8 @@ persistante). Communiquer en **français**.
 Landing single-page **bilingue FR/EN**, vitrine externe des outils QA×IA de Jérémy Bazan
 (recherche CDI Suisse romande), déployée sur GitHub Pages. Ton : **moderne dans la forme,
 senior/sobre dans le fond**. Aucun contenu inventé — la copy vient du brief de Jérémy et vit
-dans `src/i18n/fr.json`.
+dans `src/i18n/fr.json`. Exception, sous la clé `xray` : les phrases de l'accueil écrites par
+Claude en T69, toutes listées dans la PR pour que Jérémy les relise.
 
 ## Décisions verrouillées (ne pas revenir dessus sans demander)
 
@@ -17,20 +18,26 @@ dans `src/i18n/fr.json`.
   `@astrojs/tailwind`, pas de `tailwind.config.*` (incompatibles Astro 7 — divergence assumée).
 - **i18n natif** : `fr` sur `/`, `en` sur `/en/` (`prefixDefaultLocale: false`). Toggle = liens
   purs, **0 JS client**. `@astrojs/sitemap` pour le sitemap.
-- **Palette « Ardoise »** (tokens dans `@theme`, `src/styles/global.css`) :
+- **Deux mises en page (T69, choix de Jérémy du 25.12)** : l'accueil est un poste de contrôle
+  d'aéroport, « Rayons X », dans `src/worlds/xray/` (composants, `xray.css` sans Tailwind, images).
+  Les pages de veille gardent `BaseLayout` et la palette ci-dessous. Jérémy aime aussi quatre autres
+  univers vus en maquette (guitare **acoustique**, Japon, sport, jeu vidéo) et voudrait un bouton
+  pour passer de l'un à l'autre : **rien de cela n'est en ligne**.
+- **Palette « Ardoise »**, pages de veille (tokens dans `@theme`, `src/styles/global.css`) :
   `bg #0d1117` · `surface #161b22` · `line #232a2f` · `fg #e6edf3` · `muted #8b949e` ·
   accent émeraude `#4cbf88` · `accent-strong #3ba873` · `on-accent #08130d`.
-- **Typo** : Inter + JetBrains Mono **auto-hébergées** (`public/fonts`, variables latin,
-  ~88 KB, 0 requête externe). Utilitaires d'échelle : `text-stat` / `text-thesis` / `text-heading`.
-- **CSS layering** : styles de base dans `@layer base`, helpers (`.wrap` `.section` `.reveal`)
+- **Typo**, **auto-hébergée** (`public/fonts`, latin, 0 requête externe) : Inter + JetBrains Mono
+  pour la veille (~88 KB), Gasoek One + Martian Mono pour l'accueil (~59 KB, accord de Jérémy du
+  25.12). Chaque page précharge les deux siennes. Utilitaire d'échelle : `text-thesis`.
+- **CSS layering** : styles de base dans `@layer base`, helpers (`.wrap` `.section` `.prose`)
   dans `@layer components` — sinon les utilitaires Tailwind sont écrasés sur les `<a>`.
 - **Vocabulaire public (ligne rouge, 30.07.2026)** : les mots « portfolio », « P1 » à « P7 »,
   « entretien », « recruteur », « démonstration » sont **bannis de tout texte rendu** — copy,
   navigation, libellés de boutons, et **ancres d'URL** (`#outils`, pas `#portfolio` — les ancres
   ne sont pas traduites, l'anglais pointe `#outils` lui aussi ; `#tools` n'existe nulle part,
   mesuré le 30.09 sur `dist/` et `src/i18n/*.json`).
-  On dit « outils », « série d'outils », ou le nom du projet. Le fichier `Portfolio.astro` garde
-  son nom : c'est du code, pas du texte publié.
+  On dit « outils », « série d'outils », ou le nom du projet. La clé `portfolio` des dictionnaires
+  garde son nom : c'est du code, pas du texte publié.
 - **Suite de tests (accord Jérémy, 07.10)** : Playwright + rapport Allure 3, en `devDependencies`
   uniquement — `@playwright/test` **épinglé exact** (les binaires de navigateur sont liés à la
   version), `allure-playwright`, `allure` (CLI 3, aucun JRE), `@types/node` (il était déjà
@@ -51,21 +58,22 @@ dans `src/i18n/fr.json`.
   Le registre de risque, la liste argumentée de ce qu'on ne teste **pas**, et tous les pièges
   mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la suite.
 - **Pas de dépendance hors stack ci-dessus sans accord.** Pas d'emoji dans le contenu.
-  Animations (mise à jour T9 « plus affirmé », validé Jérémy sur maquette) : fade-in scroll
-  (`.reveal`) + entrée Hero échelonnée + micro-effets au survol (cartes `.card-lift`, boutons).
-  CSS-only, toujours gated `prefers-reduced-motion`. Rester sobre : pas d'animation gratuite.
-  **La règle `.reveal` s'écrit en longhands, jamais avec le raccourci `animation`, et son bloc
-  reste restreint à `screen`** (T27 — voir les gotchas ; `gate/reveal-css.spec.ts` échoue sinon).
+  Animations : CSS-only, toujours gated `prefers-reduced-motion`. Sur l'accueil, **un vrai geste
+  déclenche chaque chose** — demande de Jérémy sur une maquette : « on ne fait rien et ça allume
+  direct c'est dommage ». Seule exception, mesurée : le premier outil passe au rayon une fois à
+  l'ouverture, plus bas que l'écran. Rester sobre : pas d'animation gratuite.
+  **Une animation pilotée par le défilement s'écrit en longhands, jamais avec le raccourci
+  `animation`** (T27 — voir les gotchas ; `gate/animation-css.spec.ts` échoue sinon).
 
 ## Avancement
 
-Historique des tâches (T1–T31, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
+Historique des tâches (T1–T69, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**État de la suite QA au 24.12 (T68), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **896 tests, 9 projets : 893 passés, 3 sautés, 0 échoué**, lancés en cinq
-lots contre le serveur d'Astro, un serveur statique et la production.
-**Ensemble bloquant : 414 tests, 414 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
+**État de la suite QA au 25.12 (T69), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **1013 tests, 9 projets : 1010 passés, 3 sautés, 0 échoué**, lancés en lots
+contre le serveur d'Astro, un serveur statique et la production.
+**Ensemble bloquant : 457 tests, 457 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
 celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pages**.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
@@ -86,7 +94,7 @@ comme une régression du site : `dist/` a été vérifié identique octet pour o
 
 `a11y-axe` a aussi été pointé
 sur la **production** le 11.10 : 26 tests verts, sortie 0, 24,4 s — la conformité tient sur les
-octets servis, et les 10 nœuds indécis de l'accueil s'y comportent à l'identique. Le compte a bougé trois fois —
+octets servis, et les 10 nœuds indécis de l'accueil d'alors s'y comportaient à l'identique. Le compte a bougé trois fois —
 446 → 443 en T30 (une assertion déplacée dans une boucle déjà paramétrée, donc moins de tests pour
 plus de couverture), 443 → 446 en T31 (+2 invariants, +1 test clavier), puis 446 → 472 en T32
 (+26, le projet `a11y-axe`, un test par page). **Ne pas lire ces
@@ -215,29 +223,19 @@ une fois. Sur l'historique réel du 16.11 (13 runs, aucun échec), les deux pair
 La jonction elle-même est **réparée en amont** par T40 (`ReleaseGuard#7`, mergée le 12.10,
 check `tests` vert) — voir la section tranchée plus bas.
 
-**Point ouvert au 10.10 (source : ligne T32 du journal), décision de Jérémy** : le contraste de
-**10 nœuds des deux pages d'accueil est INCONNU**, et ne doit pas être relu comme conforme. Ce
-n'est ni un défaut trouvé ni un contrôle oublié : axe **refuse de trancher**, ce qui est son
-comportement correct. Mesuré — 6 nœuds du Hero (`.hero__bg` empile deux `radial-gradient`, motif
-`bgGradient`) et 4 liens de navigation (`.header-blur` vaut
-`color-mix(in srgb, var(--color-bg) 82%, transparent)`, donc le header `sticky` est translucide,
-et le `<svg>` décoratif `.hero__arcs` passe dessous — motif `imgNode`). `a11y/axe` **borne** cette
-indécision par une règle (tolérée seulement dans le Hero ou le header, et seulement avec ces deux
-motifs) et la fait apparaître dans le rapport, mais ne la lève pas. La lever demanderait soit un
-vérificateur de contraste maison — rejeté par `tests/README.md`, un second finirait par
-contredire le premier —, soit un changement de design rendant le fond réductible à une couleur
-sous ces textes. **Arbitrage de Jérémy, rien à changer sans lui.**
+**Point ouvert au 25.12 (source : ligne T69 du journal), décision de Jérémy** : **aucun test ne
+surveille le contraste des textes de l'accueil qu'axe refuse de trancher** — 34 à 46 selon l'état,
+posés sur des images, des dégradés ou des formes qui se chevauchent. `a11y/axe` borne cette
+indécision (sections et motifs déclarés) et l'affiche, sans la lever. Mesurés une fois à la main le
+25.12, sur les pixels affichés : tous passent AA, à **un pixel** près d'un titre anglais (méthode
+et limites dans `tests/README.md`). Un changement de couleur ou d'image pourrait donc casser un contraste sans
+rien faire rougir. Le surveiller demanderait le vérificateur maison rejeté par `tests/README.md`.
+**Arbitrage de Jérémy, rien à changer sans lui.** (Il remplace le point du 10.10 sur 10 nœuds de
+l'ancien accueil, qui n'existe plus.)
 
-Le 3e test sauté est **mesuré, pas accidentel** : Firefox répond `false` à
-`CSS.supports('animation-timeline', 'view()')`, donc l'assertion CSSOM de `gate/reveal-css` s'y
-abstient au lieu de conclure à un défaut. Chromium **et WebKit** la supportent tous les deux et
-passent. **Vérifié à chaque bump de Playwright, et ça tient** : c'était Firefox 155 / Chromium 153
-/ WebKit 26.6 avec Playwright 1.63.0 ; depuis T38 et Playwright 1.64.0, ce sont
-**Firefox 157 / Chromium 156.0.8078.4 / WebKit 27.2**, et la réponse est la même — `false` sur
-Firefox 157, `true` sur les deux autres. ⚠️ **C'est la mesure à refaire avant de lancer la suite
-après un bump de Playwright** : elle prédit le compte de sautés sans attendre les 2,5 min de la
-suite, et un passage de Firefox à `true` ferait disparaître le saut sans que rien du site ait
-bougé.
+**Les 3 tests sautés sont voulus** : « un seul Tab suffit » du lien d'évitement, sur les 3 pages
+essayées, dans WebKit seul, où Tab n'atteint pas les liens. (Avant T69 : 2 pour cette raison, et 1 sur
+Firefox, qui ne connaît pas `animation-timeline` ; le site ne s'en sert plus.)
 
 **Les cinq écarts trouvés en construisant la suite sont tous tranchés** (source : lignes T23–T31
 du journal). Trois corrigés, deux fermés par décision. Détail juste en dessous — il reste écrit
@@ -427,8 +425,8 @@ mais ici **aucune commande ne la vérifiait** : le `grep -c "🔄 PR ouverte"` n
 grep -c "^\*\*Point ouvert" CLAUDE.md
 ```
 
-Le résultat attendu est le nombre de points **réellement** ouverts — au 01.12, après T55 :
-**4**, les 10 nœuds de contraste inconnus, les prompts d'`anomaly-sentinel`, l'invariant
+Le résultat attendu est le nombre de points **réellement** ouverts — au 25.12, après T69 :
+**4**, le contraste de l'accueil qu'aucun test ne surveille, les prompts d'`anomaly-sentinel`, l'invariant
 ASCII de ReleaseGuard sur des noms de tests non-ASCII, et l'absence d'alerte sur un nocturne
 rouge. ⚠️ **Il était de 3 du 12.10 au 01.12** ; T55 l'a fait monter à 4 en demandant un
 arbitrage neuf, pas en laissant survivre un point fermé — c'est la distinction que le
@@ -492,7 +490,7 @@ Vaut aussi pour les commentaires de PR et les issues.
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- **`npm run test:e2e`** — 896 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 1013 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -503,16 +501,22 @@ Vaut aussi pour les commentaires de PR et les issues.
   défauts inexistants. À refaire après tout changement de spec lisant du style, et après tout
   déploiement dont on veut vérifier le rendu réel :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
-- **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Le hash doit
-  rester `CpJd8AIa`, **19 439 octets**, dans un fichier nommé `posts.CpJd8AIa.css` (il valait `DPDLS9i_` jusqu'à T27 — +81
+- **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Depuis T69
+  il y a **deux feuilles**, et chaque page n'en charge qu'une : `Home.xN9RKOgD.css`, **26 904
+  octets**, pour l'accueil, et `BaseLayout.j7lQl9MQ.css`, **14 830 octets**, pour la veille.
+  Tailwind ne scanne pas `src/worlds/` : seule une édition de `xray.css` déplace la première. La
+  seconde s'appelait `posts.CpJd8AIa.css` (19 439 octets) jusqu'à T69 ; elle a perdu les règles de
+  l'ancien accueil. Une seule règle s'est ajoutée, morte, `.contents` (27 octets) : elle vient de
+  « Declared contents » dans `en.json`, **isolé** en excluant ce seul fichier du scan.
+  Avant : `DPDLS9i_` jusqu'à T27 — +81
   octets pour réparer la révélation au scroll —, `CerI2rm-` jusqu'à T29 — −27 octets, la règle
   `.contents`, documentation sortie du scan —, `DRDROTEC` jusqu'à T31 — +26 octets, une règle
   devenue deux, le scrollport des tableaux passant du `<table>` à son conteneur —, `CAfsBN8X`
   jusqu'à T36, `D1b6u-4G` jusqu'à T38, `Cdcq06J1` jusqu'à T54, `Bkfsm2wt` jusqu'à T56, puis
   `kN40u8wd` jusqu'à T59 — +50 octets voulus, la seule règle `.prose img` —, `Dsqmyn48`
-  jusqu'à T61 — +33 octets voulus, `.overflow-hidden` sur les cartes d'articles —, et `C3o2XvQl`
+  jusqu'à T61 — +33 octets voulus, `.overflow-hidden` sur les cartes d'articles —, `C3o2XvQl`
   jusqu'à T63 — +461 octets voulus, les neuf règles des boutons de catégorie —, et `BFIcMfpv` jusqu'à T67 — −276 octets,
-  ces boutons étant devenus des liens).
+  ces boutons étant devenus des liens.
   ⚠️ **T63 : un seul mot peut coûter 1 650 octets.** « ring », dans un commentaire de composant,
   ajoutait `.ring` et toutes ses propriétés `@property` ; `filter`, en clé de dictionnaire, faisait
   de même. Dans `src/`, ces mots-là s'évitent aussi dans les commentaires et les clés.
@@ -565,10 +569,12 @@ Vaut aussi pour les commentaires de PR et les issues.
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
   raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
   métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
-  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 46 pages**, contrastes compris.
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 46 pages**, contrastes compris, et depuis
+  T69 sur l'accueil **dans chacun de ses états**, où chaque geste est aussi joué à la souris et au clavier.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
-  ci-dessous reste la méthode. Et **10 nœuds de contraste des deux accueils restent inconnus**,
-  axe refusant de les trancher : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
+  ci-dessous reste la méthode, et sur l'accueil regarder les images à l'œil : c'est ce qui a montré en
+  T69 une phrase écrite en taille 0 que rien ne signalait. Ni **le contraste des textes de l'accueil
+  posés sur des images** : voir le point ouvert plus haut. ⚠️ Ne pas conclure d'un axe vert
   que la page est stylée : **mesuré en T32, feuille de style coupée, axe rend 0 violation et 85
   nœuds « conformes »** en mesurant le noir sur blanc du navigateur. C'est `gotoStyled` qui
   protège, pas axe.
@@ -717,6 +723,22 @@ Vaut aussi pour les commentaires de PR et les issues.
   `animation-fill-mode: both` figerait les sections à opacité 0 (mesuré : 11 `.reveal` sur 11),
   d'où la portée `screen`. Leçon générale : pour une propriété récente portée par un raccourci,
   **asserter sur les octets servis**, pas sur la source. Détail complet dans `tests/README.md`.
+  (`.reveal` a disparu avec l'ancien accueil, en T69 ; le piège, lui, reste.)
+- **L'accueil « Rayons X » : six choses à savoir avant d'y toucher** (T69).
+  **(1)** Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un
+  `min-height` : « Je cherche un CDI… » s'écrivait en taille 0 sur téléphone Android, et rien ne le
+  signalait. Porter le minimum sur la ligne de la grille.
+  **(2)** Safari prend un bac qui se soulève pour un décalage et déplace la page :
+  `overflow-anchor: none` sur `body`, à garder.
+  **(3)** `toBeVisible()` de Playwright trouve visible un texte à opacité 0 : vérifier aussi
+  `opacityOf` (`tests/fixtures/home.ts`).
+  **(4)** Le dessin d'un article y est redessiné en rayons X par `src/worlds/xray/drawing.ts`, qui
+  reconnaît les couleurs de la palette « Ardoise » : une autre couleur devient du métal, en bleu.
+  Un article sans dessin reçoit une valise. Rien à déclarer dans les deux cas.
+  **(5)** Une case invisible est l'endroit où le navigateur défile quand on l'atteint au clavier :
+  la placer contre son étiquette, sinon l'écran montre autre chose (`home-states` échoue).
+  **(6)** Un texte en `mix-blend-mode` disparaît en contraste élevé sous Windows : le remettre à
+  `normal` sous `forced-colors` (`home-content` échoue).
 - **`DOMContentLoaded` n'attend pas la feuille de style sur un site à 0 JS.** Sans script à
   bloquer, lire un style à `domcontentloaded` est une **course** avec le chargement de la
   feuille externe. Mesuré le 08.10 : à `domcontentloaded` la prod servait 1 feuille et 7
@@ -858,7 +880,7 @@ Vaut aussi pour les commentaires de PR et les issues.
   a les polices du script (Windows), sinon `invariants/og-copy` bloque la PR : chaque PNG porte
   l'empreinte du titre et du dessin qui ont servi à le faire. Les autres pages prennent la carte
   de leur langue, `public/og-image.png` (FR) ou `public/og-image-en.png` (EN), que
-  `BaseLayout.astro` choisit selon `lang`. **Le texte est incrusté
+  `Head.astro` choisit selon `lang`. **Le texte est incrusté
   dans l'image** : toute copy qui y figure doit être changée là aussi, et aucun `grep` ne la
   trouvera — c'est ce qui a fait survivre « PORTFOLIO QA × IA » à la purge de T13, jusqu'au 17.09.
   Les régénérer avec `node scripts/og-image.mjs` (le script porte la copy et la mise en page) ;

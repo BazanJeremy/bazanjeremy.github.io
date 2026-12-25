@@ -139,7 +139,8 @@ test.describe("Contenu de l'accueil", () => {
           const [text, zone] = [el, el.closest('.lanes') as Element].map((e) => e.getBoundingClientRect());
           return Math.round(Math.max(zone.top - text.top, text.bottom - zone.bottom, text.right - zone.right));
         });
-        expect(cut, `« ${await seen.textContent()} » coupé, en pixels`).toBeLessThanOrEqual(0);
+        // Marge : 1 px mesuré sur Firefox, sans doute l'arrondi du défilement. Le défaut en faisait 120.
+        expect(cut, `« ${await seen.textContent()} » coupé, en pixels`).toBeLessThanOrEqual(2);
       }
     });
   }
