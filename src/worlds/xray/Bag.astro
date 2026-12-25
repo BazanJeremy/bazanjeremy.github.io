@@ -1,0 +1,163 @@
+---
+/** Opening: the bag on its belt, and the boarding pass under it. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import cloth from './images/cloth.webp';
+import clothPhone from './images/cloth-phone.webp';
+import name from './images/name.webp';
+import nameCloth from './images/name-cloth.webp';
+import objects from './images/objects.webp';
+import objectsPhone from './images/objects-phone.webp';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { bag } = t.xray;
+
+/**
+ * What the AI recognizes, in the order of the belt. The box is in % of the
+ * picture (x, y, width, height), for the wide picture then for the phone one.
+ * `right` and `low` say which corner of the box carries the label, `second` that
+ * another label may already be at the top of a small screen.
+ */
+const finds = [
+  { key: 'guitar', score: 0.98, wide: [0.6, 2, 76, 62], phone: [3, 5, 95, 63] },
+  { key: 'rings', score: 0.97, wide: [38.5, 12, 28.5, 35], phone: [37, 14, 30, 21], second: true },
+  { key: 'gloves', score: 0.96, wide: [76.5, 13, 23, 48], phone: [58, 4, 41, 43], right: true },
+  { key: 'laptop', score: 0.99, wide: [31, 30, 41, 57], phone: [37, 40, 60, 20], low: true },
+  { key: 'fan', score: 0.93, wide: [1, 44, 41, 49], phone: [1, 62, 42, 36] },
+  { key: 'gamepad', score: 0.95, wide: [36, 69, 28, 25], phone: [18, 75, 44, 21] },
+  { key: 'shoe', score: 0.94, wide: [69, 62, 30, 26], phone: [47, 66, 52, 22], right: true, low: true },
+] as const;
+
+const score = new Intl.NumberFormat(lang, { minimumFractionDigits: 2 });
+
+/** Each object is recognized when the beam reaches its middle. */
+const place = ({ wide, phone }: (typeof finds)[number]) => {
+  const [x, , w] = wide;
+  const sides = ['x', 'y', 'w', 'h'];
+  return [
+    ...sides.map((side, i) => `--wide-${side}:${wide[i]}%`),
+    ...sides.map((side, i) => `--phone-${side}:${phone[i]}%`),
+    `--when:${(0.15 + x * 0.027 + w * 0.016).toFixed(2)}s`,
+  ].join(';');
+};
+---
+
+{/* A form for its reset button. `dialog`: the Enter key sends nothing. */}
+<form id={t.hero.id} class="bag" method="dialog">
+  {/* The visible name is a picture. */}
+  <h1 class="visually-hidden">{t.hero.name}</h1>
+  {/* Two labels each, one of them empty over the picture: this says which one is the name. */}
+  <input class="visually-hidden" type="checkbox" id="scan" aria-labelledby="scan-name" />
+  <input class="visually-hidden" type="checkbox" id="bug" aria-labelledby="bug-name" />
+
+  <div class="belt">
+    <div class="outside" aria-hidden="true">
+      <picture class="scene">
+        <source media="(max-width: 760px)" srcset={clothPhone.src} />
+        <img src={cloth.src} alt="" />
+      </picture>
+      <img class="name" src={nameCloth.src} width={nameCloth.width} height={nameCloth.height} alt="" />
+      <i class="weave"></i>
+    </div>
+    <div class="inside" aria-hidden="true">
+      <div class="still">
+        <picture class="scene objects">
+          <source media="(max-width: 760px)" srcset={objectsPhone.src} />
+          <img src={objects.src} alt="" fetchpriority="high" />
+        </picture>
+        <i class="scene">
+          <i class="bug">
+            <svg viewBox="-50 -62 100 124">
+              <defs>
+                <radialGradient id="shell">
+                  <stop offset=".3" stop-color="#ff9326" stop-opacity=".35"></stop>
+                  <stop offset=".82" stop-color="#e8730c" stop-opacity=".75"></stop>
+                  <stop offset="1" stop-color="#a33f00"></stop>
+                </radialGradient>
+              </defs>
+              <g fill="none" stroke="#5c3410" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M-20 -8L-38 -18L-44 -30M20 -8L38 -18L44 -30M-23 10L-43 10L-48 20M23 10L43 10L48 20M-19 28L-36 40L-36 53M19 28L36 40L36 53"></path>
+                <path class="antenna" d="M-7 -36C-10 -48 -18 -54 -27 -54"></path>
+                <path class="antenna" d="M7 -36C10 -48 18 -54 27 -54"></path>
+              </g>
+              <g fill="url(#shell)">
+                <ellipse cy="14" rx="24" ry="33"></ellipse>
+                <path d="M-17 -16C-16 -30 16 -30 17 -16C10 -10 -10 -10 -17 -16Z"></path>
+                <circle cy="-31" r="10"></circle>
+              </g>
+              <path d="M0 -14V46M-11 -6C-14 10 -12 28 -7 40M11 -6C14 10 12 28 7 40" stroke="#7a3300" stroke-width="2.4" fill="none"></path>
+              <g fill="#7a3300" opacity=".6">
+                <circle cx="-10" cy="8" r="4"></circle>
+                <circle cx="10" cy="8" r="4"></circle>
+                <circle cx="-8" cy="26" r="3.4"></circle>
+                <circle cx="8" cy="26" r="3.4"></circle>
+              </g>
+            </svg>
+          </i>
+        </i>
+        <img class="name" src={name.src} width={name.width} height={name.height} alt="" />
+        <img class="name name-stronger" src={name.src} width={name.width} height={name.height} alt="" />
+      </div>
+    </div>
+    <i class="beam" aria-hidden="true"></i>
+    <div class="scene finds" aria-hidden="true">
+      {
+        finds.map((find) => (
+          <span class="find" style={place(find)}>
+            <i class="find-box" />
+            <b class:list={['find-label', ...['right', 'low', 'second'].filter((side) => side in find)]}>
+              {bag.objects[find.key]} {score.format(find.score)}
+            </b>
+          </span>
+        ))
+      }
+    </div>
+    <label class="hold-anywhere" for="scan" aria-hidden="true"></label>
+    <div class="scene bug-marks">
+      <label class="bug-target" for="bug" aria-hidden="true"></label>
+      <svg class="bug-circle" viewBox="0 0 200 200" aria-hidden="true">
+        <path
+          pathLength="100"
+          d="M150 38C112 10 52 18 27 62C2 108 26 168 82 182C138 194 186 156 184 100C182 58 146 26 96 24C70 24 48 34 34 50"
+        ></path>
+      </svg>
+      <b class="bug-label" aria-hidden="true">{bag.found_label}</b>
+    </div>
+  </div>
+
+  <div class="ticket">
+    <i class="barcode" aria-hidden="true"></i>
+    <div class="who">
+      <p class="job">{t.hero.title}</p>
+      <p class="pitch">{t.hero.pitch}</p>
+      <p class="thesis">{t.hero.thesis}</p>
+    </div>
+    <div class="where">
+      <p>{bag.offer}</p>
+      <div>
+        <a href={t.hero.cta_primary.href}>{t.hero.cta_primary.label}</a>
+        <a href={t.hero.cta_secondary.href}>{t.hero.cta_secondary.label}</a>
+      </div>
+    </div>
+    <div class="stub" aria-live="polite">
+      <label class="hold" for="scan" id="scan-name">
+        <span class="if-mouse">{bag.hold}</span>
+        <span class="if-touch">{bag.tap}</span>
+        <i class="gauge" aria-hidden="true"></i>
+      </label>
+      <div class="result">
+        <p>{bag.verdict}</p>
+        <p>
+          {bag.look_closer}
+          <label class="show" for="bug" id="bug-name">{bag.show_me}</label>
+        </p>
+        <p class="found">{bag.found}</p>
+        <button type="reset">{bag.close}</button>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,60 @@
+---
+/** Home page, "X-ray" world: a bag goes through an airport scanner. */
+import './xray.css';
+import Head from '../../components/Head.astro';
+import LangToggle from '../../components/LangToggle.astro';
+import { useTranslations, type Locale } from '../../i18n/utils';
+import Bag from './Bag.astro';
+import Contact from './Contact.astro';
+import Journey from './Journey.astro';
+import Posts from './Posts.astro';
+import Tools from './Tools.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const altPaths = { fr: '/', en: '/en/' };
+
+// The figures and the stack are part of the journey here: four entries are enough.
+const sections = [t.portfolio.id, t.blog.id, t.journey.id, t.contact.id];
+const menu = t.nav.items.filter(({ id }) => sections.includes(id));
+
+const fonts = [
+  '/fonts/gasoek-one-latin-400-normal.woff2',
+  '/fonts/martian-mono-latin-wdth-wght-normal.woff2',
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Head lang={lang} title={t.meta.title} description={t.meta.description} altPaths={altPaths}>
+      {fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    </Head>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">{t.nav.skip}</a>
+    <header class="menu">
+      <nav aria-label={t.nav.aria}>
+        <ul>
+          {menu.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <LangToggle lang={lang} altPaths={altPaths} />
+    </header>
+    <main id="contenu">
+      <Bag lang={lang} />
+      <Tools lang={lang} />
+      <Posts lang={lang} />
+      <Journey lang={lang} />
+      <Contact lang={lang} />
+    </main>
+    <footer class="foot">
+      <p>{t.footer.copyright}</p>
+      <LangToggle lang={lang} altPaths={altPaths} />
+    </footer>
+  </body>
+</html>

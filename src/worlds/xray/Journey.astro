@@ -1,0 +1,76 @@
+---
+/** The journey, as a customs declaration that the visitor stamps. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.xray.journey;
+
+const tilts = ['-9deg', '6deg', '-5deg'];
+const questions = t.journey.items.map((item, i) => ({
+  ...item,
+  id: `stamp-${i + 1}`,
+  asked: copy.questions[i],
+  stamp: copy.stamps[i],
+  tilt: tilts[i],
+  letters: Math.max(...copy.stamps[i].split(' ').map((word) => word.length)),
+}));
+---
+
+<section id={t.journey.id} class="customs">
+  <h2>{copy.heading}</h2>
+  <div class="form">
+    <div class="questions">
+      {
+        questions.map((question, i) => (
+          <div class="question">
+            {/* The first one is already stamped: it shows what to do with the others. */}
+            <input
+              class="visually-hidden"
+              type="checkbox"
+              id={question.id}
+              aria-label={`${copy.stamp} (${question.asked})`}
+              checked={i === 0}
+            />
+            <p class="number" aria-hidden="true">
+              {i + 1}
+            </p>
+            <div>
+              <p class="asked">{question.asked}</p>
+              <h3>{question.label}</h3>
+              <p>{question.text}</p>
+            </div>
+            <label for={question.id}>
+              <span>{copy.stamp}</span>
+              <b class="stamp" style={`--tilt:${question.tilt};--letters:${question.letters}`} aria-hidden="true">
+                {question.stamp}
+              </b>
+            </label>
+          </div>
+        ))
+      }
+      <p class="all-stamped">{copy.done}</p>
+    </div>
+    <div class="declared">
+      <h3 id={t.proofs.id}>{copy.declared}</h3>
+      <dl>
+        {
+          t.proofs.items.map((proof) => (
+            <div>
+              <dt>{proof.value}</dt>
+              <dd>{proof.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3 id={t.stack.id}>{copy.equipment}</h3>
+      <ul>
+        {t.stack.items.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>

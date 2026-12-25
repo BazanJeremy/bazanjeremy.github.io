@@ -3,12 +3,17 @@
 Personal single-page landing for **Jérémy Bazan** — QA Engineer, AI-augmented testing.
 Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Pages.
 
+The home page is an airport scanner: a bag to pass under the rays, eight tools to look
+inside, one piece of luggage per article, a customs form to stamp and a door to push.
+Every gesture is CSS only.
+
 ## Stack
 
 - **[Astro 7](https://astro.build)** — static output, zero client JS by default.
 - **[Tailwind CSS 4](https://tailwindcss.com)** via the official `@tailwindcss/vite` plugin.
   CSS-first config: design tokens live in `@theme` inside `src/styles/global.css`
-  (no `tailwind.config.*`).
+  (no `tailwind.config.*`). It styles the article pages. The home page has its own plain
+  stylesheet, in `src/worlds/`, which Tailwind does not scan.
 - **[@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/)**
   for `sitemap-index.xml`.
 - Native Astro **i18n** — `fr` served at `/`, `en` at `/en/` (`prefixDefaultLocale: false`).
@@ -17,11 +22,11 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 
 ```text
 src/
-├── components/     # Header, Footer, LangToggle, PostCard (article card), PostList (one page of cards + category and page links) + section components
+├── components/     # Head (SEO, OG/Twitter, hreflang), Header, Footer, LangToggle, PostCard (article card), PostList (one page of cards + category and page links)
 ├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
-├── layouts/        # BaseLayout.astro (SEO, OG/Twitter, hreflang)
+├── layouts/        # BaseLayout.astro (article pages)
 ├── pages/
 │   ├── index.astro           # FR (/)
 │   ├── blog/[...list].astro  # FR article lists (/blog, /blog/page/2, /blog/categorie/<tag>)
@@ -29,11 +34,13 @@ src/
 │   ├── en/index.astro        # EN (/en/)
 │   ├── en/blog/[...list].astro   # EN article lists (/en/blog, …)
 │   ├── en/blog/[slug].astro
+│   ├── rayons-x/[name].svg.ts      # /rayons-x/<drawing>.svg, an article drawing seen by the scanner
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
 ├── lists.ts        # splits the articles into pages, six at a time, overall and per category
 ├── page-numbers.ts # which page numbers to show (1 2 … 10 … 19 20)
 ├── posts.ts        # article list per language, with the automatic date and the drawing
-└── styles/global.css   # Tailwind import + @theme tokens
+├── styles/global.css   # Tailwind import + @theme tokens, for the article pages
+└── worlds/xray/    # the home page: Home, Bag, Tools, Posts, Journey, Contact + xray.css and its images
 public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
 .github/workflows/  # deploy.yml — GitHub Pages via withastro/action
@@ -88,8 +95,10 @@ of the body:
 
 Draw it at 1200×440 in the palette of `global.css`, with no text inside: the same file
 serves both languages, and the vocabulary check cannot read an image. It does read the
-alternative text, which is published copy. The card of the article shows the same drawing:
-the site finds it in the article, so there is nothing else to declare.
+alternative text, which is published copy. The card of the article shows the same drawing,
+and so does its piece of luggage on the home page, in the colors of the scanner: the site
+finds it in the article, so there is nothing else to declare. An article without a drawing
+gets a plain suitcase there.
 
 Then run `node scripts/og-image.mjs`: it draws the image shown when the article is shared,
 the illustration above the title. Run it again whenever the title or the drawing changes;
@@ -124,7 +133,7 @@ All assets are self-hosted under `public/` — zero external requests at runtime
 
 - **`public/og-image.png`** and **`public/og-image-en.png`** (1200×630) — Open Graph /
   Twitter cards, one per language, since the text is baked into the image.
-  `BaseLayout.astro` picks the EN card for `lang === 'en'`. They are the social-share
+  `Head.astro` picks the EN card for `lang === 'en'`. They are the social-share
   preview only; they are **not** rendered on the page.
 - **`public/og/<slug>.png`** (1200×630) — the same preview for an article with an
   illustration, one per language since it carries the title. `shareImage` in
@@ -134,9 +143,10 @@ All assets are self-hosted under `public/` — zero external requests at runtime
   `sharp` (present via Astro, not a declared dependency) using system fonts, and is run by
   hand: the build never calls it.
 - **`public/favicon.svg`** — site icon.
-- **`public/fonts/`** — Inter + JetBrains Mono variable fonts (latin subset, ~88 KB),
-  preloaded in `BaseLayout.astro`.
+- **`public/fonts/`** — two fonts per layout, latin subset, preloaded by the page that uses
+  them: Gasoek One + Martian Mono for the home page (~59 KB), Inter + JetBrains Mono for the
+  article pages (~88 KB). Licenses in `NOTICE.txt`.
 - **`public/robots.txt`** — points crawlers to the sitemap.
 
-Design tokens (palette « Ardoise » + type scale) live in `@theme` inside
-`src/styles/global.css`.
+Design tokens live in `@theme` inside `src/styles/global.css` for the article pages (palette
+« Ardoise »), and at the top of `src/worlds/xray/xray.css` for the home page.

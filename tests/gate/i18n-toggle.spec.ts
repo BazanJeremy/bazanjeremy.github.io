@@ -16,7 +16,7 @@
  *
  * Attention aux sélecteurs : le composant est rendu DEUX FOIS par page (header
  * et footer). Tout sélecteur est donc scopé, et l'égalité des deux est
- * elle-même assérée — une divergence signalerait que `BaseLayout` ne passe plus
+ * elle-même assérée — une divergence signalerait que la mise en page ne passe plus
  * les mêmes `altPaths` aux deux.
  */
 import { test, expect } from '@playwright/test';
@@ -48,7 +48,7 @@ test.describe('Toggle de langue et chaînage des traductions', () => {
       const footerHref = await page.locator(`footer a[hreflang="${target}"]`).getAttribute('href');
       expect(
         headerHref,
-        'les toggles du header et du footer divergent — BaseLayout ne leur passe plus les mêmes altPaths',
+        'les toggles du header et du footer divergent — la mise en page ne leur passe plus les mêmes altPaths',
       ).toBe(footerHref);
 
       // 2. Il mène à la page attendue.
@@ -57,7 +57,7 @@ test.describe('Toggle de langue et chaînage des traductions', () => {
 
       // 3. Les `link rel=alternate` disent la même chose que le toggle.
       //    Les deux dérivent d'`altPaths`, donc toute divergence est une
-      //    régression de BaseLayout, pas un choix.
+      //    régression de la mise en page, pas un choix.
       const alternate = await page
         .locator(`link[rel="alternate"][hreflang="${target}"]`)
         .getAttribute('href');

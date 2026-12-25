@@ -10,22 +10,23 @@
  *
  * Quatre surfaces indépendantes sont scannées, parce qu'aucune ne couvre les
  * autres :
- *   1. le texte rendu et les attributs visibles des 26 pages (via le
- *      navigateur, pas via un grep — voir helpers/vocabulary.ts) ;
+ *   1. le texte rendu et les attributs visibles de chaque page (via le
+ *      navigateur, pas via un grep — voir helpers/vocabulary.ts), et tout le
+ *      texte de l'accueil, dont la moitié attend un geste pour s'afficher ;
  *   2. les URLs réellement produites, c'est-à-dire les noms de dossiers de
  *      `dist/` — les ancres et segments d'URL ne sont pas traduits ;
  *   3. les VALEURS des dictionnaires i18n, à la source ;
  *   4. les fichiers `.txt` servis, publiés sans passer par une page.
  *
  * Ce qui n'est délibérément PAS scanné : les noms de clés i18n et les noms de
- * fichiers source. `"portfolio"` est une clé de structure dans `fr.json`, et
- * `Portfolio.astro` est un nom de composant : c'est du code, pas du texte
- * publié. Mesuré le 07.10 : le texte rendu des 26 pages ne contient aucun mot
- * banni, et les deux seules occurrences du mot dans les sources sont ces clés.
+ * fichiers source. `"portfolio"` est une clé de structure dans `fr.json` : c'est
+ * du code, pas du texte publié.
  */
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { homes } from '../fixtures/home.ts';
+import { dict } from '../fixtures/i18n.ts';
 import { pages } from '../fixtures/pages.ts';
 import { repoRoot } from '../fixtures/paths.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
@@ -49,6 +50,19 @@ test.describe('Vocabulaire public — ligne rouge', () => {
           ? `Vocabulaire banni dans le rendu :\n\n${formatFindings(findings)}`
           : '',
       ).toEqual([]);
+    });
+  }
+
+  for (const { path } of homes) {
+    test(`aucun mot banni dans ce que ${path} garde masqué`, async ({ page }) => {
+      // `innerText`, plus haut, ne rend que ce qui est affiché.
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const all = (await page.locator('body').textContent()) ?? '';
+      expect(all, 'le texte masqué manque : le contrôle serait vide').toContain(
+        dict[path === '/' ? 'fr' : 'en'].xray.contact.looking,
+      );
+      const findings = scan(all, `${path} body.textContent`);
+      expect(findings, findings.length ? `Vocabulaire banni :\n\n${formatFindings(findings)}` : '').toEqual([]);
     });
   }
 
@@ -85,7 +99,7 @@ test.describe('Vocabulaire public — ligne rouge', () => {
   for (const lang of ['fr', 'en'] as const) {
     test(`aucun mot banni dans les valeurs de ${lang}.json`, () => {
       const raw = readFileSync(join(repoRoot, 'src', 'i18n', `${lang}.json`), 'utf8');
-      const dict: unknown = JSON.parse(raw.replace(/\r\n/g, '\n'));
+      const values: unknown = JSON.parse(raw.replace(/\r\n/g, '\n'));
 
       // On parcourt les VALEURS, jamais les clés : une clé est de la structure
       // (`"portfolio": { … }`), une valeur est de la copy publiée.
@@ -99,7 +113,7 @@ test.describe('Vocabulaire public — ligne rouge', () => {
           for (const [k, v] of Object.entries(node)) walk(v, `${path}.${k}`);
         }
       };
-      walk(dict, lang);
+      walk(values, lang);
 
       expect(
         findings,

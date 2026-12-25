@@ -1,3 +1,4 @@
+/* The article pages. The home page has its own stylesheet, in `src/worlds/`. */
 @import "tailwindcss";
 
 /* -------------------------------------------------------------------------- */
@@ -38,6 +39,7 @@
 @source not "../../.github";
 @source not "../../CLAUDE.md";
 @source not "../plugins";
+@source not "../worlds"; /* rendered, but styled without Tailwind */
 
 /* -------------------------------------------------------------------------- */
 /* Self-hosted fonts (variable, latin subset — covers −, œ, «», —, curly ').  */
@@ -80,15 +82,10 @@
     monospace;
 
   /* Fluid type scale (mobile-first) — line-heights baked in.                 */
-  /* Utilities: text-stat / text-thesis / text-heading.                       */
-  --text-stat: clamp(2.5rem, 6vw, 3.5rem);
-  --text-stat--line-height: 1.05;
-  --text-stat--letter-spacing: -0.02em;
+  /* Utility: text-thesis.                                                    */
   --text-thesis: clamp(1.6rem, 4.2vw, 2.35rem);
   --text-thesis--line-height: 1.2;
   --text-thesis--letter-spacing: -0.01em;
-  --text-heading: clamp(1.25rem, 2.5vw, 1.5rem);
-  --text-heading--line-height: 1.25;
 
   /* Comfortable reading measure for prose blocks (short lines). */
   --container-prose: 68ch;
@@ -141,17 +138,6 @@
 /* -------------------------------------------------------------------------- */
 /* Components / layout primitives — in @layer components so utilities win.     */
 /* -------------------------------------------------------------------------- */
-@keyframes reveal-fade {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @layer components {
   /* Accessibility: skip link, visually hidden until focused. */
   .skip-link {
@@ -183,41 +169,6 @@
     padding-block: clamp(3.5rem, 9vw, 6.5rem);
   }
 
-  /* Scroll reveal — CSS-only. Gated behind @supports so unsupported browsers  */
-  /* never hide content, and disabled under reduced-motion.                    */
-  /*                                                                           */
-  /* NE PAS REVENIR AU RACCOURCI `animation` ICI. Mesuré le 08.10 :            */
-  /* lightningcss (passe d'optimisation de Tailwind 4, pas esbuild) refusionne */
-  /* `animation` + `animation-timeline` en `animation: linear both             */
-  /* reveal-fade view()`. Le raccourci `animation` n'accepte pas de valeur de  */
-  /* timeline : le navigateur rejette alors la déclaration ENTIÈRE, d'où       */
-  /* `animation-name: none`. L'animation était morte en production depuis sa   */
-  /* mise en place. En longhands, le minifieur ne reconstruit aucun raccourci  */
-  /* (mesuré sur lightningcss 1.32.0) — et `gate/reveal-css.spec.ts` échoue */
-  /* si une version future s'y remettait.                                      */
-  /*                                                                           */
-  /* `animation-duration` est volontairement absent : sa valeur initiale est   */
-  /* déjà `auto`, ce que le raccourci produisait, donc l'écrire n'ajouterait    */
-  /* qu'une déclaration à faire rejeter par un moteur plus ancien.             */
-  /*                                                                           */
-  /* `screen` n'est pas décoratif : à l'impression il n'y a pas de scrollport,  */
-  /* donc une timeline de vue ne progresse jamais et `both` figerait les        */
-  /* sections à opacité 0 — page blanche. Mesuré le 08.10 sous `media: print` : */
-  /* 11 `.reveal` sur 11 à opacité 0 sans ce garde. Tant que le raccourci était */
-  /* rejeté, l'impression était intacte par accident ; ce garde la préserve     */
-  /* maintenant que l'animation fonctionne.                                    */
-  @media screen and (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .reveal {
-        animation-name: reveal-fade;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 20%;
-      }
-    }
-  }
-
   /* ------------------------------------------------------------------------ */
   /* « Plus affirmé » — profondeur + rythme (tâche « mise en vie »).          */
   /* Toujours dans @layer components : les utilitaires Tailwind restent       */
@@ -242,30 +193,6 @@
     background: color-mix(in srgb, var(--color-bg) 82%, transparent);
   }
 
-  /* Bande de section surélevée — pleine largeur (structure section > .wrap). */
-  .section-alt {
-    background: var(--color-surface);
-  }
-
-  /* Eyebrow mono + tick émeraude (Hero). */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-  .eyebrow::before {
-    content: "";
-    flex: none;
-    width: 1.6rem;
-    height: 2px;
-    background: var(--color-accent);
-  }
-
   /* Tick émeraude devant un titre de section (rythme, sans texte ajouté). */
   .kicker {
     display: block;
@@ -287,43 +214,6 @@
     transform: translateY(-3px);
     box-shadow: 0 14px 34px -18px
       color-mix(in srgb, var(--color-accent) 55%, #000);
-  }
-
-  /* Boutons — Hero et réutilisables (blog à venir). */
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    border-radius: 0.5rem;
-    padding: 0.7rem 1.2rem;
-    font-size: 0.95rem;
-    font-weight: 600;
-    border: 1px solid transparent;
-    transition:
-      transform 0.15s ease,
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      box-shadow 0.15s ease,
-      color 0.15s ease;
-  }
-  .btn-primary {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-  .btn-primary:hover {
-    background: var(--color-accent-strong);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px -10px
-      color-mix(in srgb, var(--color-accent) 60%, transparent);
-  }
-  .btn-ghost {
-    border-color: var(--color-line);
-    color: var(--color-fg);
-  }
-  .btn-ghost:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
-    transform: translateY(-2px);
   }
 
   /* Puce de catégorie (veille / blog). */
@@ -477,8 +367,7 @@
 
   /* Respect de prefers-reduced-motion pour les nouveaux mouvements. */
   @media (prefers-reduced-motion: reduce) {
-    .card-lift:hover,
-    .btn:hover {
+    .card-lift:hover {
       transform: none;
     }
   }

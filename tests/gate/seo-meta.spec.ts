@@ -3,7 +3,7 @@
  *
  * Risque : probabilité moyenne × impact moyen-haut.
  *
- * `BaseLayout` calcule canonical, hreflang, OG et Twitter pour les 26 pages à
+ * `Head.astro` calcule canonical, hreflang, OG et Twitter pour toutes les pages à
  * partir de `Astro.url` et de `lang`. Une régression y est invisible au rendu :
  * la page s'affiche parfaitement et c'est le partage sur un réseau, ou
  * l'indexation, qui casse — donc personne ne le voit avant longtemps.

@@ -11,13 +11,12 @@ import { defineConfig, devices } from '@playwright/test';
  *    `cross-env` est hors de la stack verrouillée. `--project=` suffit donc
  *    pour tout cas courant ; `PW_BASE_URL` reste là pour les cas tordus.
  *
- * 2. `reducedMotion: 'reduce'` PARTOUT. Le site anime `.reveal` au scroll via
- *    `animation-timeline: view()`, derrière `@media (prefers-reduced-motion:
- *    no-preference)`. Motion réduit ⇒ le bloc ne matche jamais ⇒ les éléments
- *    restent à opacité 1 ⇒ les assertions sont déterministes. Le gate ne doit
- *    jamais dépendre de l'avancement d'une animation : `gate/reveal-css` tient
- *    la révélation au scroll en lisant les OCTETS SERVIS et le CSSOM, et le
- *    projet `motion` (en nuit) est le seul à regarder un rendu animé.
+ * 2. `reducedMotion: 'reduce'` PARTOUT. L'accueil révèle son contenu par des
+ *    animations et des transitions, que cette préférence annule : chaque état est
+ *    immédiat, donc les assertions sont déterministes. Le gate ne doit jamais
+ *    dépendre de l'avancement d'une animation : `gate/animation-css` lit les
+ *    OCTETS SERVIS et le CSSOM, et le projet `motion` (en nuit) est le seul à
+ *    regarder un rendu animé.
  *
  * 3. RETRIES À 0 PAR DÉFAUT. Un gate est une mesure à tentative unique ; les
  *    retries sont un instrument de mesure de l'instabilité, pas un
@@ -182,17 +181,14 @@ export default defineConfig({
       },
     },
 
-    // Rejeu du gate sur les deux autres moteurs. Justifie, pas reflexe : le
-    // site a 0 JS et une seule feuille de style, et la seule fonctionnalite
-    // sensible au moteur est `animation-timeline: view()`, deja derriere un
-    // `@supports` — un moteur qui ne la supporte pas n'anime pas, et c'est
-    // le repli voulu. Assurance de regression, donc : en nuit, pas en gate.
+    // Rejeu du gate sur les deux autres moteurs. Le site a 0 JS : tout ce que
+    // l'accueil fait passe par la feuille de style (`:has()`, unites de conteneur,
+    // `mix-blend-mode`), donc par le moteur. En nuit, pas en gate.
     //
-    // MESURE DU 08.10, qui justifie ce rejeu autrement que par principe :
-    // Chromium 153 et WebKit 26.6 supportent `animation-timeline: view()` et
-    // animent ; Firefox 155 repond `false` a `CSS.supports`, donc l'assertion
-    // CSSOM de `reveal-css` s'y SAUTE avec son motif, et le repli laisse le
-    // contenu a opacite 1. Trois moteurs, trois comportements, un seul voulu.
+    // MESURE DU 25.12, qui justifie ce rejeu autrement que par principe : une
+    // phrase s'ecrivait en taille 0 sur Chrome seul (unite `cqh`), et choisir un
+    // bac apres une touche du clavier faisait sauter la page de 14 px sur Safari
+    // seul (ancrage du defilement).
     {
       name: 'gate-firefox',
       testDir: './tests/gate',

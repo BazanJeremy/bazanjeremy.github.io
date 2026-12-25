@@ -1,0 +1,93 @@
+---
+/** The tools: a tray each, and the one picked goes through the scanner. */
+import type { ImageMetadata } from 'astro';
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { places } from './notes';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.xray.tools;
+
+/** The tool already under the rays when the section comes up. */
+const FIRST = 'ReleaseGuard';
+
+const drawings = import.meta.glob<{ default: ImageMetadata }>('./images/tools/*.webp', {
+  eager: true,
+});
+const notes: Record<string, readonly string[]> = copy.notes;
+
+const tools = t.portfolio.blocks.flatMap((block) =>
+  block.repos.map((repo) => ({
+    ...repo,
+    id: `tool-${repo.name}`,
+    family: block.title,
+    drawing: drawings[`./images/tools/${repo.name}.webp`].default,
+    notes: places[repo.name].map((place, i) => ({ ...place, label: notes[repo.name][i] })),
+    // A long name may break after a hyphen or before a capital letter.
+    breakable: repo.name.replace(/-/g, '-<wbr>').replace(/([a-z])([A-Z])/g, '$1<wbr>$2'),
+  }))
+);
+---
+
+<section id={t.portfolio.id} class="tools">
+  <div class="tools-head">
+    <h2>{copy.heading}</h2>
+    <p>{copy.lead}</p>
+  </div>
+  <ul class="trays">
+    {
+      tools.map((tool) => (
+        <li>
+          <input
+            class="visually-hidden"
+            type="radio"
+            name="tool"
+            id={tool.id}
+            aria-label={tool.name}
+            checked={tool.name === FIRST}
+          />
+          <label class="tray" for={tool.id}>
+            <img src={tool.drawing.src} alt="" loading="lazy" />
+            <b set:html={tool.breakable} />
+          </label>
+          <article class="tool">
+            <div class="machine">
+              <img src={tool.drawing.src} alt="" loading="lazy" />
+              <div class="notes" aria-hidden="true">
+                <svg viewBox="0 0 1100 520">
+                  {tool.notes.map(({ target: [x, y], text: [left, top] }) => (
+                    <Fragment>
+                      <path d={`M${x} ${y}L${left * 11} ${top * 5.2}`} />
+                      <circle cx={x} cy={y} r="7" />
+                    </Fragment>
+                  ))}
+                </svg>
+                {tool.notes.map(({ text: [left, top, side], label }) => (
+                  <span class={side} style={`left:${left}%;top:${top}%`}>
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <i class="beam-line" aria-hidden="true" />
+            </div>
+            <div class="tool-text">
+              <h3>{tool.name}</h3>
+              <div>
+                <p class="family">{tool.family}</p>
+                <p>{tool.description}</p>
+                <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                  {copy.open_repo}
+                  <span class="visually-hidden">{tool.name}</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))
+    }
+  </ul>
+</section>

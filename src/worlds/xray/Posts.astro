@@ -1,0 +1,50 @@
+---
+/** Every article is a piece of luggage: the one pointed at goes on the screen. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { getPosts } from '../../posts';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPosts(lang);
+
+const base = lang === 'en' ? '/en' : '';
+const df = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
+---
+
+<section id={t.blog.id} class="posts">
+  <div class="screen">
+    <h2>{t.xray.posts.heading}</h2>
+    <a href={`${base}/blog/`}>{t.blog.all}</a>
+  </div>
+  <ul class="luggage">
+    {
+      posts.map(({ data, drawing }) => {
+        const xray = `/rayons-x/${drawing ? drawing.src.split('/').pop()?.split('.')[0] : 'bagage'}.svg`;
+        return (
+          <li>
+            <a href={`${base}/blog/${data.slug}`}>
+              <img src={xray} alt="" loading="lazy" />
+              <b>{data.title}</b>
+            </a>
+            {/* What the screen shows is the article itself, one click away. */}
+            <div class="view" aria-hidden="true">
+              <img src={xray} alt="" loading="lazy" />
+              <i class="beam-line" />
+              <div>
+                <p class="view-day">
+                  {df.format(data.date)} · {data.tag}
+                </p>
+                <p class="view-title">{data.title}</p>
+                <p class="view-text">{data.excerpt}</p>
+              </div>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
