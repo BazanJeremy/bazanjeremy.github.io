@@ -143,12 +143,16 @@ const readFinalLook = (page: Page) =>
       if (animation.timeline !== document.timeline) scrolled.add((effect as KeyframeEffect).target);
       else if (effect?.getComputedTiming().endTime !== Infinity) animation.finish();
     }
-    return [...document.querySelectorAll('main *')].map((el) => {
+    // Le chronomètre du sport compte la durée d'un mouvement : sans lui, rien à afficher.
+    return [...document.querySelectorAll('main :not(.seconds)')].map((el) => {
+      const name = `<${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}">`;
+      // Un outil qui n'est pas choisi n'a aucune boîte : son style n'est celui de rien.
+      if (!el.checkVisibility()) return { name, look: 'absent' };
       const look = ['', '::before', '::after'].map((part) => {
         const { opacity, visibility, content } = getComputedStyle(el, part || null);
         return part && content === 'none' ? '' : `${part} ${opacity} ${visibility}`;
       });
-      return { name: `<${el.tagName.toLowerCase()} class="${el.className}">`, look: scrolled.has(el) ? null : look.join('') };
+      return { name, look: scrolled.has(el) ? null : look.join('') };
     });
   });
 

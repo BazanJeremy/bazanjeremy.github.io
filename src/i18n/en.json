@@ -245,6 +245,7 @@
       "xray": "X-ray",
       "guitar": "Guitar",
       "japan": "Japan",
+      "sport": "Sport",
       "game": "Video game"
     },
     "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
@@ -358,6 +359,47 @@
       "close": "Close the curtain",
       "open": "open",
       "card": "Here is my card, with both hands."
+    }
+  },
+  "sport": {
+    "opening": {
+      "hold": "Hold.",
+      "hold_text": "The lever holds as long as you do.",
+      "tap": "Tap.",
+      "tap_text": "Up it goes.",
+      "holding": "Hold it.",
+      "held": "Holding under load is part of my job, too.",
+      "again": "Start again"
+    },
+    "tools": {
+      "heading": "Eight limbs, eight tools",
+      "choose": "Pick a limb",
+      "lead": "Pick a limb: it strikes.",
+      "limbs": [
+        "Lead fist",
+        "Rear fist",
+        "Lead elbow",
+        "Rear elbow",
+        "Lead knee",
+        "Rear knee",
+        "Lead shin",
+        "Rear shin"
+      ]
+    },
+    "posts": {
+      "heading": "Insights: one article, one summit"
+    },
+    "journey": {
+      "heading": "The route",
+      "choose": "Choose a point on the route",
+      "lead": "Move from one point to the next."
+    },
+    "contact": {
+      "heading": "Drop me a line.",
+      "hold": "Hold: it comes down.",
+      "tap": "Tap: it comes down.",
+      "release": "Let go.",
+      "caught": "I won't let go of it. Write to me."
     }
   },
   "footer": {

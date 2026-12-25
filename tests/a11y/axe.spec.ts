@@ -101,6 +101,8 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
     '.posts': ['elmPartiallyObscuring'], // titre d'article à côté de son dessin
     '.customs': ['bgGradient', 'shortTextContent', 'bgOverlap'], // papier à trame, numéros
     '.exit': ['elmPartiallyObscured', 'elmPartiallyObscuring', 'bgOverlap'], // portiques
+    // Un nom sur deux lignes : axe croit la seconde posée sur le haut de l'image du sac, rogné.
+    '.worlds': ['elmPartiallyObscuring'],
   },
   // Contraste réel mesuré le 25.12, chaque geste compris : tout passe, à trois tailles.
   guitar: {
@@ -119,6 +121,14 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
     '.posts': ['bgImage', 'bgGradient', 'pseudoContent'], // la ruelle de nuit, et la grande lanterne
     '.journey': ['bgGradient', 'pseudoContent'], // le ciel du soir, le tissu du panneau
     '.contact': ['bgGradient', 'pseudoContent'], // le bois, la carte
+  },
+  sport: {
+    '.menu': ['bgOverlap'], // les traces du nom, tournées, dépassent leur section : découpées avant les mots
+    '.opening': ['bgOverlap', 'elmPartiallyObscuring', 'imgNode'], // la trace et l'aube, sous un texte à halo sombre
+    '.tools': ['bgOverlap', 'imgNode', 'shortTextContent'], // le corps passe à côté du texte, le grand nom en lettres
+    '.posts': ['bgGradient', 'bgOverlap'], // le ciel, puis le sol nuit au pied des sommets
+    '.journey': ['pseudoContent'], // le papier éclairci derrière le texte
+    '.contact': ['bgOverlap', 'elmPartiallyObscuring'], // le titre, à côté de la barre
   },
   game: {
     '.menu': ['bgImage'], // posé sur le château, avec un contour noir

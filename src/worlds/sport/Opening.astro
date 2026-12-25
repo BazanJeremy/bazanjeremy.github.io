@@ -1,0 +1,92 @@
+---
+/** Opening: the menu is a bar, and a body hangs from it. Hold: it lifts, and the dawn comes up. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { athlete, dusk, leverInstants, sun } from './figures';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.sport.opening;
+
+const lever = '/sport/moves/front-lever.svg';
+const words = t.hero.name.split(' ');
+/** The name leaves a trail too: the farthest one first. */
+const echoes = Array.from({ length: 11 }, (_, i) => 11 - i);
+const instants = leverInstants.map(({ colour, time }, i) => ({
+  href: `${lever}#i${i}`,
+  style: `--at:${time.toFixed(2)};--own:${colour}`,
+}));
+---
+
+<section id={t.hero.id} class="opening">
+  {/* The visible name is a drawing. */}
+  <h1 class="visually-hidden">{t.hero.name}</h1>
+  <div class="scenery" aria-hidden="true">
+    <i class="dawn"></i>
+    <i class="night"></i>
+    <svg class="lever" viewBox="0 -20 2880 2220">
+      <g class="instants">
+        {instants.map(({ href, style }) => <use href={href} style={style} />)}
+      </g>
+      <use class="tracks" href={`${lever}#arcs`}></use>
+      <use class="tracks marks" href={`${lever}#marks`}></use>
+    </svg>
+    {
+      echoes.map((k) => (
+        <p class="name echo" style={`--k:${k};--trace:${dusk(1 - k / 11)}`}>
+          {words.map((word) => <b data-word={word} />)}
+        </p>
+      ))
+    }
+    <p class="name">{words.map((word) => <b>{word}</b>)}</p>
+    <svg class="lever front" viewBox="0 -20 2880 2220">
+      <g class="instants">
+        {instants.filter((_, i) => i % 4 === 1).map(({ href, style }) => <use href={href} style={style} />)}
+      </g>
+      <use class="held" href={`${lever}#end`} stroke={sun}></use>
+      <g transform="translate(1200)">
+        <g class="athlete">
+          <g class="arms">
+            <path d={athlete.arms}></path>
+            <g transform={`translate(0 ${athlete.shoulders})`}>
+              <path class="body" d={athlete.body}></path>
+            </g>
+          </g>
+        </g>
+        <circle r="17" fill={sun}></circle>
+      </g>
+    </svg>
+  </div>
+  <div class="grip">
+    <input class="visually-hidden" type="checkbox" id="hold" />
+    <label for="hold">
+      <span class="order">
+        <span class="before">
+          <span class="if-mouse"><b>{copy.hold}</b> <i>{copy.hold_text}</i></span>
+          <span class="if-touch"><b>{copy.tap}</b> <i>{copy.tap_text}</i></span>
+        </span>
+        <span class="during">{copy.holding}</span>
+        <span class="after">{copy.held}</span>
+        <span class="seconds" aria-hidden="true"></span>
+        <small class="after">{copy.again}</small>
+      </span>
+    </label>
+  </div>
+  <div class="intro">
+    <div>
+      <p class="job">{t.hero.title.split(/(?<=·) /).map((part) => <Fragment><span>{part}</span> </Fragment>)}</p>
+      <p class="offer">{t.worlds.offer}</p>
+    </div>
+    <div class="about">
+      <p class="thesis">{t.hero.thesis}</p>
+      <p>{t.hero.pitch}</p>
+    </div>
+    <ul class="actions">
+      <li><a href={t.hero.cta_primary.href}>{t.hero.cta_primary.label}</a></li>
+      <li><a href={t.hero.cta_secondary.href}>{t.hero.cta_secondary.label}</a></li>
+    </ul>
+  </div>
+</section>

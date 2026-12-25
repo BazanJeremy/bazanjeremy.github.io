@@ -1,0 +1,95 @@
+---
+/** The tools: Muay Thai is the art of eight limbs. Pick one: it strikes, and the name takes it. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+import { strikeInstants } from './figures';
+import { strikes } from './moves';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, tools } = await getContent(lang);
+const copy = t.sport.tools;
+
+/** Who strikes with what: the high guard for ReleaseGuard, the heaviest blow for loadlens. */
+const limbs: Readonly<Record<string, string>> = {
+  EvalForge: 'lead-fist',
+  testscribe: 'rear-fist',
+  skyguard: 'lead-elbow',
+  'anomaly-sentinel': 'lead-knee',
+  flakysense: 'lead-shin',
+  ReleaseGuard: 'rear-elbow',
+  loadlens: 'rear-shin',
+  'claude-qa-toolkit': 'rear-knee',
+};
+
+/** A name breaks in two after a hyphen, before a capital, or inside a compound word. */
+const compounds: Readonly<Record<string, number>> = { testscribe: 4, skyguard: 3, flakysense: 5, loadlens: 4 };
+const twoLines = (name: string) => {
+  const at = compounds[name] ?? (name.indexOf('-') + 1 || name.search(/\B[A-Z]/));
+  return at > 0 ? [name.slice(0, at), name.slice(at)] : [name];
+};
+
+const fighters = tools.map((tool, i) => {
+  const rank = strikes.findIndex(({ name }) => name === limbs[tool.name]);
+  const limb = rank < 0 ? i % strikes.length : rank;
+  const lines = twoLines(tool.name);
+  const longest = Math.max(...lines.map((line) => line.length));
+  return {
+    ...tool,
+    limb: copy.limbs[limb],
+    file: `/sport/moves/${strikes[limb].name}.svg`,
+    lines,
+    size: Math.min(268, Math.round(1783 / longest)),
+  };
+});
+---
+
+<section id={t.portfolio.id} class="tools" style={`--tools:${tools.length}`}>
+  <div class="head">
+    <h2>{copy.heading}</h2>
+    <p>{copy.lead}</p>
+  </div>
+  <div class="ring" role="radiogroup" aria-label={copy.choose}>
+    {
+      fighters.map(({ id, name, description, url, limb, file, lines, size }, i) => (
+        <div class="tool" style={`--i:${i};--row:${Math.floor(i / 2)};--column:${i % 2}`}>
+          <input class="visually-hidden" type="radio" name="limb" id={id} checked={i === 0} />
+          <label for={id}>
+            <small>{limb}</small> {name}
+          </label>
+          <div class="strike" aria-hidden="true">
+            <svg viewBox="0 0 2880 1800">
+              <g class="instants">
+                {strikeInstants.map((colour, k) => (
+                  <use href={`${file}#i${k}`} stroke={colour} style={`--k:${k}`} />
+                ))}
+              </g>
+              <use class="tracks" href={`${file}#arcs`} />
+              <use class="landed" href={`${file}#end`} />
+            </svg>
+          </div>
+          <div class="card">
+            <p class="word" style={`--size:${size}`} aria-hidden="true">
+              {lines.map((line) => (
+                <span>
+                  {[...line].map((letter, n) => (
+                    <i style={`--n:${n};--turn:${(n % 3) - 1}`}>{letter}</i>
+                  ))}
+                </span>
+              ))}
+            </p>
+            <h3 class="visually-hidden">{name}</h3>
+            <p>{description}</p>
+            <a class="link" href={url} target="_blank" rel="noopener noreferrer">
+              {t.worlds.open_repo}
+              <span class="visually-hidden">{name}</span>
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

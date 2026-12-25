@@ -31,12 +31,12 @@
     "id": "preuves",
     "items": [
       {
-        "value": "100 % des user stories",
+        "value": "100 % des user stories",
         "text": "Évaluées sur leurs risques dès le cadrage, à chaque sprint, avec un agent de relecture — avant la première ligne de code."
       },
       {
         "value": "8 outils open source",
-        "text": "Sept frameworks de test — plus de 1 100 tests cumulés — et un plugin pour agents de code. Exécution locale, fallback déterministe systématique, aucune clé API externe requise."
+        "text": "Sept frameworks de test — plus de 1 100 tests cumulés — et un plugin pour agents de code. Exécution locale, fallback déterministe systématique, aucune clé API externe requise."
       },
       {
         "value": "8 agents IA",
@@ -253,6 +253,7 @@
       "xray": "Rayons X",
       "guitar": "Guitare",
       "japan": "Japon",
+      "sport": "Sport",
       "game": "Jeu vidéo"
     },
     "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
@@ -366,6 +367,47 @@
       "close": "Refermer la toile",
       "open": "ouvert",
       "card": "Voici ma carte, à deux mains."
+    }
+  },
+  "sport": {
+    "opening": {
+      "hold": "Maintenez.",
+      "hold_text": "Il tient tant que vous tenez.",
+      "tap": "Touchez.",
+      "tap_text": "Il monte.",
+      "holding": "Tenez.",
+      "held": "Tenir la charge, c'est aussi mon métier.",
+      "again": "Recommencer"
+    },
+    "tools": {
+      "heading": "Huit membres, huit outils",
+      "choose": "Choisir un membre",
+      "lead": "Choisissez un membre : il frappe.",
+      "limbs": [
+        "Poing avant",
+        "Poing arrière",
+        "Coude avant",
+        "Coude arrière",
+        "Genou avant",
+        "Genou arrière",
+        "Tibia avant",
+        "Tibia arrière"
+      ]
+    },
+    "posts": {
+      "heading": "Veille : un article, un sommet"
+    },
+    "journey": {
+      "heading": "L'itinéraire",
+      "choose": "Choisir un point de l'itinéraire",
+      "lead": "Avancez d'un point à l'autre."
+    },
+    "contact": {
+      "heading": "Tendez-moi la perche.",
+      "hold": "Maintenez : elle descend.",
+      "tap": "Touchez : elle descend.",
+      "release": "Relâchez.",
+      "caught": "Je ne la lâche plus. Écrivez-moi."
     }
   },
   "footer": {

@@ -25,6 +25,11 @@
   src: url("/fonts/switch-japan.woff2") format("woff2");
 }
 @font-face {
+  font-family: "Switch Sport";
+  font-display: swap;
+  src: url("/fonts/switch-sport.woff2") format("woff2");
+}
+@font-face {
   font-family: "Switch Game";
   font-display: swap;
   src: url("/fonts/switch-game.woff2") format("woff2");
@@ -142,6 +147,16 @@
 .worlds .world-japan span {
   padding: 5px clamp(3px, 1.8vw, 10px) 6px;
   background: #c5351d;
+}
+.worlds .world-sport {
+  background-image: url("./images/sport.webp");
+  color: #0b1620;
+  font: italic 800 clamp(21px, 5.7vw, 27px) / 1.2 "Switch Sport", sans-serif;
+}
+.worlds .world-sport span {
+  padding: 0 clamp(9px, 3.2vw, 15px);
+  background: #ffd36b;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 .worlds .world-game {
   background-image: url("./images/game.webp");

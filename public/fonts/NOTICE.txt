@@ -48,13 +48,18 @@ Self-hosted web fonts (latin subset)
   https://github.com/googlefonts/zen-kakugothic
   Retrieved from https://fonts.google.com/specimen/Zen+Kaku+Gothic+New
 
+- Sofia Sans, Sofia Sans Extra Condensed — SIL Open Font License 1.1
+  https://github.com/lettersoup/Sofia-Sans
+  Retrieved from https://fonts.google.com/specimen/Sofia+Sans
+  and https://fonts.google.com/specimen/Sofia+Sans+Extra+Condensed
+
 The files named *-japanese-*.woff2 hold only the few Japanese characters that the
 home page writes.
 
 The files named switch-*.woff2 hold only the letters of one word each, for the
 buttons that lead from one home page to another: switch-xray from Martian Mono,
-switch-guitar from League Gothic, switch-japan from Sirin Stencil, switch-game from
-Jersey 15.
+switch-guitar from League Gothic, switch-japan from Sirin Stencil, switch-sport from
+Sofia Sans Extra Condensed, switch-game from Jersey 15.
 
 All of them are redistributed under the OFL 1.1. Full license text:
 https://openfontlicense.org/

@@ -49,6 +49,14 @@ export const homeStates: Readonly<Record<World, readonly HomeState[]>> = {
     { name: 'gare suivante', boxes: ['stop-3'] },
     { name: 'toile écartée', boxes: ['part'] },
   ],
+  sport: [
+    { name: 'au repos', boxes: [] },
+    { name: 'planche tenue', boxes: ['hold'] },
+    { name: 'un autre membre', boxes: tools.slice(-1) },
+    { name: 'point précédent', boxes: ['point-1'] },
+    { name: 'point suivant', boxes: ['point-3'] },
+    { name: 'perche saisie', boxes: ['bar'] },
+  ],
   game: [
     { name: 'au repos', boxes: [] },
     { name: 'feu allumé', boxes: ['fire'] },
