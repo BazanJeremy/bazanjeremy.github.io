@@ -25,12 +25,17 @@ du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »).
 C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
 ⚠️ **Et la CI d'une PR ne lance que Chromium.** Firefox et WebKit sous Linux ne tournent que la nuit. Lancés à
 la main le 26.12 sur la branche de T71 : 1126 passés, 21 sautés, 1 instable, **2 échecs, dans WebKit**, sur la
-page du Japon, trop lente à redessiner (T72). L'instable, « l'univers se déroule dès l'arrivée » sur `/`, a
-passé au réessai : l'ancienne page avait mis 6,3 s à laisser la place (lu dans la trace), et un navigateur
-renonce à animer au-delà de 4 s environ (mesuré dans Chromium et WebKit : animé à 3,5 s, plus à 4,5 s). C'est la
-lenteur de la machine, pas un défaut du site. À refaire avant de fusionner un gros changement de l'accueil, 33 min :
+page du Japon, trop lente à redessiner. Corrigée en T72 : **0 échec, 1124 passés, 21 sautés, 5 instables**, sur une
+machine une fois et demie plus lente. À refaire avant de fusionner un gros changement de l'accueil, 33 à 42 min :
 `gh workflow run qa-nightly.yml --ref <branche> -f suite=cross-browser -f browsers="chromium firefox webkit"`
 (sans le second réglage, seul Chromium est installé).
+⚠️ **Les instables, tous dans WebKit : « l'univers se déroule dès l'arrivée ».** Six essais ratés, lus dans leurs
+traces et leurs images. Quatre fois, le test a cessé d'attendre à 5 s : trois fois, la page est arrivée ensuite, bien
+animée, 9 à 11 s après la réponse ; la dernière, rien avant la fin de l'essai. Deux fois, elle a changé après 4 s ou
+plus, sans animation : au-delà de 4 s environ, un navigateur y renonce (mesuré dans Chromium et WebKit : animé à 3,5 s,
+plus à 4,5 s). Sans carte graphique, WebKit compose tout l'écran à chaque image du passage : 2 images par seconde en
+1280 × 800, 10 en 480 × 400 (sous Windows). Le test se fait donc dans une petite fenêtre, et attend 15 s. Pourquoi
+Linux est si lent, et la vitesse sur un vrai Safari : inconnus.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la

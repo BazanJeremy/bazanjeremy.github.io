@@ -201,7 +201,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   tient de justesse sous Windows échoue en ligne. Laisser de la marge.
   [Détail](docs/pieges.md#univers-de-laccueil)
 - **La CI d'une PR ne lance que Chromium.** Gros changement de l'accueil : lancer aussi Firefox et WebKit
-  sous Linux avant de fusionner, 33 min. [Commande](docs/etat-qa.md#dernier-état-mesuré)
+  sous Linux avant de fusionner, 40 min. [Commande](docs/etat-qa.md#dernier-état-mesuré)
 - **Rapport Allure : toujours `npm run test:report`**, qui en retire un traceur Google ; jamais
   `allure awesome`, ni un enchaînement par `&&`. [Détail](docs/pieges.md#rapport-allure)
 
