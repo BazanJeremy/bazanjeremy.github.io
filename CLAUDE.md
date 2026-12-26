@@ -73,11 +73,11 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 ## État et points ouverts
 
-Historique des tâches (T1–T71, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
+Historique des tâches (T1–T73, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**Suite de tests, mesurée le 26.12 (T72)** : 1982 tests dans 9 projets, 1961 passés, 21 sautés, 0
-échec ; **ensemble bloquant : 810 sur 810**, celui que la CI applique. Les sautés sont voulus (Tab
+**Suite de tests, mesurée le 26.12 (T73)** : 2013 tests dans 9 projets, 1992 passés, 21 sautés, 0
+échec ; **ensemble bloquant : 821 sur 821**, celui que la CI applique. Les sautés sont voulus (Tab
 n'atteint pas les liens dans WebKit ; Firefox n'anime pas les changements de page). Le compte change
 avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
@@ -150,8 +150,8 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
   Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
-  `Home.C8TESU1d.css` (38 578), `Guitar.CxxPUEN0.css` (41 056), `Japan.Dfxuc8vZ.css` (49 726),
-  `Sport.gnspsZI1.css` (42 146) et `Game.D5WguJHJ.css` (50 984) pour l'accueil. **C'est le seul
+  `Home.BCiGgXPn.css` (38 583), `Guitar.CbpZDfa9.css` (41 063), `Japan.RMenLZEj.css` (49 738),
+  `Sport.Eb_fvH28.css` (42 122) et `Game.COCsflY-.css` (50 976) pour l'accueil. **C'est le seul
   endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
   les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
   [Historique](docs/dependances.md#nom-des-feuilles-de-style)
@@ -182,14 +182,15 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 - **`lightningcss` peut détruire une animation correcte** : longhands pour tout ce qui suit le
   défilement, et vérifier les octets servis, pas la source. [Détail](docs/pieges.md#minifieur-et-raccourci-animation)
 - **Avant de toucher à un univers de l'accueil, lire leurs pièges** : un geste relâché tôt, une fin
-  tenue par une animation, un lien qui grandit au survol, les hauteurs fixes, le contraste élevé, le
-  clavier. Un fichier commun changé se revérifie dans les cinq, **et dans une fenêtre basse**
-  (844 × 390). [Détail](docs/pieges.md#univers-de-laccueil)
+  tenue par une animation, un lien qui grandit au survol, un `:is()` dans un `:has()`, les hauteurs
+  fixes, le contraste élevé, le clavier. Un fichier commun changé se revérifie dans les cinq, **et
+  dans une fenêtre basse** (844 × 390). [Détail](docs/pieges.md#univers-de-laccueil)
 
 **Tests**
 
 - **Lire `test-results/*/error-context.md` avant de relancer** : le réessai l'écrase, et la cause
-  reste inconnue. [Détail](docs/etat-qa.md#lire-la-trace-avant-de-relancer)
+  reste inconnue. Un test instable aussi : celui du 26.12 était un défaut du site (T73).
+  [Détail](docs/etat-qa.md#lire-la-trace-avant-de-relancer)
 - **`gate-firefox` rouge en `NS_ERROR_CONNECTION_REFUSED`** : c'est le montage `astro preview`, pas le
   site (cause fine inconnue). Le vérifier contre un serveur statique. [Commande](docs/pieges.md#astro-preview)
 - **`prod-http` rouge** : si les adresses listées sont celles que la PR ajoute, c'est normal jusqu'au

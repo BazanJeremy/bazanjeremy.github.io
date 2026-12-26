@@ -996,7 +996,7 @@ main > * {
   stroke-opacity: 1;
   stroke-width: 4px;
 }
-.posts:has(li > a:is(:hover, :focus-visible)) li > a:not(:hover, :focus-visible) {
+.posts:has(li > a:hover, li > a:focus-visible) li > a:not(:hover, :focus-visible) {
   color: #6e5442;
 }
 
@@ -1042,11 +1042,11 @@ main > * {
 .posts li:first-child .view {
   visibility: visible;
 }
-.posts:has(li > a:is(:hover, :focus-visible)) .view {
+.posts:has(li > a:hover, li > a:focus-visible) .view {
   visibility: hidden;
   transition: none;
 }
-.posts li:has( > a:is(:hover, :focus-visible)) .view.view {
+.posts li:has( > a:hover, > a:focus-visible) .view.view {
   visibility: visible;
 }
 /* The pointer wins over a link still focused by the keyboard. */
@@ -1294,9 +1294,9 @@ main > * {
   --pluck: 1;
   transition: none;
 }
-.contact:has(.finger-1:is(:hover, :focus-visible)) .string-1,
-.contact:has(.finger-2:is(:hover, :focus-visible)) .string-2,
-.contact:has(.finger-3:is(:hover, :focus-visible)) .string-3 {
+.contact:has(.finger-1:hover, .finger-1:focus-visible) .string-1,
+.contact:has(.finger-2:hover, .finger-2:focus-visible) .string-2,
+.contact:has(.finger-3:hover, .finger-3:focus-visible) .string-3 {
   --pluck: 1;
   transition: none;
 }

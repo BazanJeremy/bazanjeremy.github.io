@@ -393,7 +393,7 @@ main > * {
 .start a {
   display: block;
 }
-.start:not(:has(a:is(:hover, :focus-visible))) li:first-child .choice::before {
+.start:not(:has(a:hover, a:focus-visible)) li:first-child .choice::before {
   opacity: 1;
 }
 .pitch b {
@@ -1073,7 +1073,7 @@ main > * {
     object-position: 0 100%;
   }
 }
-.posts:has(li > a:is(:hover, :focus-visible)) li {
+.posts:has(li > a:hover, li > a:focus-visible) li {
   .view {
     visibility: hidden;
     transition: none;
@@ -1086,7 +1086,7 @@ main > * {
     object-position: 0 0;
     transition: none;
   }
-  &:has( > a:is(:hover, :focus-visible)) {
+  &:has( > a:hover, > a:focus-visible) {
     .view {
       visibility: visible;
     }

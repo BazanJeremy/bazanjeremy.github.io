@@ -831,19 +831,19 @@ main svg {
   transition: fill 0.35s 99999s, stroke 0.35s 99999s;
 }
 .ridge li:first-child .summit,
-.ridge li:has(a:is(:hover, :focus-visible)) .summit.summit {
+.ridge li:has(a:hover, a:focus-visible) .summit.summit {
   transform: scaleY(1.26);
 }
 .ridge li:first-child .summit path,
-.ridge li:has(a:is(:hover, :focus-visible)) .summit.summit path {
+.ridge li:has(a:hover, a:focus-visible) .summit.summit path {
   fill: var(--lit);
   stroke: var(--glint);
 }
-.ridge:has(a:is(:hover, :focus-visible)) .summit {
+.ridge:has(a:hover, a:focus-visible) .summit {
   transform: none;
   transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
-.ridge:has(a:is(:hover, :focus-visible)) .summit path {
+.ridge:has(a:hover, a:focus-visible) .summit path {
   fill: var(--shade);
   stroke: var(--rim);
   transition: fill 0.3s, stroke 0.3s;
@@ -884,11 +884,11 @@ main svg {
 .ridge li:first-child .view {
   visibility: visible;
 }
-.ridge:has(a:is(:hover, :focus-visible)) .view {
+.ridge:has(a:hover, a:focus-visible) .view {
   transition: none;
   visibility: hidden;
 }
-.ridge li:has(a:is(:hover, :focus-visible)) .view.view {
+.ridge li:has(a:hover, a:focus-visible) .view.view {
   visibility: visible;
 }
 /* The pointer wins over the keyboard: one article at a time. */

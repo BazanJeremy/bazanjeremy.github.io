@@ -1029,7 +1029,7 @@ input:checked ~ .tool {
 .view:where(li:first-child > *) {
   visibility: visible;
 }
-.posts:has(.luggage a:is(:hover, :focus-visible)) .view {
+.posts:has(.luggage a:hover, .luggage a:focus-visible) .view {
   visibility: hidden;
   transition: none;
 }

@@ -1115,10 +1115,10 @@ li:nth-child(-n + 4) .lantern::before {
   background: #0a1330;
   opacity: 0;
 }
-.posts:has(.lantern:is(:hover, :focus-visible)) .lantern:not(:hover, :focus-visible) {
+.posts:has(.lantern:hover, .lantern:focus-visible) .lantern:not(:hover, :focus-visible) {
   color: #cfc9bd;
 }
-.posts:has(.lantern:is(:hover, :focus-visible)) .lantern:not(:hover, :focus-visible) .paper {
+.posts:has(.lantern:hover, .lantern:focus-visible) .lantern:not(:hover, :focus-visible) .paper {
   --veil: #00000073;
   box-shadow: 0 0 14px #ffb04a1c;
 }
@@ -1177,11 +1177,11 @@ li:nth-child(-n + 4) .lantern::before {
 .alley li:first-child .view {
   visibility: visible;
 }
-.posts:has(.lantern:is(:hover, :focus-visible)) .view {
+.posts:has(.lantern:hover, .lantern:focus-visible) .view {
   visibility: hidden;
   transition: none;
 }
-.alley li:has(.lantern:is(:hover, :focus-visible)) .view.view {
+.alley li:has(.lantern:hover, .lantern:focus-visible) .view.view {
   visibility: visible;
 }
 /* The pointer wins over a link still focused by the keyboard. */

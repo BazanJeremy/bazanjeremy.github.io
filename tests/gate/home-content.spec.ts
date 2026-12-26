@@ -201,6 +201,23 @@ test.describe("Contenu de l'accueil", () => {
       expect(pushed, pushed.join('\n')).toEqual([]);
     });
 
+    // WebKit ne relisait pas `:has(a:is(:hover, :focus-visible))` quand le pointeur arrivait droit d'ailleurs : la
+    // place de l'article restait vide, ou gardait le précédent. Le premier mouvement le montrait presque toujours.
+    // `invariants/pointed-has` interdit cette écriture, là même où WebKit ne tourne pas.
+    test(`${path} — l'article pointé s'affiche, et lui seul, dès le premier mouvement`, async ({ context }) => {
+      for (const pointed of [1, 4, 9]) {
+        const page = await context.newPage(); // rien n'y a encore été survolé
+        await gotoStyled(page, path);
+        await page.locator('.posts li > a').nth(pointed).hover();
+        const shown = () =>
+          page.locator('.posts .view').evaluateAll((all) =>
+            all.flatMap((el, i) => (getComputedStyle(el).visibility === 'visible' ? [i] : [])),
+          );
+        await expect.poll(shown, { timeout: 15_000 }).toEqual([pointed]); // un moteur sans carte graphique est lent
+        await page.close();
+      }
+    });
+
     test(`${path} — en couleurs forcées, aucun texte n'est fondu dans son fond`, async ({ page }) => {
       await page.emulateMedia({ forcedColors: 'active' });
       await gotoStyled(page, path);
