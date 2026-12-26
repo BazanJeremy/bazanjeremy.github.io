@@ -418,6 +418,10 @@ label:active > .button {
 .top .paste i:first-child {
   transform: translate(0.06em, -0.026em) scale(1.06, 0.907);
 }
+.kana,
+.seal {
+  --kana: min(2.7cqw, (var(--cloth) * 0.5 - 66px) / 6);
+}
 .kana {
   position: absolute;
   top: 50px;
@@ -425,24 +429,28 @@ label:active > .button {
   white-space: nowrap;
   writing-mode: vertical-rl;
   color: var(--letters);
-  font: 800 min(2.7cqw, (var(--cloth) * 0.5 - 66px) / 6) / 1.25 var(--title);
+  font: 800 var(--kana) / 1.25 var(--title);
   /* A drawing: spaced like the rest of the page, it would run under the seal. */
   letter-spacing: 0 !important;
   line-height: 1.25 !important;
   transition: color 0.4s;
 }
+/* Under the second column, which is half as long: it never covers a letter. */
 .seal {
+  --side: min(46px, 2.7 * var(--kana));
   position: absolute;
-  right: calc(2.6cqw + min(3.4cqw, (var(--cloth) * 0.5 - 66px) / 4.8) - 5px);
+  right: calc(2.6cqw + 1.25 * var(--kana));
   bottom: 16px;
-  width: 46px;
-  height: 46px;
+  width: var(--side);
+  height: var(--side);
   display: grid;
   place-items: center;
   border-radius: 3px;
   background: #b9301a;
   color: #fff6e6;
-  font: 400 24px/1 var(--stencil);
+  font: 400 calc(0.52 * var(--side)) / 1 var(--stencil);
+  letter-spacing: 0 !important;
+  line-height: 1 !important;
   box-shadow: inset 0 0 0 3px #b9301a, inset 0 0 0 4.5px #fff6e6;
   mask: var(--cracks) 30px 80px/360px;
 }
@@ -1543,7 +1551,8 @@ li:nth-child(-n + 4) .lantern::before {
 .curtain .folds {
   position: absolute;
   inset: 0;
-  background-size: 240px, 100cqw 100svh;
+  /* As high as the curtain, which is higher than a low window. */
+  background-size: 240px, 100cqw max(100svh, 690px);
 }
 .valance,
 .drape {
@@ -1745,6 +1754,16 @@ li:nth-child(-n + 4) .lantern::before {
     min-height: 40px;
   }
 }
+/* The languages stay on the line of the menu, not on the cloth below. */
+@media (max-width: 410px) {
+  .menu {
+    padding: 0 10px;
+    font-size: 14px;
+  }
+  .menu::before {
+    content: none;
+  }
+}
 /* A phone on its side: no height left for the name in Japanese. */
 @media (max-height: 480px) {
   .kana {
@@ -1842,17 +1861,18 @@ li:nth-child(-n + 4) .lantern::before {
   .top .paste i:first-child {
     transform: translate(0.06em, -0.032em) scale(1.06, 1.16);
   }
+  .kana,
+  .seal {
+    --kana: min(3.7cqw, 26px);
+  }
   .kana {
     top: 34px;
     right: 1.2cqw;
-    font-size: min(3.7cqw, 26px);
   }
   .seal {
-    right: calc(1.2cqw + min(2.4cqw, 17px));
+    --side: min(30px, 2.2 * var(--kana));
+    right: calc(1.2cqw + 1.25 * var(--kana));
     bottom: 12px;
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
   }
   .surface {
     grid-template-columns: 1fr;

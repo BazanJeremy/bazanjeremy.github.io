@@ -535,6 +535,9 @@ main svg {
   border-top: 4px solid var(--chalk);
   transition: padding 0.2s, background 0.2s, color 0.2s;
 }
+.actions a:focus-visible {
+  outline-color: var(--sun);
+}
 .actions li:first-child a {
   padding: 4px 14px;
   border-color: var(--sun);
@@ -1091,7 +1094,8 @@ main svg {
 .journey {
   /* The map is 150 wide, for a screen of 100, and smaller when the screen is low. */
   --m: max(min(1vw, (100svh - 200px) / 42.5), 0.72vw);
-  min-height: max(min(100svh, 72 * var(--m)), 56.25 * var(--m));
+  /* On a phone on its side, higher than the window: the legend would cover a point. */
+  min-height: max(min(100svh, 72 * var(--m)), 56.25 * var(--m), min(500px, 80 * var(--m)));
   display: grid;
   grid-template-rows: auto 1fr auto;
   background: var(--chalk);
@@ -1161,6 +1165,12 @@ main svg {
   font-size: max(22px, 30 * var(--v));
   line-height: 1;
   white-space: nowrap;
+}
+/* "Fixed" would be counted from the map, which slides: the page would jump to it. */
+body:has(label:hover) .point input.visually-hidden:not(:focus-visible) {
+  position: absolute;
+  top: 9px;
+  left: 0;
 }
 /* The name of a point is below it, on the right: the route never goes there. */
 .point label {
@@ -1627,6 +1637,10 @@ main svg {
   .tool > input,
   .tool label {
     grid-area: calc(2 + var(--row)) / calc(1 + var(--column));
+  }
+  /* One row only: over several, its middle is far from its label. */
+  .tool > input {
+    grid-row-end: calc(3 + var(--row));
   }
   .tool label {
     min-height: 56px;

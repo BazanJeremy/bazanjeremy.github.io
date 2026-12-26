@@ -1579,7 +1579,8 @@ input:focus-visible ~ label {
   }
   /* The bug is at the bottom of the laptop. */
   .find-label.low:not(.right) {
-    top: var(--y);
+    /* In a low window the picture is cropped: below the labels of the top. */
+    top: max(var(--y), var(--crop-y) + 54px);
     translate: none;
   }
   /* The labels of the bottom pile up when the picture is cropped. */
