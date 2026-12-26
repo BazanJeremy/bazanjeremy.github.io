@@ -20,10 +20,13 @@ const FINGER = 44;
 const changedRing = async (pngs: string[]) => {
   const [before, after] = await Promise.all(
     pngs.map(async (png) => {
-      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
-      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const { naturalWidth: width, naturalHeight: height } = image;
+      const context = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d')!;
       context.drawImage(image, 0, 0);
-      return context.getImageData(0, 0, image.width, image.height);
+      return context.getImageData(0, 0, width, height);
     }),
   );
   const light = ({ data }: ImageData, i: number) =>

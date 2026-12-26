@@ -36,6 +36,7 @@ const moving = (page: Page) =>
 test.describe('Le mouvement, quand il est accepté', () => {
   for (const { path, world } of homes) {
     test(`${path} — chaque geste bouge, puis s'arrête`, async ({ page }) => {
+      test.slow(); // chaque geste jusqu'à sa vraie fin : dans le sport, la somme approche 26 s
       for (const state of homeStates[world].filter(({ boxes, still }) => boxes.length && !still)) {
         await gotoStyled(page, path);
         await expect.poll(() => moving(page), 'la page ne se calme pas à l\'ouverture').toBe(0);

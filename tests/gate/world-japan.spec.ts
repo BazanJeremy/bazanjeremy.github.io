@@ -76,6 +76,7 @@ test.describe('Japon', () => {
       });
 
       test(`${path} — chaque lanterne se lit en grand, au milieu de la ruelle (${input})`, async ({ page }) => {
+        test.slow(); // une lanterne par article : la durée monte avec eux
         await gotoStyled(page, path);
         const lanterns = page.locator('.lantern');
         const large = page.locator('.view').filter({ visible: true });

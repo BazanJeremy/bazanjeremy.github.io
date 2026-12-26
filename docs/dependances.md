@@ -48,11 +48,13 @@ pour octet, SVG compris (106 fichiers sur 106), donc tout écart restant vient d
 **Les noms attendus aujourd'hui sont dans `CLAUDE.md`, section « Vérification », et seulement
 là.** Ci-dessous, l'historique daté.
 
-**Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Depuis T69
-il y a **deux feuilles**, et chaque page n'en charge qu'une : `Home.xN9RKOgD.css`, **26 904
-octets**, pour l'accueil, et `BaseLayout.j7lQl9MQ.css`, **14 830 octets**, pour la veille.
-Tailwind ne scanne pas `src/worlds/` : seule une édition de `xray.css` déplace la première. La
-seconde s'appelait `posts.CpJd8AIa.css` (19 439 octets) jusqu'à T69 ; elle a perdu les règles de
+**Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Depuis T71
+il y a **six feuilles**, une par univers de l'accueil et celle de la veille, et chaque page n'en charge
+qu'une. Tailwind ne scanne pas `src/worlds/` : la feuille d'un univers ne bouge que si l'on édite son
+CSS, `base.css` ou `switch.css`, ces deux derniers les déplaçant toutes les cinq. Celle de Rayons X
+était `Home.xN9RKOgD.css` (26 904 octets) jusqu'à T71 : elle a gagné le bouton et les étiquettes du
+sac qui mènent aux autres univers. Celle de la veille n'a pas bougé : `BaseLayout.j7lQl9MQ.css`,
+**14 830 octets**. Elle s'appelait `posts.CpJd8AIa.css` (19 439 octets) jusqu'à T69, où elle a perdu les règles de
 l'ancien accueil. Une seule règle s'est ajoutée, morte, `.contents` (27 octets) : elle vient de
 « Declared contents » dans `en.json`, **isolé** en excluant ce seul fichier du scan.
 Avant : `DPDLS9i_` jusqu'à T27 — +81
