@@ -24,8 +24,8 @@ et ses mesures dans `docs/`. Y lire **une section à la fois**, seulement quand 
 Landing single-page **bilingue FR/EN**, vitrine externe des outils QA×IA de Jérémy Bazan
 (recherche CDI Suisse romande), déployée sur GitHub Pages. Ton : **moderne dans la forme,
 senior/sobre dans le fond**. Aucun contenu inventé — la copy vient du brief de Jérémy et vit
-dans `src/i18n/fr.json`. Exception, sous la clé `xray` : les phrases de l'accueil écrites par
-Claude en T69, toutes listées dans la PR pour que Jérémy les relise.
+dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `japan`, `sport` et
+`game` : les phrases des accueils écrites par Claude (T69, T71), toutes listées dans les PR.
 
 ## Décisions verrouillées (ne pas revenir dessus sans demander)
 
@@ -33,17 +33,19 @@ Claude en T69, toutes listées dans la PR pour que Jérémy les relise.
   `@astrojs/tailwind`, pas de `tailwind.config.*` (incompatibles Astro 7 — divergence assumée).
 - **i18n natif** : `fr` sur `/`, `en` sur `/en/` (`prefixDefaultLocale: false`). Toggle = liens
   purs, **0 JS client**. `@astrojs/sitemap` pour le sitemap.
-- **Deux mises en page (T69, choix de Jérémy du 25.12)** : l'accueil est un poste de contrôle
-  d'aéroport, « Rayons X », dans `src/worlds/xray/` (composants, `xray.css` sans Tailwind, images).
-  Les pages de veille gardent `BaseLayout` et la palette ci-dessous. Jérémy aime aussi quatre autres
-  univers vus en maquette (guitare **acoustique**, Japon, sport, jeu vidéo) et voudrait un bouton
-  pour passer de l'un à l'autre : **rien de cela n'est en ligne**.
+- **Cinq univers d'accueil (T69, T71, choix de Jérémy du 25.12)** : « Rayons X » sur `/` et `/en/`,
+  puis guitare **acoustique**, Japon, sport et jeu vidéo, chacun à son adresse
+  (`src/worlds/paths.json`), et un bouton pour passer de l'un à l'autre. Mêmes outils, articles et
+  faits partout. Un dossier par univers dans `src/worlds/`, chacun sa feuille, sans Tailwind. Les pages
+  de veille gardent `BaseLayout` et la palette ci-dessous. Pour les moteurs de recherche, la page
+  canonique des quatre variantes est l'accueil de leur langue ; elles ne sont pas au sitemap.
 - **Palette « Ardoise »**, pages de veille (tokens dans `@theme`, `src/styles/global.css`) :
   `bg #0d1117` · `surface #161b22` · `line #232a2f` · `fg #e6edf3` · `muted #8b949e` ·
   accent émeraude `#4cbf88` · `accent-strong #3ba873` · `on-accent #08130d`.
 - **Typo**, **auto-hébergée** (`public/fonts`, latin, 0 requête externe) : Inter + JetBrains Mono
-  pour la veille (~88 KB), Gasoek One + Martian Mono pour l'accueil (~59 KB, accord de Jérémy du
-  25.12). Chaque page précharge les deux siennes. Utilitaire d'échelle : `text-thesis`.
+  pour la veille (~88 KB) ; chaque univers a les siennes, plus celles du bouton, 71 à 106 KB (accord
+  de Jérémy du 25.12, licences dans `public/fonts/NOTICE.txt`). Une page ne charge que ses polices
+  et en précharge deux. Utilitaire d'échelle : `text-thesis`.
 - **CSS layering** : styles de base dans `@layer base`, helpers (`.wrap` `.section` `.prose`)
   dans `@layer components` — sinon les utilitaires Tailwind sont écrasés sur les `<a>`.
 - **Vocabulaire public (ligne rouge, 30.07.2026)** : les mots « portfolio », « P1 » à « P7 »,
@@ -63,24 +65,26 @@ Claude en T69, toutes listées dans la PR pour que Jérémy les relise.
 - **Pas de dépendance hors stack ci-dessus sans accord.** Pas d'emoji dans le contenu.
   Animations : CSS-only, toujours gated `prefers-reduced-motion`. Sur l'accueil, **un vrai geste
   déclenche chaque chose** — demande de Jérémy sur une maquette : « on ne fait rien et ça allume
-  direct c'est dommage ». Seule exception, mesurée : le premier outil passe au rayon une fois à
-  l'ouverture, plus bas que l'écran. Rester sobre : pas d'animation gratuite.
+  direct c'est dommage ». Exceptions, mesurées : l'outil déjà choisi joue son entrée une fois à
+  l'ouverture, plus bas que l'écran (Rayons X, sport) ; le coureur du sport et les lanternes du Japon
+  suivent le défilement. Rester sobre : pas d'animation gratuite.
   **Une animation pilotée par le défilement s'écrit en longhands, jamais avec le raccourci
   `animation`** (T27 — voir les gotchas ; `gate/animation-css.spec.ts` échoue sinon).
 
 ## État et points ouverts
 
-Historique des tâches (T1–T70, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
+Historique des tâches (T1–T71, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**Suite de tests, mesurée le 25.12 (T69)** : 1013 tests dans 9 projets, 1010 passés, 3 sautés, 0
-échec ; **ensemble bloquant : 457 sur 457**, celui que la CI applique. Les 3 sautés sont voulus (Tab
-n'atteint pas les liens dans WebKit). Le compte change avec chaque article : ce n'est pas un signal.
+**Suite de tests, mesurée le 26.12 (T71)** : 1982 tests dans 9 projets, 1960 passés, 21 sautés, 1
+rouge attendu (`prod-http`, jusqu'à la mise en ligne) ; **ensemble bloquant : 810 sur 810**, celui
+que la CI applique. Les sautés sont voulus (Tab n'atteint pas les liens dans WebKit ; Firefox
+n'anime pas les changements de page). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
 **Point ouvert au 25.12 (T69), décision de Jérémy** : aucun test ne surveille le contraste des textes
-de l'accueil qu'axe refuse de trancher (34 à 46 selon l'état). Mesurés une fois à la main : tous
-passent AA, à un pixel près. Rien à changer sans lui.
+des accueils qu'axe refuse de trancher (17 à 102 selon l'univers et l'état). Mesurés à la main dans les
+cinq : tous passent AA, à un pixel près. Rien à changer sans lui.
 
 **Point ouvert au 01.12 (T55), décision de Jérémy** : rien n'alerte sur un nocturne rouge (quinze
 nuits de suite en novembre, vues à l'œil). Regarder d'abord le réglage de notifications Actions du
@@ -138,25 +142,28 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- `npm run test:gate` : l'ensemble bloquant. `npm run test:e2e` : les 9 projets, production et sites
-  tiers compris. Un seul projet : `npx playwright test --project=gate-desktop`. Puis
-  `npm run test:report` pour le rapport. [Ce qu'elle couvre](docs/etat-qa.md#lancer-la-suite-et-ce-quelle-couvre)
+- `npm run test:gate` : l'ensemble bloquant (7 min ici, une dizaine en ligne). `npm run test:e2e` :
+  les 9 projets, production et sites tiers compris. Un seul projet :
+  `npx playwright test --project=gate-desktop`. Puis `npm run test:report` pour le rapport.
+  [Ce qu'elle couvre](docs/etat-qa.md#lancer-la-suite-et-ce-quelle-couvre)
 - Contre la production, après un déploiement ou un changement de spec qui lit du style :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
-  Attendus : `Home.xN9RKOgD.css` (accueil, 26 904 octets) et `BaseLayout.j7lQl9MQ.css` (veille,
-  14 830 octets). **C'est le seul endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas
-  forcément une régression : comparer les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la
-  taille seule. [Historique](docs/dependances.md#nom-des-feuilles-de-style)
+  Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
+  `Home.C8TESU1d.css` (38 578), `Guitar.CxxPUEN0.css` (41 056), `Japan.DKLWXuhD.css` (49 687),
+  `Sport.gnspsZI1.css` (42 146) et `Game.D5WguJHJ.css` (50 984) pour l'accueil. **C'est le seul
+  endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
+  les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
+  [Historique](docs/dependances.md#nom-des-feuilles-de-style)
 - **Bump de dépendance ou correctif de contenu** : comparer `dist/` au site en production, pas à
   l'œil. Le plus sûr est un clone en LF (`git clone -c core.autocrlf=false . <dossier>`), où `main`
   redonne la production octet pour octet ; ici, les fins de ligne Windows créent de faux écarts.
   [Méthode](docs/dependances.md#comparer-dist-à-la-production)
 - **Déjà automatisé, ne pas refaire à la main** : débordement à 375 px, vocabulaire banni, ancres,
   `translationSlug`, métadonnées, contrat des articles, 0 JS, 0 requête externe, règles WCAG A et AA
-  sur les 46 pages et chaque état de l'accueil. **Pas couvert** : le rendu visuel (regarder les images
-  à l'œil) et le contraste des textes posés sur des images. Un axe vert ne prouve pas que la page est
-  stylée.
+  sur les 54 pages et chaque état des cinq accueils. **Pas couvert** : le rendu visuel (regarder les
+  images à l'œil) et le contraste des textes posés sur des images. Un axe vert ne prouve pas que la
+  page est stylée.
 - Aperçu réel : `npm run preview` puis vérifs. **Les screenshots du browser pane plantent dans
   cet environnement** → vérifier via `javascript_tool` + `getComputedStyle` (couleurs, tailles),
   et via la prod (`curl` du CSS `/_astro/*.css`).
@@ -174,8 +181,10 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   propriété. [Détail](docs/pieges.md#sätteri-et-tabindex)
 - **`lightningcss` peut détruire une animation correcte** : longhands pour tout ce qui suit le
   défilement, et vérifier les octets servis, pas la source. [Détail](docs/pieges.md#minifieur-et-raccourci-animation)
-- **Avant de toucher à l'accueil « Rayons X », lire ses six points** : `cqh` compté zéro, saut de page
-  dans Safari, opacité, couleurs des dessins, clavier, contraste élevé. [Détail](docs/pieges.md#accueil-rayons-x)
+- **Avant de toucher à un univers de l'accueil, lire leurs pièges** : un geste relâché tôt, une fin
+  tenue par une animation, un lien qui grandit au survol, les hauteurs fixes, le contraste élevé, le
+  clavier. Un fichier commun changé se revérifie dans les cinq, **et dans une fenêtre basse**
+  (844 × 390). [Détail](docs/pieges.md#univers-de-laccueil)
 
 **Tests**
 
@@ -188,6 +197,9 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   --project=prod-http`. [Détail](docs/etat-qa.md#rouges-de-prod-http)
 - **Une spec qui lit du style ou qui clique passe par `gotoStyled`** : `domcontentloaded` n'attend pas
   la feuille de style. [Détail](docs/pieges.md#feuille-de-style-et-domcontentloaded)
+- **Un texte est plus large dans la CI (Linux) qu'ici**, jusqu'à un demi-pixel par lettre : ce qui
+  tient de justesse sous Windows échoue en ligne. Laisser de la marge.
+  [Détail](docs/pieges.md#univers-de-laccueil)
 - **Rapport Allure : toujours `npm run test:report`**, qui en retire un traceur Google ; jamais
   `allure awesome`, ni un enchaînement par `&&`. [Détail](docs/pieges.md#rapport-allure)
 

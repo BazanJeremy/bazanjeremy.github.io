@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (800 tests au 26.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (810 tests au 26.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 

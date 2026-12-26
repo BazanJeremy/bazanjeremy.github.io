@@ -11,12 +11,18 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 ## Dernier état mesuré
 
 **État de la suite QA au 26.12 (T71), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **1952 tests, 9 projets : 1930 passés, 21 sautés, 1 échoué**, lancés en lots
+Playwright 1.64.0** : **1982 tests, 9 projets : 1960 passés, 21 sautés, 1 échoué**, lancés en lots
 contre le serveur d'Astro, un serveur statique et la production. Le rouge était attendu : `prod-http`
-cherche en ligne les huit adresses que la PR ajoute, en 404 jusqu'à leur mise en ligne.
-**Ensemble bloquant : 800 tests, 800 passés, sortie 0** (vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
-celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **54 pages**. Il était de 457 la
-veille : quatre univers de plus à l'accueil, dans deux langues, chacun rejoué dans tous ses états.
+cherche en ligne les huit adresses que la PR ajoute, en 404 jusqu'à leur mise en ligne. Deux tests de
+WebKit ont été rejoués : l'un lisait une opacité une image trop tôt, corrigé ; l'autre a dépassé ses 90 s
+pendant que d'autres mesures occupaient la machine, et passe en 24 s environ le reste du temps.
+**Ensemble bloquant : 810 tests, 810 passés, sortie 0** (vrai serveur d'Astro), `a11y-axe` compris sur les
+**54 pages**. Il était de 457 la veille : quatre univers de plus à l'accueil, dans deux langues, chacun
+rejoué dans tous ses états.
+⚠️ **Vert ici ne veut pas dire vert en ligne.** Au premier envoi, le même ensemble (800 tests alors, 800
+passés sous Windows) a rougi 3 fois dans la CI, à raison : le même texte y est plus large, et deux défauts
+du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »). Corrigés, l'ensemble y est vert.
+C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
@@ -217,7 +223,7 @@ mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la su
 
 ## Lancer la suite, et ce qu'elle couvre
 
-- **`npm run test:e2e`** — 1952 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 1982 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
