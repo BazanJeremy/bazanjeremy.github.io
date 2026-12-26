@@ -147,10 +147,10 @@ All assets are self-hosted under `public/` — zero external requests at runtime
   `sharp` (present via Astro, not a declared dependency) using system fonts, and is run by
   hand: the build never calls it.
 - **`public/favicon.svg`** — site icon.
-- **`public/fonts/`** — latin subsets, self-hosted; a home page loads 71 to 106 KB of them
+- **`public/fonts/`** — latin subsets, self-hosted; a page only loads its own, 59 to 94 KB
   each: Inter + JetBrains Mono for the article pages, Gasoek One + Martian Mono for the
   scanner, and so on for the other worlds. Every home page also loads the five names of the
-  bar, 12 KB together. Licenses in `NOTICE.txt`.
+  bar, 12 KB together: 71 to 106 KB in all. Licenses in `NOTICE.txt`.
 - **`public/robots.txt`** — points crawlers to the sitemap.
 
 Design tokens live in `@theme` inside `src/styles/global.css` for the article pages (palette
