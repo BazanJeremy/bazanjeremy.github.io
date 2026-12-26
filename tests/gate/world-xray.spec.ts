@@ -67,8 +67,8 @@ test.describe('Rayons X', () => {
         for (const door of await doors.all()) await expect(door, 'ouverte avant le passage').toBeHidden();
 
         await act(page.locator('.hold'), page.locator('#scan'));
-        // Du grand écran au plus petit téléphone, où l'image est rognée et les étiquettes serrées.
-        for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [390, 844], [375, 667], [320, 568]]) {
+        // Du grand écran au plus petit téléphone, debout ou couché : l'image est rognée, les étiquettes serrées.
+        for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [740, 360], [640, 400], [390, 844], [375, 667], [320, 568]]) {
           await page.setViewportSize({ width, height });
           for (const [i, door] of (await doors.all()).entries()) {
             await expect(door).toBeVisible();
