@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { repoRoot } from './paths.ts';
-import type { Locale } from './pages.ts';
+import type { Locale, World } from './pages.ts';
 
 export interface NavItem {
   readonly id: string;
@@ -60,7 +60,39 @@ export interface Dictionary {
     readonly items: readonly { readonly label: string; readonly value: string; readonly href: string }[];
   };
   readonly footer: { readonly copyright: string };
-  /** L'accueil « rayons X » : les mots de ses gestes, et ce qu'ils révèlent. */
+  /** Ce que les univers de l'accueil partagent, dont le nom de chacun. */
+  readonly worlds: Record<'switch' | 'switch_low' | 'offer' | 'open_repo', string> & {
+    readonly names: Readonly<Record<World, string>>;
+  };
+  /** L'univers « Guitare » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly guitar: {
+    readonly opening: Record<'flat' | 'peg' | 'tuned', string>;
+    readonly tools: Record<'heading' | 'choose' | 'lead', string>;
+    readonly contact: Record<'lead' | 'strum' | 'found', string>;
+  };
+  /** L'univers « Japon » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly japan: {
+    readonly opening: Record<'dip' | 'again' | 'new' | 'raw' | 'dyed', string>;
+    readonly journey: Record<'start' | 'previous' | 'next' | 'last', string> & { readonly places: readonly string[] };
+    readonly contact: Record<'hold' | 'close' | 'card', string>;
+  };
+  /** L'univers « Sport » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly sport: {
+    readonly opening: Record<'hold' | 'hold_text' | 'tap' | 'tap_text' | 'holding' | 'held' | 'again', string>;
+    readonly tools: Record<'heading' | 'choose' | 'lead', string> & { readonly limbs: readonly string[] };
+    readonly posts: { readonly heading: string };
+    readonly journey: Record<'heading' | 'choose' | 'lead', string>;
+    readonly contact: Record<'heading' | 'hold' | 'tap' | 'release' | 'caught', string>;
+  };
+  /** L'univers « Jeu vidéo » : les mots de ses gestes, et ce qu'ils révèlent. */
+  readonly game: {
+    readonly opening: Record<'hold' | 'tap' | 'put_out' | 'checkpoint', string>;
+    readonly tools: Record<'heading' | 'lead' | 'won' | 'again', string>;
+    readonly contact: Record<'undecided' | 'yes' | 'no' | 'joined' | 'again', string> & {
+      readonly questions: readonly string[];
+    };
+  };
+  /** L'univers « Rayons X » : les mots de ses gestes, et ce qu'ils révèlent. */
   readonly xray: {
     readonly bag: Record<'hold' | 'verdict' | 'show_me' | 'found' | 'close', string> & {
       readonly objects: Readonly<Record<string, string>>;

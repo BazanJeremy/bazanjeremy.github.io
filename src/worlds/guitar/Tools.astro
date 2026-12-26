@@ -1,0 +1,65 @@
+---
+/** The tools: eight sound holes. Pick one: light comes in, and the label can be read. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+import Rosette from './Rosette.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, tools } = await getContent(lang);
+const copy = t.guitar.tools;
+---
+
+<section id={t.portfolio.id} class="tools">
+  <i class="scenery spruce" aria-hidden="true"></i>
+  <h2>{copy.heading}</h2>
+  <fieldset class="rosettes">
+    <legend class="visually-hidden">{copy.choose}</legend>
+    {
+      tools.map(({ id, name }) => (
+        <div>
+          <input class="visually-hidden" type="radio" name="rosette" id={id} />
+          <label for={id}>
+            <Rosette tool={name} inner={60} outer={97}>
+              <circle class="dark" r="59.5" />
+              <circle class="lit" r="59.5" fill="url(#day)" />
+            </Rosette>
+            <span>{name}</span>
+          </label>
+        </div>
+      ))
+    }
+  </fieldset>
+  <div class="hole" aria-live="polite">
+    <i class="inside" aria-hidden="true"></i>
+    {
+      tools.map(({ name }) => (
+        <div class="ring" aria-hidden="true">
+          <Rosette tool={name} inner={82} outer={98} />
+        </div>
+      ))
+    }
+    <p class="lead">{copy.lead}</p>
+    <div class="paper">
+      {
+        tools.map(({ name, description, url, family }, i) => (
+          <article class="tool">
+            <p class="family">
+              <span aria-hidden="true">N° {i + 1}</span> {family}
+            </p>
+            <h3>{name}</h3>
+            <p>{description}</p>
+            <a class="button" href={url} target="_blank" rel="noopener noreferrer">
+              {t.worlds.open_repo}
+              <span class="visually-hidden">{name}</span>
+            </a>
+          </article>
+        ))
+      }
+      <p class="maker" aria-hidden="true">{t.hero.name}</p>
+    </div>
+  </div>
+</section>

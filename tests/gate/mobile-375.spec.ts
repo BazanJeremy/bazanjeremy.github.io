@@ -94,8 +94,11 @@ test.describe('Mobile 375px', () => {
           const text = node.textContent?.trim();
           if (!text) continue;
           const el = node.parentElement;
-          // Le décor est exclu : il déborde volontairement et est rogné.
-          if (!el || el.closest('[aria-hidden="true"]')) continue;
+          // Le décor est exclu : il déborde volontairement et est rogné. Un texte
+          // réservé aux lecteurs d'écran aussi, ou caché en attendant son geste : ni l'un
+          // ni l'autre n'est peint. Une fois montré, `home-content` vérifie sa place.
+          if (!el || el.closest('[aria-hidden="true"], .visually-hidden')) continue;
+          if (!el.checkVisibility({ visibilityProperty: true })) continue;
 
           // Un texte dans un scrollport horizontal est ATTEIGNABLE en
           // défilant : son dépassement est la définition du scrollport, pas un
@@ -194,13 +197,13 @@ test.describe('Mobile 375px', () => {
     }
   });
 
-  for (const { path } of homes) {
+  for (const { path, world } of homes) {
     test(`${path} — chaque geste révèle un texte lisible, sans déborder`, async ({ page }) => {
       // Mesuré le 25.12 : sur Chrome et à cette largeur, la réponse derrière la
       // porte s'écrivait en taille 0, son unité `cqh` valant zéro quand la hauteur
       // de sa zone ne vient que d'un `min-height`. Rien ne débordait, le lien
       // marchait, et la phrase n'existait pas.
-      for (const state of homeStates) {
+      for (const state of homeStates[world]) {
         await gotoStyled(page, path);
         await putHomeIn(page, state);
         const { width, tiny } = await page.evaluate(() => ({

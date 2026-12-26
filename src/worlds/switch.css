@@ -1,0 +1,307 @@
+/* -------------------------------------------------------------------------- */
+/* The switch between the worlds: a swatch of each one, at the top and at the  */
+/* bottom of every home page. A click unrolls the swatch down the screen, then */
+/* opens it wide: the browser animates the change of page, without a script.   */
+/* Where it cannot, the page simply changes.                                   */
+/*                                                                            */
+/* `World.astro` gives the number of worlds and the rank of this one; each     */
+/* world gives the colour of its frame and its own pace.                       */
+/* -------------------------------------------------------------------------- */
+
+/* Each name in the letters of its world: only the ones it needs, 1 to 4 KB. */
+@font-face {
+  font-family: "Switch X-ray";
+  font-display: swap;
+  src: url("/fonts/switch-xray.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switch Guitar";
+  font-display: swap;
+  src: url("/fonts/switch-guitar.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switch Japan";
+  font-display: swap;
+  src: url("/fonts/switch-japan.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switch Sport";
+  font-display: swap;
+  src: url("/fonts/switch-sport.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Switch Game";
+  font-display: swap;
+  src: url("/fonts/switch-game.woff2") format("woff2");
+}
+
+:root {
+  --band: 48px;
+  --band-text: 0px;
+  --swatch: calc((100vw - var(--band-text)) / var(--worlds));
+  --swatch-left: calc(var(--band-text) + var(--world) * var(--swatch));
+}
+
+.worlds {
+  position: relative;
+  z-index: 80;
+  display: flex;
+  height: var(--band);
+  background: #0d1117;
+  color: #fff;
+}
+.worlds ul {
+  flex: 1;
+  display: flex;
+  height: 100%;
+}
+.worlds.low ul {
+  align-items: flex-end;
+}
+.worlds li {
+  flex: 1 1 0;
+}
+.worlds-text {
+  display: none;
+}
+/* A name too long for its swatch, on a small phone or in spaced letters, takes */
+/* two lines: the swatch then grows over the page, and nothing is cut.         */
+.worlds a {
+  position: relative;
+  min-height: var(--band);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: #222 center / cover no-repeat;
+  transition: min-height 0.24s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.worlds a span {
+  position: relative;
+  isolation: isolate;
+}
+.worlds a:not([aria-current]) {
+  background-color: #b4b4b4;
+  background-blend-mode: multiply;
+}
+/* The current one hangs a little lower than the others, in its frame. */
+.worlds a[aria-current] {
+  min-height: calc(var(--band) + 10px);
+  z-index: 2;
+  box-shadow:
+    inset 4px 0 var(--frame),
+    inset -4px 0 var(--frame),
+    inset 0 -4px var(--frame),
+    0 6px 14px #0006;
+}
+.worlds.low a[aria-current] {
+  box-shadow:
+    inset 4px 0 var(--frame),
+    inset -4px 0 var(--frame),
+    inset 0 4px var(--frame);
+}
+/* The ring is over the name, which can be as large as its swatch. */
+.worlds a:focus-visible {
+  outline: none;
+  z-index: 4;
+}
+.worlds a:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid #fff;
+  outline: 3px solid #0d1117;
+  outline-offset: -6px;
+}
+/* The current one has a light frame already: there, the dark line is outside. */
+.worlds a[aria-current]:focus-visible::after {
+  border-color: #0d1117;
+  outline-color: #fff;
+}
+@media (hover: hover) {
+  .worlds a:not([aria-current]):hover {
+    min-height: calc(var(--band) + 18px);
+    z-index: 3;
+    background-color: #fff;
+    box-shadow: 0 8px 18px #0008;
+  }
+}
+.worlds a:not([aria-current]):active {
+  min-height: calc(var(--band) + 34px);
+  z-index: 3;
+  background-color: #fff;
+  transition-duration: 0.12s;
+}
+
+.worlds .world-xray {
+  background-image: url("./images/xray.webp");
+  color: #141d4d;
+  font: 800 clamp(11px, 3.05vw, 15px) / 1 "Switch X-ray", monospace;
+}
+.worlds .world-xray span {
+  padding: 6px clamp(2px, 1.2vw, 8px);
+  background: #fff;
+}
+.worlds .world-guitar {
+  background-image: url("./images/guitar.webp");
+  color: #fff3da;
+  font: 400 clamp(21px, 5.6vw, 27px) / 1.24 "Switch Guitar", sans-serif;
+  letter-spacing: 0.02em;
+}
+.worlds .world-guitar span {
+  padding: 0 clamp(3px, 1.6vw, 12px) 1px;
+  background: #180806;
+}
+.worlds .world-japan {
+  background-image: url("./images/japan.webp");
+  color: #fff;
+  font: 400 clamp(16px, 4.4vw, 21px) / 1 "Switch Japan", serif;
+}
+.worlds .world-japan span {
+  padding: 5px clamp(3px, 1.8vw, 10px) 6px;
+  background: #c5351d;
+}
+.worlds .world-sport {
+  background-image: url("./images/sport.webp");
+  color: #0b1620;
+  font: italic 800 clamp(21px, 5.7vw, 27px) / 1.2 "Switch Sport", sans-serif;
+}
+.worlds .world-sport span {
+  padding: 0 clamp(9px, 3.2vw, 15px);
+  background: #ffd36b;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.worlds .world-game {
+  background-image: url("./images/game.webp");
+  image-rendering: pixelated;
+  color: #e9dfc7;
+  font: 400 clamp(15px, 4.8vw, 22px) / 1 "Switch Game", monospace;
+}
+.worlds .world-game span {
+  padding: 3px clamp(2px, 1.4vw, 7px) 5px;
+  background: #0f0b14;
+  box-shadow:
+    0 0 0 2px #0f0b14,
+    0 0 0 4px #b8a98f;
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --band-text: 172px;
+  }
+  .worlds-text {
+    flex: none;
+    width: var(--band-text);
+    display: grid;
+    place-items: center;
+    font: 600 14px/1 system-ui, sans-serif;
+  }
+}
+
+/* High contrast removes the shadows: the frame of the current one with them. */
+@media (forced-colors: active) {
+  .worlds a[aria-current] {
+    outline: 4px solid Highlight;
+    outline-offset: -4px;
+  }
+}
+@media print {
+  .worlds {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* The change of page: `World.astro` turns it on, from the head of the page    */
+/* -------------------------------------------------------------------------- */
+/* An element of the new page alone is what draws the frame around it. */
+.worlds-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  view-transition-name: worlds-frame;
+}
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+::view-transition-old(root) {
+  mix-blend-mode: normal;
+  animation: fade-behind var(--unroll) both;
+}
+/* Down in the first 46% of the time, then wide: each half has its own pace. */
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-name: unroll-down, unroll-wide;
+}
+::view-transition-group(worlds-frame) {
+  z-index: 2;
+  left: 0;
+  top: -7px;
+  transform: none;
+  box-sizing: border-box;
+  border: 7px solid var(--frame);
+  box-shadow: 0 26px 80px 12px #000c;
+  animation-name: frame-down, frame-wide;
+}
+::view-transition-new(root),
+::view-transition-group(worlds-frame) {
+  animation-duration: calc(0.46 * var(--unroll)), calc(0.54 * var(--unroll));
+  animation-delay: 0s, calc(0.46 * var(--unroll));
+  animation-timing-function: var(--unroll-down), var(--unroll-wide);
+  animation-fill-mode: both, forwards;
+}
+::view-transition-old(worlds-frame),
+::view-transition-new(worlds-frame) {
+  display: none;
+}
+
+@keyframes fade-behind {
+  to {
+    filter: brightness(0.5);
+  }
+}
+@keyframes unroll-down {
+  from {
+    clip-path: inset(0 calc(100vw - var(--swatch-left) - var(--swatch)) calc(100% - var(--band)) var(--swatch-left));
+  }
+  to {
+    clip-path: inset(0 calc(100vw - var(--swatch-left) - var(--swatch)) 0 var(--swatch-left));
+  }
+}
+@keyframes unroll-wide {
+  from {
+    clip-path: inset(0 calc(100vw - var(--swatch-left) - var(--swatch)) 0 var(--swatch-left));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes frame-down {
+  from {
+    left: calc(var(--swatch-left) - 7px);
+    width: calc(var(--swatch) + 14px);
+    height: calc(var(--band) + 14px);
+  }
+  to {
+    left: calc(var(--swatch-left) - 7px);
+    width: calc(var(--swatch) + 14px);
+    height: calc(100% + 14px);
+  }
+}
+@keyframes frame-wide {
+  from {
+    left: calc(var(--swatch-left) - 7px);
+    width: calc(var(--swatch) + 14px);
+    height: calc(100% + 14px);
+  }
+  to {
+    left: -7px;
+    width: calc(100% + 14px);
+    height: calc(100% + 14px);
+  }
+}

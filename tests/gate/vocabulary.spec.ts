@@ -26,7 +26,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homes } from '../fixtures/home.ts';
-import { dict } from '../fixtures/i18n.ts';
+import { repos } from '../fixtures/i18n.ts';
 import { pages } from '../fixtures/pages.ts';
 import { repoRoot } from '../fixtures/paths.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
@@ -53,13 +53,14 @@ test.describe('Vocabulaire public — ligne rouge', () => {
     });
   }
 
-  for (const { path } of homes) {
+  for (const { path, lang } of homes) {
     test(`aucun mot banni dans ce que ${path} garde masqué`, async ({ page }) => {
       // `innerText`, plus haut, ne rend que ce qui est affiché.
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const all = (await page.locator('body').textContent()) ?? '';
+      // Dans chaque univers, le dernier outil n'est écrit qu'une fois choisi.
       expect(all, 'le texte masqué manque : le contrôle serait vide').toContain(
-        dict[path === '/' ? 'fr' : 'en'].xray.contact.looking,
+        repos(lang).at(-1)?.description,
       );
       const findings = scan(all, `${path} body.textContent`);
       expect(findings, findings.length ? `Vocabulaire banni :\n\n${formatFindings(findings)}` : '').toEqual([]);

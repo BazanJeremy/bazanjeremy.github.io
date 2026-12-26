@@ -2,6 +2,7 @@
 /** Every article is a piece of luggage: the one pointed at goes on the screen. */
 import { useTranslations, type Locale } from '../../i18n/utils';
 import { getPosts } from '../../posts';
+import { typeset } from '../content';
 
 interface Props {
   lang: Locale;
@@ -28,7 +29,7 @@ const df = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyl
           <li>
             <a href={`${base}/blog/${data.slug}`}>
               <img src={xray} alt="" loading="lazy" />
-              <b>{data.title}</b>
+              <b>{typeset(data.title)}</b>
             </a>
             {/* What the screen shows is the article itself, one click away. */}
             <div class="view" aria-hidden="true">
@@ -38,8 +39,8 @@ const df = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyl
                 <p class="view-day">
                   {df.format(data.date)} · {data.tag}
                 </p>
-                <p class="view-title">{data.title}</p>
-                <p class="view-text">{data.excerpt}</p>
+                <p class="view-title">{typeset(data.title)}</p>
+                <p class="view-text">{typeset(data.excerpt)}</p>
               </div>
             </div>
           </li>

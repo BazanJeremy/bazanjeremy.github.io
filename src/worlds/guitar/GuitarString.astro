@@ -1,0 +1,24 @@
+---
+/** A string: its shadow, its blur, its core, its winding and its reflection. */
+import { blur, wave } from './neck';
+
+interface Props {
+  length: number;
+  /** How far it bends. */
+  height: number;
+  /** Where the finger holds it. */
+  from?: number;
+  /** The three low strings are wound with bronze. */
+  wound: boolean;
+}
+
+const { length, height, from, wound } = Astro.props;
+const line = wave(length, height, from);
+---
+
+<g transform="translate(0 9)"><path class="shadow" d={line}></path><path class="shadow near" d={line}></path></g>
+<path class="blur" d={blur(length, height, from)} fill="url(#blur)"></path>
+<path class="edge" d={line}></path>
+<path class:list={['core', { wound }]} d={line}></path>
+{wound && <path class="winding" d={line} />}
+<path class:list={['shine', { wound }]} d={line}></path>

@@ -1,0 +1,34 @@
+---
+/** The switch between the worlds of the home page: a swatch of each one. */
+import { useTranslations, type Locale } from '../i18n/utils';
+import type { WorldId } from './content';
+import paths from './paths.json';
+
+interface Props {
+  lang: Locale;
+  world: WorldId;
+  /** The second one, at the bottom of the page. */
+  low?: boolean;
+}
+
+const { lang, world, low = false } = Astro.props;
+const copy = useTranslations(lang).worlds;
+const ids = Object.keys(paths) as WorldId[];
+---
+
+<nav class:list={['worlds', { low }]} aria-label={low ? copy.switch_low : copy.switch}>
+  {/* What the next page unrolls from, when a browser animates the change of page. */}
+  {!low && <i class="worlds-frame" aria-hidden="true" />}
+  <span class="worlds-text" aria-hidden="true">{copy.switch}</span>
+  <ul>
+    {
+      ids.map((id) => (
+        <li>
+          <a class={`world-${id}`} href={paths[id][lang]} aria-current={id === world ? 'page' : undefined}>
+            <span>{copy.names[id]}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

@@ -31,16 +31,16 @@
     "id": "preuves",
     "items": [
       {
-        "value": "100 % des user stories",
+        "value": "100 % des user stories",
         "text": "Évaluées sur leurs risques dès le cadrage, à chaque sprint, avec un agent de relecture — avant la première ligne de code."
       },
       {
         "value": "8 outils open source",
-        "text": "Sept frameworks de test — plus de 1 100 tests cumulés — et un plugin pour agents de code. Exécution locale, fallback déterministe systématique, aucune clé API externe requise."
+        "text": "Sept frameworks de test — plus de 1 100 tests cumulés — et un plugin pour agents de code. Exécution locale, fallback déterministe systématique, aucune clé API externe requise."
       },
       {
         "value": "8 agents IA",
-        "text": "Conçus pour les chefs de projet, les PO, les QA et les développeurs : génération de cas de test, vérification des DOR, optimisation de scripts, documentation QA."
+        "text": "Conçus pour les chefs de projet, les PO, les QA et les développeurs\u00a0: génération de cas de test, vérification des DOR, optimisation de scripts, documentation QA."
       }
     ]
   },
@@ -102,7 +102,7 @@
         "repos": [
           {
             "name": "claude-qa-toolkit",
-            "description": "Trois disciplines QA installées dans un agent de code : clôture de session, triage déterministe des tests flaky, plan de test dérivé d'une user story. Aucun service externe, aucune clé API.",
+            "description": "Trois disciplines QA installées dans un agent de code\u00a0: clôture de session, triage déterministe des tests flaky, plan de test dérivé d'une user story. Aucun service externe, aucune clé API.",
             "url": "https://github.com/BazanJeremy/claude-qa-toolkit"
           }
         ]
@@ -125,7 +125,7 @@
     "newer": "← Plus récents",
     "older": "Plus anciens →",
     "empty": "Les premières notes arrivent bientôt.",
-    "index_description": "Notes et analyses QA × IA de Jérémy Bazan : fiabilité des tests, LLM, agents, MCP."
+    "index_description": "Notes et analyses QA × IA de Jérémy Bazan\u00a0: fiabilité des tests, LLM, agents, MCP."
   },
   "stack": {
     "id": "stack",
@@ -147,7 +147,7 @@
       },
       {
         "label": "Aujourd'hui",
-        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre : web, mobile, embarqué."
+        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre\u00a0: web, mobile, embarqué."
       },
       {
         "label": "Mobilité",
@@ -177,7 +177,6 @@
   },
   "xray": {
     "bag": {
-      "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
       "hold": "Maintenez pour avancer le tapis",
       "tap": "Touchez pour avancer le tapis",
       "verdict": "7 objets reconnus. Rien à signaler.",
@@ -199,7 +198,6 @@
     "tools": {
       "heading": "Huit outils, vus de l'intérieur.",
       "lead": "Choisissez un bac, il passe au scanner.",
-      "open_repo": "Ouvrir le dépôt",
       "notes": {
         "EvalForge": ["juge sous calibration", "checks déterministes non compensables", "Cohen's kappa"],
         "testscribe": [
@@ -246,6 +244,170 @@
       "looking": "Je cherche un CDI en Suisse romande, Vaud en priorité.",
       "write": "Écrivez-moi.",
       "back": "Revenir aux deux files"
+    }
+  },
+  "worlds": {
+    "switch": "Changer d'univers",
+    "switch_low": "Changer d'univers, en bas de page",
+    "names": {
+      "xray": "Rayons X",
+      "guitar": "Guitare",
+      "japan": "Japon",
+      "sport": "Sport",
+      "game": "Jeu vidéo"
+    },
+    "offer": "Ouvert à un CDI en Suisse romande, Vaud en priorité.",
+    "open_repo": "Ouvrir le dépôt"
+  },
+  "game": {
+    "opening": {
+      "start": "Commencer par",
+      "hold": "Maintenez pour allumer le feu",
+      "tap": "Touchez pour allumer le feu",
+      "put_out": "Éteindre le feu",
+      "checkpoint": "Point de contrôle atteint."
+    },
+    "tools": {
+      "heading": "Huit outils",
+      "bug": "Le Bug non reproductible",
+      "lead": "Il apparaît quand personne ne regarde. Huit outils l'attendent\u00a0: choisissez celui qui frappe.",
+      "won": "Reproduit.",
+      "won_text": "Un bug qu'on sait reproduire est à moitié corrigé.",
+      "again": "Recommencer"
+    },
+    "posts": { "heading": "Le grimoire" },
+    "journey": {
+      "heading": "La route",
+      "lead": "Trois feux à allumer sur la carte.",
+      "class": "Classe",
+      "oath": "Serment",
+      "feats": "Hauts faits",
+      "gear": "Équipement"
+    },
+    "contact": {
+      "heading": "Jérémy peut rejoindre votre équipe.",
+      "questions": [
+        "L'accueillir\u00a0?",
+        "Vraiment\u00a0? Il insiste poliment. L'accueillir\u00a0?",
+        "Il a déjà fait son sac. L'accueillir\u00a0?",
+        "Bon. On va simplifier la question. L'accueillir\u00a0?"
+      ],
+      "undecided": "Pas encore répondu",
+      "yes": "Oui",
+      "no": "Non",
+      "joined": "Jérémy a rejoint l'équipe\u00a0!",
+      "tell": "Reste à le prévenir.",
+      "again": "Reposer la question"
+    }
+  },
+  "guitar": {
+    "opening": {
+      "flat": "La corde de sol sonne faux.",
+      "hold": "Maintenez la mécanique, puis relâchez.",
+      "tap": "Touchez la mécanique.",
+      "peg": "Accorder la corde de sol",
+      "tuned": "L'accordeur mesure. L'oreille tranche.",
+      "play": "Passez sur les cordes, elles répondent.",
+      "touch": "Touchez les cordes, elles répondent."
+    },
+    "tools": {
+      "heading": "Outils\u00a0: huit rosaces",
+      "choose": "Choisir une rosace",
+      "lead": "Il fait noir dans la caisse. Choisissez une rosace\u00a0: la lumière entre."
+    },
+    "posts": { "heading": "Veille\u00a0: la setlist" },
+    "journey": {
+      "heading": "Parcours\u00a0: couplet, refrain, pont",
+      "hold": "Maintenez pour jouer",
+      "tap": "Touchez pour jouer",
+      "parts": ["Couplet", "Refrain", "Pont"]
+    },
+    "contact": {
+      "heading": "Trouvons un accord.",
+      "lead": "Ré majeur\u00a0: trois doigts, trois adresses.",
+      "hold": "Maintenez le médiator, puis relâchez.",
+      "tap": "Touchez le médiator.",
+      "strum": "Gratter l'accord",
+      "found": "Accord trouvé. Écrivez-moi."
+    }
+  },
+  "japan": {
+    "opening": {
+      "dip": "Maintenez pour plonger la toile",
+      "dip_tap": "Touchez pour plonger la toile",
+      "again": "Maintenez pour un bain de plus",
+      "again_tap": "Touchez pour un bain de plus",
+      "new": "Reprendre une toile neuve",
+      "raw": "Mon nom est protégé par la pâte de riz.",
+      "dyed": ", qui se lit «\u00a0ai\u00a0»\u00a0: indigo."
+    },
+    "tools": {
+      "heading": "Huit pans, huit blasons.",
+      "choose": "Choisir un pan",
+      "lead": "Poussez un pan\u00a0: l'outil est derrière."
+    },
+    "posts": {
+      "heading": "La ruelle, un soir de veille.",
+      "lead": "Un article, une lanterne.",
+      "hover": "Survolez-en une."
+    },
+    "journey": {
+      "heading": "Prochain arrêt\u00a0: la Suisse romande.",
+      "choose": "Choisir une gare",
+      "start": "Départ",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "last": "Terminus",
+      "places": ["Au loin, Tokyo", "Au loin, Osaka", "et la cascade de Nachi", "Au loin, Okinawa"]
+    },
+    "contact": {
+      "heading": "C'est ouvert.",
+      "hold": "Maintenez pour écarter la toile",
+      "tap": "Touchez pour écarter la toile",
+      "close": "Refermer la toile",
+      "open": "ouvert",
+      "card": "Voici ma carte, à deux mains."
+    }
+  },
+  "sport": {
+    "opening": {
+      "hold": "Maintenez.",
+      "hold_text": "Il tient tant que vous tenez.",
+      "tap": "Touchez.",
+      "tap_text": "Il monte.",
+      "holding": "Tenez.",
+      "held": "Tenir la charge, c'est aussi mon métier.",
+      "again": "Recommencer"
+    },
+    "tools": {
+      "heading": "Huit membres, huit outils",
+      "choose": "Choisir un membre",
+      "lead": "Choisissez un membre\u00a0: il frappe.",
+      "limbs": [
+        "Poing avant",
+        "Poing arrière",
+        "Coude avant",
+        "Coude arrière",
+        "Genou avant",
+        "Genou arrière",
+        "Tibia avant",
+        "Tibia arrière"
+      ]
+    },
+    "posts": {
+      "heading": "Veille\u00a0: un article, un sommet"
+    },
+    "journey": {
+      "heading": "L'itinéraire",
+      "choose": "Choisir un point de l'itinéraire",
+      "lead": "Avancez d'un point à l'autre."
+    },
+    "contact": {
+      "heading": "Tendez-moi la perche.",
+      "hold": "Maintenez\u00a0: elle descend.",
+      "tap": "Touchez\u00a0: elle descend.",
+      "release": "Relâchez.",
+      "caught": "Je ne la lâche plus. Écrivez-moi."
     }
   },
   "footer": {

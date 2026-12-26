@@ -44,13 +44,14 @@ test.describe('Métadonnées SEO et Open Graph', () => {
       // `lang` de la racine, cohérent avec le chemin.
       await expect(page.locator('html')).toHaveAttribute('lang', p.lang);
 
-      // Canonical : absolue, bon domaine, slash final, et égale à og:url.
+      // Canonical : absolue, bon domaine, slash final. Un univers de l'accueil donne
+      // l'adresse de l'accueil de sa langue : ce sont cinq mises en scène d'un même contenu.
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical, 'canonical absente').toBeTruthy();
-      expect(canonical).toBe(`${SITE}${p.path}`);
+      expect(canonical).toBe(`${SITE}${p.canonical ?? p.path}`);
 
-      const ogUrl = await meta(page, 'meta[property="og:url"]');
-      expect(ogUrl, 'og:url doit égaler la canonical').toBe(canonical);
+      // og:url, elle, est toujours la page partagée : qui partage un univers y ramène.
+      expect(await meta(page, 'meta[property="og:url"]')).toBe(`${SITE}${p.path}`);
 
       // Image OG : celle de l'article s'il a un dessin, sinon la carte de la
       // locale. Dans les deux cas, le texte est incrusté dans le PNG.
@@ -122,7 +123,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
     });
   }
 
-  test('les titres sont uniques sur les 26 pages', async ({ page }) => {
+  test('les titres sont uniques sur toutes les pages', async ({ page }) => {
     // Deux pages au même titre, et un moteur en choisit une : l'autre
     // disparaît des résultats sans que rien ne le signale.
     const byTitle = new Map<string, string[]>();
@@ -141,13 +142,14 @@ test.describe('Métadonnées SEO et Open Graph', () => {
   test('les trois hreflang sont présents et cohérents', async ({ page }) => {
     // Le détail du chaînage est couvert par `i18n-toggle`. Ici on vérifie
     // seulement que les trois balises existent partout : une seule manquante
-    // et le signal de langue devient ambigu pour les moteurs.
+    // et le signal de langue devient ambigu pour les moteurs. Une page qui donne une
+    // autre adresse que la sienne n'en porte aucune : elles la proposeraient à l'index.
     const incomplete: string[] = [];
     for (const p of pages) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       for (const h of ['fr', 'en', 'x-default']) {
         const n = await page.locator(`link[rel="alternate"][hreflang="${h}"]`).count();
-        if (n !== 1) incomplete.push(`${p.path} : ${n} balise(s) hreflang="${h}"`);
+        if (n !== (p.canonical ? 0 : 1)) incomplete.push(`${p.path} : ${n} balise(s) hreflang="${h}"`);
       }
     }
     expect(incomplete, incomplete.length ? `hreflang incomplets :\n  ${incomplete.join('\n  ')}` : '')

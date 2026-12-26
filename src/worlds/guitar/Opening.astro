@@ -1,0 +1,100 @@
+---
+/** Opening: the name on six strings. One is out of tune: hold its peg. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import Neck from './Neck.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.guitar.opening;
+
+const name = t.hero.name.toUpperCase();
+/** The marks of the dial, five degrees apart. */
+const marks = Array.from({ length: 21 }, (_, i) => i - 10);
+---
+
+<section id={t.hero.id} class="opening">
+  {['wood', 'shade', 'glow'].map((part) => <i class={`scenery ${part}`} aria-hidden="true" />)}
+  {/* The visible name is a drawing. */}
+  <h1><span class="visually-hidden">{t.hero.name}</span></h1>
+  <div class="neck">
+    <Neck id="wide" width={1440} height={540} top={86} gap={75} margin={30} words={[name]} scale={3000} pick={0.84} />
+    <Neck
+      id="narrow"
+      width={390}
+      height={400}
+      top={46}
+      gap={58}
+      margin={16}
+      words={name.split(' ')}
+      scale={900}
+      pick={0.46}
+    />
+    {/* Toys for the hand: a string that is touched rings. Nothing is said by them alone. */}
+    <div class="plucks" aria-hidden="true">
+      {
+        [1, 2, 3, 4, 5, 6].map((n) => (
+          <Fragment>
+            <input class="visually-hidden" type="checkbox" id={`pluck-${n}`} tabindex="-1" />
+            <label class="pluck" for={`pluck-${n}`} style={`--n:${n - 1}`} />
+          </Fragment>
+        ))
+      }
+      <label class="pluck pull" for="tune" style="--n:2"></label>
+    </div>
+  </div>
+  <i class="scenery veil" aria-hidden="true"></i>
+  <i class="scenery gleam" aria-hidden="true"></i>
+  <div class="bottom">
+    <div class="who">
+      <p class="signature" aria-hidden="true">{t.hero.name}</p>
+      <p class="job">{t.hero.title}</p>
+      <p class="offer">{t.worlds.offer}</p>
+      <ul class="actions">
+        <li><a class="button" href={t.hero.cta_primary.href}>{t.hero.cta_primary.label}</a></li>
+        <li><a class="button plain" href={t.hero.cta_secondary.href}>{t.hero.cta_secondary.label}</a></li>
+      </ul>
+    </div>
+    <div class="pitch">
+      <p class="thesis">{t.hero.thesis}</p>
+      <p>{t.hero.pitch}</p>
+    </div>
+    <div class="tuner">
+      <div class="hint" aria-live="polite">
+        <p class="before">
+          <b>{copy.flat}</b>
+          <span class="if-mouse">{copy.hold}</span>
+          <span class="if-touch">{copy.tap}</span>
+        </p>
+        <p class="after">
+          <b>{copy.tuned}</b>
+          <span class="if-mouse">{copy.play}</span>
+          <span class="if-touch">{copy.touch}</span>
+        </p>
+      </div>
+      {/* The string is a second label, for the hand: this one gives the name. */}
+      <input class="visually-hidden" type="checkbox" id="tune" aria-labelledby="peg" />
+      <label class="peg" id="peg" for="tune">
+        <span class="visually-hidden">{copy.peg}</span>
+        <svg class="dial" viewBox="-120 -120 240 240" aria-hidden="true">
+          {
+            marks.map((mark) => (
+              <path
+                class:list={{ zero: mark === 0 }}
+                d={`M0 -${mark === 0 ? 118 : mark % 5 ? 111 : 115}V-104`}
+                transform={`rotate(${mark * 5})`}
+              />
+            ))
+          }
+          <path class="needle" d="M-4 -98L0 -119L4 -98Z"></path>
+        </svg>
+        <i class="rim"></i>
+        <i class="screw"><i></i></i>
+        <i class="reflection"></i>
+      </label>
+    </div>
+  </div>
+</section>

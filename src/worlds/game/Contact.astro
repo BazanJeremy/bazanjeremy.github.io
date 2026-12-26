@@ -1,0 +1,84 @@
+---
+/** Contact: Jérémy waits at the edge of the camp, and the visitor answers. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, email, linkedin, github } = await getContent(lang);
+const copy = t.game.contact;
+
+// "No" leads to the next question, "yes" to the camp. The last question has no
+// "no" left: "yes" is written twice, in the same label.
+const answers = ['undecided', ...copy.questions.slice(1).map((_, i) => `no-${i + 1}`)];
+const questions = copy.questions.map((text, i) => ({
+  text,
+  choices: answers[i + 1]
+    ? [
+        { to: 'yes', words: [copy.yes] },
+        { to: answers[i + 1], words: [copy.no] },
+      ]
+    : [{ to: 'yes', words: [copy.yes, copy.yes] }],
+}));
+---
+
+<section id={t.contact.id} class="contact">
+  {[0, 1, 2, 3].map((i) => <i class={`scenery camp-${i}`} aria-hidden="true" />)}
+  <i class="traveller" aria-hidden="true"><i></i><i></i></i>
+  <i class="fire" aria-hidden="true"></i>
+  <i class="burst" aria-hidden="true"></i>
+  <h2>{copy.heading}</h2>
+  <div class="dialogue window">
+    {
+      answers.map((id, i) => (
+        <input
+          class="visually-hidden"
+          type="radio"
+          name="answer"
+          id={id}
+          checked={i === 0}
+          aria-label={i === 0 ? copy.undecided : copy.no}
+        />
+      ))
+    }
+    <input class="visually-hidden" type="radio" name="answer" id="yes" aria-label={copy.yes} />
+    <div aria-live="polite">
+      {
+        questions.map(({ text, choices }) => (
+          <div class="question">
+            <p>{text}</p>
+            <div class="answers">
+              {choices.map(({ to, words }) => (
+                <label for={to}>
+                  {words.map((word) => <span class="choice">{word}</span>)}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      <div class="joined">
+        <p>{copy.joined}</p>
+        <p>
+          {copy.tell}
+          <label class="choice" for="undecided">{copy.again}</label>
+        </p>
+      </div>
+    </div>
+    <ul class="addresses">
+      <li><a href={email.href}>{email.value}</a></li>
+      {
+        [linkedin, github].map(({ href, value }) => (
+          <li>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {value}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

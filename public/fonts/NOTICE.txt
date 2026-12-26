@@ -1,4 +1,4 @@
-Self-hosted web fonts (variable, latin subset)
+Self-hosted web fonts (latin subset)
 
 - Inter — SIL Open Font License 1.1
   https://github.com/rsms/inter
@@ -15,6 +15,51 @@ Self-hosted web fonts (variable, latin subset)
 - Martian Mono — SIL Open Font License 1.1
   https://github.com/evilmartians/mono
   Retrieved from https://fonts.google.com/specimen/Martian+Mono
+
+- Jacquard 24 — SIL Open Font License 1.1
+  https://github.com/googlefonts/soft-type-jacquard
+  Retrieved from https://fonts.google.com/specimen/Jacquard+24
+
+- Jersey 10, Jersey 15, Jersey 25 — SIL Open Font License 1.1
+  https://github.com/googlefonts/soft-type-jersey
+  Retrieved from https://fonts.google.com/specimen/Jersey+15
+
+- Six Caps — SIL Open Font License 1.1
+  https://github.com/googlefonts/sixcaps
+  Retrieved from https://fonts.google.com/specimen/Six+Caps
+
+- League Gothic — SIL Open Font License 1.1
+  https://github.com/googlefonts/league-gothic
+  Retrieved from https://fonts.google.com/specimen/League+Gothic
+
+- Alegreya Sans — SIL Open Font License 1.1
+  https://github.com/huertatipografica/Alegreya-Sans
+  Retrieved from https://fonts.google.com/specimen/Alegreya+Sans
+
+- Sirin Stencil — SIL Open Font License 1.1
+  https://github.com/cyrealtype/Sirin-Stencil
+  Retrieved from https://fonts.google.com/specimen/Sirin+Stencil
+
+- Shippori Mincho B1 — SIL Open Font License 1.1
+  https://github.com/fontdasu/ShipporiMincho
+  Retrieved from https://fonts.google.com/specimen/Shippori+Mincho+B1
+
+- Zen Kaku Gothic New — SIL Open Font License 1.1
+  https://github.com/googlefonts/zen-kakugothic
+  Retrieved from https://fonts.google.com/specimen/Zen+Kaku+Gothic+New
+
+- Sofia Sans, Sofia Sans Extra Condensed — SIL Open Font License 1.1
+  https://github.com/lettersoup/Sofia-Sans
+  Retrieved from https://fonts.google.com/specimen/Sofia+Sans
+  and https://fonts.google.com/specimen/Sofia+Sans+Extra+Condensed
+
+The files named *-japanese-*.woff2 hold only the few Japanese characters that the
+home page writes.
+
+The files named switch-*.woff2 hold only the letters of one word each, for the
+buttons that lead from one home page to another: switch-xray from Martian Mono,
+switch-guitar from League Gothic, switch-japan from Sirin Stencil, switch-sport from
+Sofia Sans Extra Condensed, switch-game from Jersey 15.
 
 All of them are redistributed under the OFL 1.1. Full license text:
 https://openfontlicense.org/

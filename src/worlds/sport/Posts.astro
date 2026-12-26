@@ -1,0 +1,65 @@
+---
+/** The articles: a ridge at dawn. One article, one summit: point at one, it rises into the sun. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+import { crest, frame, ridge } from './ridge';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, blog, posts } = await getContent(lang);
+
+const summits = ridge(posts.length);
+/** One ridge holds eighteen summits: beyond that, there are two. */
+const across = posts.length > 18 ? Math.ceil(posts.length / 2) : posts.length;
+---
+
+<section id={t.blog.id} class="posts">
+  <div class="head">
+    <h2>{t.sport.posts.heading.split(/(?<=:) /).map((part) => <Fragment><span>{part}</span> </Fragment>)}</h2>
+    <a class="link" href={blog}>{t.blog.all}</a>
+  </div>
+  <ol class="ridge" style={`--across:${across};--count:${posts.length}`}>
+    {
+      posts.map(({ href, title, day, tag, excerpt, drawing }, i) => (
+        <li style={`--i:${i};--column:${i % across};--line:${Math.floor(i / across)};--rank:${summits[i].rank}`}>
+          <a href={href}>
+            <img src={`/sport/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+            <small>{day}</small>
+            <b>{title}</b>
+          </a>
+          <svg class="summit" viewBox={frame.box} preserveAspectRatio="none" aria-hidden="true">
+            {summits[i].paths.map((d) => (
+              <path d={d} />
+            ))}
+          </svg>
+          {/* What shows in the sky is the article itself, one click away. */}
+          <div class="view" aria-hidden="true">
+            <img src={`/sport/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+            <div>
+              <p class="view-day">
+                {tag} · {day}
+              </p>
+              <p class="view-title">{title}</p>
+              <p>{excerpt}</p>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+    {
+      across === posts.length && (
+        <li class="runner" role="presentation" aria-hidden="true">
+          <svg viewBox={`0 0 ${across * frame.width} ${frame.height}`} preserveAspectRatio="none">
+            <g style={`offset-path:path("${crest(summits)}")`}>
+              <path d="M0 0h0" />
+              <path d="M0 0h0" />
+            </g>
+          </svg>
+        </li>
+      )
+    }
+  </ol>
+</section>

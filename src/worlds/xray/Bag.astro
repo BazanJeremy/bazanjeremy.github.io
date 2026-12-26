@@ -1,6 +1,7 @@
 ---
 /** Opening: the bag on its belt, and the boarding pass under it. */
 import { useTranslations, type Locale } from '../../i18n/utils';
+import paths from '../paths.json';
 import cloth from './images/cloth.webp';
 import clothPhone from './images/cloth-phone.webp';
 import name from './images/name.webp';
@@ -15,21 +16,23 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const { bag } = t.xray;
+const { switch: change, names } = t.worlds;
 
 /**
  * What the AI recognizes, in the order of the belt. The box is in % of the
  * picture (x, y, width, height), for the wide picture then for the phone one.
  * `right` and `low` say which corner of the box carries the label, `second` that
- * another label may already be at the top of a small screen.
+ * another label may already be at the top of a small screen. `door`: the object
+ * comes from another world, and its label leads there.
  */
 const finds = [
-  { key: 'guitar', score: 0.98, wide: [0.6, 2, 76, 62], phone: [3, 5, 95, 63] },
-  { key: 'rings', score: 0.97, wide: [38.5, 12, 28.5, 35], phone: [37, 14, 30, 21], second: true },
-  { key: 'gloves', score: 0.96, wide: [76.5, 13, 23, 48], phone: [58, 4, 41, 43], right: true },
+  { key: 'guitar', score: 0.98, wide: [0.6, 2, 76, 62], phone: [3, 5, 95, 63], door: 'guitar' },
+  { key: 'rings', score: 0.97, wide: [38.5, 12, 28.5, 35], phone: [37, 14, 30, 21], second: true, door: 'sport' },
+  { key: 'gloves', score: 0.96, wide: [76.5, 13, 23, 48], phone: [58, 4, 41, 43], right: true, door: 'sport' },
   { key: 'laptop', score: 0.99, wide: [31, 30, 41, 57], phone: [37, 40, 60, 20], low: true },
-  { key: 'fan', score: 0.93, wide: [1, 44, 41, 49], phone: [1, 62, 42, 36] },
-  { key: 'gamepad', score: 0.95, wide: [36, 69, 28, 25], phone: [18, 75, 44, 21] },
-  { key: 'shoe', score: 0.94, wide: [69, 62, 30, 26], phone: [47, 66, 52, 22], right: true, low: true },
+  { key: 'fan', score: 0.93, wide: [1, 44, 41, 49], phone: [1, 62, 42, 36], door: 'japan' },
+  { key: 'gamepad', score: 0.95, wide: [36, 69, 28, 25], phone: [18, 75, 44, 21], door: 'game' },
+  { key: 'shoe', score: 0.94, wide: [69, 62, 30, 26], phone: [47, 66, 52, 22], right: true, low: true, door: 'sport' },
 ] as const;
 
 const score = new Intl.NumberFormat(lang, { minimumFractionDigits: 2 });
@@ -104,16 +107,29 @@ const place = ({ wide, phone }: (typeof finds)[number]) => {
       </div>
     </div>
     <i class="beam" aria-hidden="true"></i>
-    <div class="scene finds" aria-hidden="true">
+    <div class="scene finds">
       {
-        finds.map((find) => (
-          <span class="find" style={place(find)}>
-            <i class="find-box" />
-            <b class:list={['find-label', ...['right', 'low', 'second'].filter((side) => side in find)]}>
-              {bag.objects[find.key]} {score.format(find.score)}
-            </b>
-          </span>
-        ))
+        finds.map((find) => {
+          const label = ['find-label', ...['right', 'low', 'second'].filter((side) => side in find)];
+          const text = `${bag.objects[find.key]} ${score.format(find.score)}`;
+          return (
+            <span class="find" style={place(find)}>
+              <i class="find-box" />
+              {'door' in find ? (
+                <a class:list={[label, `to-${find.door}`]} href={paths[find.door][lang]}>
+                  {text}
+                  <span class="visually-hidden">
+                    ({change}, {names[find.door]})
+                  </span>
+                </a>
+              ) : (
+                <b class:list={label} aria-hidden="true">
+                  {text}
+                </b>
+              )}
+            </span>
+          );
+        })
       }
     </div>
     <label class="hold-anywhere" for="scan" aria-hidden="true"></label>
@@ -137,7 +153,7 @@ const place = ({ wide, phone }: (typeof finds)[number]) => {
       <p class="thesis">{t.hero.thesis}</p>
     </div>
     <div class="where">
-      <p>{bag.offer}</p>
+      <p>{t.worlds.offer}</p>
       <div>
         <a href={t.hero.cta_primary.href}>{t.hero.cta_primary.label}</a>
         <a href={t.hero.cta_secondary.href}>{t.hero.cta_secondary.label}</a>

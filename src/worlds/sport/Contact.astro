@@ -1,0 +1,58 @@
+---
+/** Contact: a bar comes down while it is held. Let go: the body jumps, catches it, and goes over it. */
+import type { Locale } from '../../i18n/utils';
+import { getContent } from '../content';
+import { pullUpInstants } from './figures';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const { t, email, linkedin, github } = await getContent(lang);
+const copy = t.sport.contact;
+
+const pullUp = '/sport/moves/pull-up.svg';
+const addresses = [
+  { ...email, out: false },
+  { ...linkedin, out: true },
+  { ...github, out: true },
+];
+---
+
+<section id={t.contact.id} class="contact">
+  <svg class="scenery jump" viewBox="1300 40 1580 1620" aria-hidden="true">
+    <g class="instants">
+      {pullUpInstants.map((colour, k) => <use href={`${pullUp}#i${k}`} stroke={colour} style={`--k:${k}`} />)}
+    </g>
+    <use class="tracks" href={`${pullUp}#arcs`}></use>
+    {['standing', 'crouched', 'end'].map((id) => <use class={`body ${id}`} href={`${pullUp}#${id}`} />)}
+    <g class="bar">
+      <path d="M1396-1800V520M2724-1800V520"></path>
+      <path d="M1380 520H2740"></path>
+    </g>
+  </svg>
+  <h2>{copy.heading}</h2>
+  <div class="reach">
+    <input class="visually-hidden" type="checkbox" id="bar" />
+    <label for="bar">
+      <span class="before">
+        <span class="if-mouse">{copy.hold}</span>
+        <span class="if-touch">{copy.tap}</span>
+      </span>
+      <span class="during">{copy.release}</span>
+      <span class="after">{copy.caught}</span>
+    </label>
+  </div>
+  <ul class="addresses">
+    {
+      addresses.map(({ href, label, value, out }) => (
+        <li>
+          <a href={href} target={out ? '_blank' : undefined} rel={out ? 'noopener noreferrer' : undefined}>
+            <small>{label}</small> <b>{value}</b>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

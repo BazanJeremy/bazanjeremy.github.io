@@ -24,9 +24,13 @@ const OG_IMAGES = [
   'og-image-en.png',
   ...articles.filter((a) => a.drawing).map((a) => `og/${a.slug}.png`),
 ];
-/** Chaque mise en page précharge ses deux polices, et pas celles de l'autre. */
+/** La veille et chaque univers préchargent leurs deux polices, et pas celles des autres. */
 const FONTS = {
-  home: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
+  xray: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
+  guitar: ['fonts/six-caps-latin-400-normal.woff2', 'fonts/league-gothic-latin-400-normal.woff2'],
+  japan: ['fonts/sirin-stencil-latin-400-normal.woff2', 'fonts/shippori-mincho-b1-latin-800-normal.woff2'],
+  sport: ['fonts/sofia-sans-extra-condensed-latin-900-italic.woff2', 'fonts/sofia-sans-latin-600-normal.woff2'],
+  game: ['fonts/jersey-15-latin-400-normal.woff2', 'fonts/jersey-25-latin-400-normal.woff2'],
   blog: ['fonts/inter-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'],
 } as const;
 
@@ -82,7 +86,7 @@ test.describe('Assets', () => {
         .map((m) => m[0])
         .filter((tag) => /as="font"/i.test(tag));
       const found = tags.map((tag) => /href="\/([^"]+)"/i.exec(tag)?.[1] ?? tag).sort();
-      const wanted = [...FONTS[p.kind === 'home' ? 'home' : 'blog']].sort();
+      const wanted = [...FONTS[p.world ?? 'blog']].sort();
       if (found.join() !== wanted.join()) problems.push(`${p.path} précharge ${found.join(', ') || 'rien'}`);
       for (const tag of tags) {
         if (!/crossorigin/i.test(tag)) problems.push(`${p.path} : sans crossorigin, ${tag}`);
@@ -133,6 +137,27 @@ test.describe('Assets', () => {
       expect(h.bytes, `${img} fait ${Math.round(h.bytes / 1024)} Ko`).toBeLessThan(200 * 1024);
     });
   }
+
+  test('chaque morceau de dessin pointé par une page existe', () => {
+    // `<use href="/x.svg#i3">` : un fichier renommé, ou un `id` de moins, et le dessin manque
+    // sans une erreur. Le contrôle suivant ne lit pas les adresses qui ont une ancre.
+    const ids = new Map<string, Set<string>>();
+    const idsOf = (file: string) => {
+      const known =
+        ids.get(file) ??
+        new Set(
+          existsSync(join(distDir, file)) ? [...readDistText(file).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]) : [],
+        );
+      ids.set(file, known);
+      return known;
+    };
+    const uses = listHtmlFiles().flatMap((page) =>
+      [...readDistText(page).matchAll(/<use\b[^>]*?href="\/([^"#]+)#([^"]+)"/g)].map((m) => ({ page, file: m[1], id: m[2] })),
+    );
+    expect(uses.length, 'aucun `<use>` lu : le contrôle serait vide').toBeGreaterThan(0);
+    const missing = new Set(uses.filter(({ file, id }) => !idsOf(file).has(id)).map(({ page, file, id }) => `/${file}#${id} (dans ${page})`));
+    expect([...missing], missing.size ? `Dessins absents :\n  ${[...missing].join('\n  ')}` : '').toEqual([]);
+  });
 
   test('aucune page ne référence un asset local absent', () => {
     // L'origine du site est optionnelle dans le motif : un article peut lier un

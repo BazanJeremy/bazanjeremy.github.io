@@ -140,23 +140,125 @@ d'où la portée `screen`. Leçon générale : pour une propriété récente por
 **asserter sur les octets servis**, pas sur la source. Détail complet dans `tests/README.md`.
 (`.reveal` a disparu avec l'ancien accueil, en T69 ; le piège, lui, reste.)
 
-## Accueil Rayons X
+<a id="accueil-rayons-x"></a>
 
-**L'accueil « Rayons X » : six choses à savoir avant d'y toucher** (T69).
-**(1)** Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un
-`min-height` : « Je cherche un CDI… » s'écrivait en taille 0 sur téléphone Android, et rien ne le
-signalait. Porter le minimum sur la ligne de la grille.
-**(2)** Safari prend un bac qui se soulève pour un décalage et déplace la page :
-`overflow-anchor: none` sur `body`, à garder.
-**(3)** `toBeVisible()` de Playwright trouve visible un texte à opacité 0 : vérifier aussi
-`opacityOf` (`tests/fixtures/home.ts`).
-**(4)** Le dessin d'un article y est redessiné en rayons X par `src/worlds/xray/drawing.ts`, qui
-reconnaît les couleurs de la palette « Ardoise » : une autre couleur devient du métal, en bleu.
-Un article sans dessin reçoit une valise. Rien à déclarer dans les deux cas.
-**(5)** Une case invisible est l'endroit où le navigateur défile quand on l'atteint au clavier :
-la placer contre son étiquette, sinon l'écran montre autre chose (`home-states` échoue).
-**(6)** Un texte en `mix-blend-mode` disparaît en contraste élevé sous Windows : le remettre à
-`normal` sous `forced-colors` (`home-content` échoue).
+## Univers de l'accueil
+
+**Cinq univers, une seule ossature** (T69, T71). Chaque dossier de `src/worlds/` porte ses composants,
+sa feuille et ses images. `World.astro`, `Switch.astro`, `base.css`, `switch.css`, `content.ts` et
+`paths.json` sont communs : un changement dans l'un d'eux se revérifie dans les cinq. Les adresses et
+les textes viennent d'un seul endroit, donc un article ajouté arrive partout. **Un outil ajouté demande
+aussi ses dessins**, sans quoi la construction échoue : sa rosace (`guitar/rosettes.ts`), son blason
+(`japan/crests.ts`), son image et son point d'impact (`game/Tools.astro`), son image, ses notes et leurs
+places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
+
+**À savoir avant d'y toucher.** Tout ce qui suit a été mesuré ou vu dans un navigateur.
+
+**Les gestes**
+
+- **Relâcher n'est pas encore choisir.** Entre `:active` (on appuie) et `:checked` (c'est fait), le
+  navigateur calcule une fois le style sans l'un ni l'autre. Une animation commune aux deux repart de
+  zéro, et une transition **avec délai** recommence son délai ; sans délai, elle continue. Remède : un
+  nombre déclaré par `@property`, porté par une transition linéaire, avec `transition: --x 0s 0.1s` au
+  repos, et tout le reste calculé depuis lui (`--held` dans `sport.css`, `--burnt` dans `game.css`).
+  Dans Rayons X, relâcher tôt retarde encore les étiquettes du temps tenu : connu, laissé tel quel.
+- **Une fin ne tient jamais par une animation.** Elle s'écrit en déclaration simple, sinon elle manque
+  à qui refuse le mouvement et à l'impression : la carte du jeu restait noire. `animation-css` compare
+  les deux fins, état par état.
+- **Une case invisible est l'endroit où le navigateur défile** quand on l'atteint : la placer contre son
+  étiquette, sinon l'écran montre autre chose. `base.css` la met au milieu de la fenêtre pendant un geste
+  à la souris (`position: fixed`), mais ce mot compte depuis le premier ancêtre qui porte une
+  `transform` : sur la carte du sport, qui glisse, un clic faisait sauter la page de 600 px.
+- **Le cadre du clavier passe par-dessus ce qu'il entoure.** Un `outline` se dessine sous un enfant
+  positionné : sur un téléphone, « Jeu vidéo » en deux lignes le cachait en entier. Le bouton le dessine
+  donc en `::after`, un trait clair et un trait sombre ; `home-switch` mesure la part qui s'en voit.
+- **Un survol ne prend jamais de place.** Un lien qui s'élargit peut ne plus tenir sur sa ligne : il passe
+  dessous, quitte la souris, rétrécit, revient, et la page tremble sans fin. Vu par la CI le 26.12 sur les
+  adresses du sport, à 1280 px sous Linux ; sous Windows, la page changeait de hauteur vers 700 px et de
+  1580 à 1800 px. Remède : une bande peinte (`box-shadow`), ou un côté qui rend ce que l'autre prend.
+  `home-content` survole chaque lien et compare la place de tous les autres textes.
+- **Une seule étiquette par case pour un lecteur d'écran** : la seconde est en `aria-hidden`. Masquer
+  l'étiquette par `display: none` retire aussi le nom de la case.
+- **WebKit** (Playwright) : après une flèche dans un groupe de boutons radio, `:focus-visible` ne
+  s'applique plus. Rien à corriger, mais ne pas chercher le cadre de focus dans ce cas.
+
+**Le passage d'un univers à l'autre**
+
+- **L'autorisation d'animer (`@view-transition`) vit dans l'en-tête de la page, pas dans la feuille.**
+  Chrome montre la page dès que sa feuille arrive, souvent avant d'y avoir lu cette règle : le passage
+  se fait alors sans animation, et rien ne le signale. Mesuré le 26.12 vers le Japon, avec 40 ms de délai
+  de réseau : 1 passage animé sur 5 dans Chromium 156, 2 sur 6 dans Chrome 159. Règle écrite dans
+  `World.astro` : 25 sur 25, les cinq univers compris. `home-switch` recrée ce moment avec une image qui
+  n'arrive jamais. Firefox n'anime pas les changements de page : le test y est sauté.
+
+**La mise en page**
+
+- **Regarder chaque univers dans une fenêtre basse** : téléphone couché (844 × 390), zoom à 200 %
+  (640 × 400), portable (1366 × 650). La relecture du 26.12 y a trouvé six de ses quatorze défauts.
+  Depuis, `home-content` couvre 844 × 390, 740 × 360 et 1366 × 650.
+- **Le même texte est plus large sous Linux, donc dans la CI.** Mesuré le 26.12 sur les étiquettes du sac :
+  7 px exactement par lettre là-bas, 6,6 ici. Celle de l'éventail y touchait le bug à trouver, à 320 px.
+  Laisser de la marge ; `world-xray` élargit les étiquettes d'un demi-pixel par lettre avant de mesurer.
+- **`overflow: hidden` coupe, mais défile encore** : `scrollIntoView` sur un lien du sac faisait glisser
+  l'image de 54 px dans son cadre, et elle y restait. Écrire `overflow: clip`.
+- **Une image bordée change de taille en arrivant** : avant le chargement, son format annoncé compte la
+  bordure, après non. La rangée d'articles du sport grandissait de 1,3 px, vu dans Firefox, qui charge les
+  images plus tard. Remède : `box-sizing: content-box`.
+- **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
+  Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
+- Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une
+  phrase s'écrivait en taille 0 sur téléphone Android, et rien ne le signalait. Porter le minimum sur la
+  ligne de la grille.
+- Un élément en position absolue qui porte un `grid-area` se place dans cette zone, pas dans la grille :
+  écrire `grid-area: auto`.
+- Safari prend un bac qui se soulève pour un décalage et déplace la page : `overflow-anchor: none` sur
+  `body`, à garder.
+- `text-wrap: balance` est sans effet dans une boîte en ligne qui contient un bloc.
+
+**Les couleurs et axe**
+
+- Un texte en `mix-blend-mode` disparaît en contraste élevé sous Windows : le remettre à `normal` sous
+  `forced-colors`. Dans ce mode, le navigateur retire aussi les dégradés et pose un fond derrière chaque
+  ligne : un titre très serré coupe la ligne du dessus, d'où `forced-color-adjust: none` et
+  `color: CanvasText`.
+- axe ne tranche plus (`elmPartiallyObscured`) dès que la boîte d'un texte dépasse son fond d'un pixel :
+  donner un `line-height` au moins égal à la hauteur de la police, 1,2 pour Sofia Sans Extra Condensed.
+
+**Les dessins**
+
+- Le dessin d'un article est repeint à la construction, rien à déclarer : par `xray/drawing.ts` dans
+  Rayons X, par `drawings.ts` dans les quatre autres. Les deux reconnaissent les neuf couleurs de la
+  palette « Ardoise ». Une couleur inconnue devient du métal bleu dans Rayons X, la plus proche de sa
+  palette dans le jeu, et reste telle quelle ailleurs. Un article sans dessin reçoit une valise.
+- `<use>` ne reçoit que l'héritage : un sélecteur qui passe par un ancêtre n'atteint pas la copie.
+- `lightningcss` supprime `translate`, `rotate` et `scale` quand `transform` est dans la même règle.
+  `animation-css` le surveille.
+- Firefox compte l'épaisseur des traits dans `getBoundingClientRect()` d'un groupe SVG.
+- Les fichiers `*-japanese-*.woff2` et `switch-*.woff2` ne contiennent que les caractères déjà écrits : un
+  mot japonais de plus, ou un univers renommé, demande de refaire le sous-ensemble, sinon une lettre
+  s'affiche dans une autre police. C'est arrivé au « é » de « Jeu vidéo » ; `home-switch` le voit
+  maintenant pour le bouton, rien ne le voit pour le japonais.
+
+**Les tests**
+
+- `toBeVisible()` de Playwright trouve visible un texte à opacité 0 : vérifier aussi `opacityOf`
+  (`tests/fixtures/home.ts`).
+- `getComputedStyle` sur un élément en `display: none` rend la première image d'une animation
+  `backwards` : ne comparer que ce qui a une boîte (`checkVisibility()`).
+- **`animation.finish()` ment dans WebKit** (Playwright) : l'opacité peut rester pour toujours à sa valeur
+  du moment, animation pourtant « finie ». Aucun visiteur n'est concerné. Et `finished` peut ne jamais
+  répondre : pour une transition que WebKit annule en route, ou l'une de celles qui attendent 99 999 s
+  exprès. `animation-css` accélère donc un million de fois, et relit la liste à chaque image jusqu'à ce que
+  plus rien ne tourne, **puis attend encore une image** : WebKit dit une animation finie avant d'en avoir
+  posé la dernière valeur (26.12, machine chargée : 6 lectures fausses sur 48 sans cette attente, 0 avec).
+- Le WebKit de Playwright, sous Windows, n'a pas `OffscreenCanvas` : passer par un `<canvas>` ordinaire.
+- `elementFromPoint` rend aussi un élément à opacité 0 : un tampon pas encore posé passait pour couvrir
+  un texte. Et WebKit rend un rectangle **par mot** (`Range.getClientRects()`) quand les mots sont espacés.
+- **L'ouverture du sport est longue à dessiner sans carte graphique**, donc en test : environ 2 s de
+  calcul, contre 0,1 à 0,2 sans les onze échos du nom, et 0,45 si les échos n'étaient pas tournés, chacun
+  d'un angle différent (26.12, machine chargée). Avec une carte, 48 ms. Un test qui ouvre cette page plus
+  de dix fois demande `test.slow()`, ou se coupe en deux. Une couche par écho (`will-change`) divise ce
+  temps par deux, mais elle ralentit le geste, de 33 à 27 images par seconde : essayé et retiré.
 
 ## Feuille de style et DOMContentLoaded
 

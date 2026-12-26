@@ -3,8 +3,8 @@
  *
  * Risque : probabilité moyenne × impact haut.
  *
- * L'accueil se découvre par gestes : passer le sac au scanner, choisir un outil,
- * tamponner, pousser une porte. Sans script, chaque geste est une case cochée que
+ * L'univers « Rayons X » se découvre par gestes : passer le sac au scanner, choisir un
+ * outil, tamponner, pousser une porte. Sans script, chaque geste est une case cochée que
  * la feuille de style lit, et le contenu qu'il révèle existe déjà, masqué. Une
  * règle qui ne s'applique plus laisse donc ce contenu hors d'atteinte sans que
  * rien ne casse.
@@ -13,14 +13,15 @@
  * éléments, la souris touche les étiquettes et le clavier les cases.
  */
 import { test, expect, type Locator } from '@playwright/test';
-import { homes, opacityOf } from '../fixtures/home.ts';
+import { homesOf, opacityOf } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
+import { worldPaths } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const INPUTS = ['souris', 'clavier'] as const;
 
-test.describe("Les gestes de l'accueil", () => {
-  for (const { path, lang } of homes) {
+test.describe('Rayons X', () => {
+  for (const { path, lang } of homesOf('xray')) {
     const { hero, xray, contact } = dict[lang];
     const { bag, journey, contact: door } = xray;
 
@@ -55,6 +56,47 @@ test.describe("Les gestes de l'accueil", () => {
         await expect(page.locator('.result')).toBeHidden();
         await expect(scan).not.toBeChecked();
         await expect(bug).toHaveCount(0); // masqué, donc absent pour un lecteur d'écran
+      });
+
+      test(`${path} — les objets du sac mènent aux autres univers (${input})`, async ({ page }) => {
+        await gotoStyled(page, path);
+        const doors = page.locator('.finds a');
+        const others = [worldPaths.guitar, worldPaths.sport, worldPaths.sport, worldPaths.japan, worldPaths.game, worldPaths.sport];
+        const expected = others.map((paths) => paths[lang === 'fr' ? 0 : 1]);
+        await expect(doors).toHaveCount(expected.length);
+        for (const door of await doors.all()) await expect(door, 'ouverte avant le passage').toBeHidden();
+
+        await act(page.locator('.hold'), page.locator('#scan'));
+        // Sous Linux, chaque lettre occupe un nombre entier de pixels : le même texte y est plus large
+        // qu'ici, jusqu'à un demi-pixel par lettre. Sans cette marge, vert sur un poste et rouge en ligne.
+        await page.addStyleTag({ content: '.find-label { letter-spacing: 0.5px; }' });
+        // Du grand écran au plus petit téléphone, debout ou couché : l'image est rognée, les étiquettes serrées.
+        for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [740, 360], [640, 400], [390, 844], [375, 667], [320, 568]]) {
+          await page.setViewportSize({ width, height });
+          for (const [i, door] of (await doors.all()).entries()) {
+            await expect(door).toBeVisible();
+            await expect(door).toHaveAttribute('href', expected[i]);
+            await door.click({ trial: true });
+          }
+          const labels = await page.locator('.find-label').evaluateAll((els) =>
+            els.map((el) => {
+              const { left, top, right, bottom } = el.getBoundingClientRect();
+              return { name: el.textContent?.trim().split(' ')[0], left, top, right, bottom };
+            }),
+          );
+          const bug = await page.locator('.bug ellipse').evaluate((el) => {
+            const { left, top, right, bottom } = el.getBoundingClientRect();
+            return { name: 'le bug', left, top, right, bottom };
+          });
+          const all = [...labels, bug];
+          const covered = all.flatMap((a, i) =>
+            all.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map((b) => `${a.name} et ${b.name}`),
+          );
+          expect(covered, `se recouvrent à ${width}x${height}`).toEqual([]);
+          expect(labels.filter(({ left, right }) => left < 0 || right > width), `coupées à ${width}x${height}`).toEqual([]);
+        }
+        await act(doors.first(), doors.first(), 'Enter');
+        await expect(page).toHaveURL(new RegExp(`${expected[0]}$`));
       });
 
       test(`${path} — un bac, un outil, et rien d'autre ne bouge (${input})`, async ({ page }) => {
@@ -117,18 +159,56 @@ test.describe("Les gestes de l'accueil", () => {
       });
     }
 
-    test(`${path} — au clavier, l'écran suit jusqu'à ce qu'on va activer`, async ({ page }) => {
+    test(`${path} — les notes de chaque outil`, async ({ page }) => {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const notes = await page
+        .locator('.tool')
+        .evaluateAll((tools) =>
+          tools.map((tool) => [...tool.querySelectorAll('.notes span')].map((note) => note.textContent?.trim())),
+        );
+      expect(notes).toEqual(repos(lang).map(({ name }) => xray.tools.notes[name]));
+    });
+
+    test(`${path} — les étiquettes de chaque outil tiennent dans l'écran`, async ({ page }) => {
       await gotoStyled(page, path);
-      // La case est invisible : c'est son étiquette qu'il faut avoir sous les yeux.
-      const stops = [
-        ['input[name="tool"]:checked', 'input[name="tool"]:checked + label'],
-        ...journey.questions.map((_, i) => [`#stamp-${i + 1}`, `.question:nth-child(${i + 1}) label`]),
-        ['#door', '.lane-hint'],
-      ];
-      for (const [box, seen] of stops) {
-        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-        await page.locator(box).focus();
-        await expect(page.locator(seen), `${box} choisi, mais hors de l'écran`).toBeInViewport({ ratio: 0.95 });
+      const lost: string[] = [];
+      // Des fenêtres hautes : le dessin suit la hauteur, et pousse ses étiquettes.
+      for (const [width, height] of [[1120, 800], [1280, 1300], [1920, 1200]]) {
+        await page.setViewportSize({ width, height });
+        for (const { name } of repos(lang)) {
+          await page.locator(`#tool-${name}`).press('Space');
+          const out = await page.locator('.notes span').evaluateAll((notes) =>
+            notes
+              .filter((note) => note.checkVisibility({ visibilityProperty: true }))
+              .filter((note) => {
+                const { left, right } = note.getBoundingClientRect();
+                return left < 0 || right > document.documentElement.clientWidth;
+              })
+              .map((note) => note.textContent),
+          );
+          lost.push(...out.map((text) => `${width}x${height} ${name} : ${text}`));
+        }
+      }
+      expect(lost).toEqual([]);
+    });
+
+    test(`${path} — un texte espacé par le visiteur reste atteignable derrière la porte`, async ({ page }) => {
+      await gotoStyled(page, path);
+      // Les espacements que le critère WCAG 1.4.12 demande de supporter.
+      await page.addStyleTag({
+        content: `* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+          p { margin-bottom: 2em !important; }`,
+      });
+      await page.locator('#door').press('Space');
+      for (const part of ['b', 'a', 'button']) {
+        const seen = page.locator(`.answer ${part}`);
+        await seen.scrollIntoViewIfNeeded();
+        const cut = await seen.evaluate((el) => {
+          const [text, zone] = [el, el.closest('.lanes') as Element].map((e) => e.getBoundingClientRect());
+          return Math.round(Math.max(zone.top - text.top, text.bottom - zone.bottom, text.right - zone.right));
+        });
+        // Marge : 1 px mesuré sur Firefox, sans doute l'arrondi du défilement. Le défaut en faisait 120.
+        expect(cut, `« ${await seen.textContent()} » coupé, en pixels`).toBeLessThanOrEqual(2);
       }
     });
   }

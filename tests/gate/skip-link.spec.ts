@@ -25,10 +25,11 @@
  * un moteur.
  */
 import { test, expect } from '@playwright/test';
+import { homes } from '../fixtures/home.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
-/** L'accueil et la veille ont chacun leur feuille de style, donc leur lien. */
-const ENTRY_POINTS = ['/', '/en/', '/blog/'] as const;
+/** Chaque univers de l'accueil et la veille ont leur feuille de style, donc leur lien. */
+const ENTRY_POINTS = [...homes.map((p) => p.path), '/blog/'];
 
 test.describe('Lien d\'évitement', () => {
   for (const path of ENTRY_POINTS) {

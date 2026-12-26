@@ -177,7 +177,6 @@
   },
   "xray": {
     "bag": {
-      "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
       "hold": "Hold to move the belt",
       "tap": "Tap to move the belt",
       "verdict": "7 objects recognized. Nothing to report.",
@@ -199,7 +198,6 @@
     "tools": {
       "heading": "Eight tools, seen from the inside.",
       "lead": "Pick a tray and it goes through the scanner.",
-      "open_repo": "Open the repository",
       "notes": {
         "EvalForge": ["calibrated judge", "non-compensable deterministic checks", "Cohen's kappa"],
         "testscribe": ["bug-report enrichment", "CVSS-lite severity, IEC 62304 classes", "duplicate detection"],
@@ -238,6 +236,170 @@
       "looking": "I'm looking for a permanent role in French-speaking Switzerland, Vaud in particular.",
       "write": "Write to me.",
       "back": "Back to the two lanes"
+    }
+  },
+  "worlds": {
+    "switch": "Change world",
+    "switch_low": "Change world, bottom of the page",
+    "names": {
+      "xray": "X-ray",
+      "guitar": "Guitar",
+      "japan": "Japan",
+      "sport": "Sport",
+      "game": "Video game"
+    },
+    "offer": "Open to a permanent role in French-speaking Switzerland, Vaud in particular.",
+    "open_repo": "Open the repository"
+  },
+  "game": {
+    "opening": {
+      "start": "Start with",
+      "hold": "Hold to light the fire",
+      "tap": "Tap to light the fire",
+      "put_out": "Put the fire out",
+      "checkpoint": "Checkpoint reached."
+    },
+    "tools": {
+      "heading": "Eight tools",
+      "bug": "The Unreproducible Bug",
+      "lead": "It shows up when nobody is watching. Eight tools are waiting for it: pick the one that strikes.",
+      "won": "Reproduced.",
+      "won_text": "A bug you can reproduce is half fixed.",
+      "again": "Start again"
+    },
+    "posts": { "heading": "The grimoire" },
+    "journey": {
+      "heading": "The road",
+      "lead": "Three fires to light on the map.",
+      "class": "Class",
+      "oath": "Oath",
+      "feats": "Achievements",
+      "gear": "Gear"
+    },
+    "contact": {
+      "heading": "Jérémy can join your team.",
+      "questions": [
+        "What do you say?",
+        "Really? Jérémy insists, politely. What do you say?",
+        "The bag is already packed. What do you say?",
+        "Fine. Let's make the question simpler. What do you say?"
+      ],
+      "undecided": "No answer yet",
+      "yes": "Yes",
+      "no": "No",
+      "joined": "Jérémy has joined the team!",
+      "tell": "All that's left is to pass on the news.",
+      "again": "Ask again"
+    }
+  },
+  "guitar": {
+    "opening": {
+      "flat": "The G string is out of tune.",
+      "hold": "Hold the tuning peg, then let go.",
+      "tap": "Tap the tuning peg.",
+      "peg": "Tune the G string",
+      "tuned": "The tuner measures. The ear decides.",
+      "play": "Run over the strings, they answer.",
+      "touch": "Touch the strings, they answer."
+    },
+    "tools": {
+      "heading": "Tools: eight rosettes",
+      "choose": "Pick a rosette",
+      "lead": "It is dark inside the guitar. Pick a rosette: the light comes in."
+    },
+    "posts": { "heading": "Insights: the setlist" },
+    "journey": {
+      "heading": "Background: verse, chorus, bridge",
+      "hold": "Hold to play",
+      "tap": "Tap to play",
+      "parts": ["Verse", "Chorus", "Bridge"]
+    },
+    "contact": {
+      "heading": "Let's strike a chord.",
+      "lead": "D major: three fingers, three addresses.",
+      "hold": "Hold the pick, then let go.",
+      "tap": "Tap the pick.",
+      "strum": "Strum the chord",
+      "found": "That's the one. Write to me."
+    }
+  },
+  "japan": {
+    "opening": {
+      "dip": "Hold to dip the cloth",
+      "dip_tap": "Tap to dip the cloth",
+      "again": "Hold for one more bath",
+      "again_tap": "Tap for one more bath",
+      "new": "Start with a new cloth",
+      "raw": "Rice paste protects my name.",
+      "dyed": " reads “ai”: indigo."
+    },
+    "tools": {
+      "heading": "Eight panels, eight crests.",
+      "choose": "Choose a panel",
+      "lead": "Push a panel: the tool is behind it."
+    },
+    "posts": {
+      "heading": "The alley, by lantern light.",
+      "lead": "One article, one lantern.",
+      "hover": "Hover over one."
+    },
+    "journey": {
+      "heading": "Next stop: French-speaking Switzerland.",
+      "choose": "Choose a station",
+      "start": "First stop",
+      "previous": "Previous",
+      "next": "Next",
+      "last": "Last stop",
+      "places": ["Tokyo, in the distance", "Osaka, in the distance", "and Nachi Falls", "Okinawa, in the distance"]
+    },
+    "contact": {
+      "heading": "We're open.",
+      "hold": "Hold to part the curtain",
+      "tap": "Tap to part the curtain",
+      "close": "Close the curtain",
+      "open": "open",
+      "card": "Here is my card, with both hands."
+    }
+  },
+  "sport": {
+    "opening": {
+      "hold": "Hold.",
+      "hold_text": "The lever holds as long as you do.",
+      "tap": "Tap.",
+      "tap_text": "Up it goes.",
+      "holding": "Hold it.",
+      "held": "Holding under load is part of my job, too.",
+      "again": "Start again"
+    },
+    "tools": {
+      "heading": "Eight limbs, eight tools",
+      "choose": "Pick a limb",
+      "lead": "Pick a limb: it strikes.",
+      "limbs": [
+        "Lead fist",
+        "Rear fist",
+        "Lead elbow",
+        "Rear elbow",
+        "Lead knee",
+        "Rear knee",
+        "Lead shin",
+        "Rear shin"
+      ]
+    },
+    "posts": {
+      "heading": "Insights: one article, one summit"
+    },
+    "journey": {
+      "heading": "The route",
+      "choose": "Choose a point on the route",
+      "lead": "Move from one point to the next."
+    },
+    "contact": {
+      "heading": "Drop me a line.",
+      "hold": "Hold: it comes down.",
+      "tap": "Tap: it comes down.",
+      "release": "Let go.",
+      "caught": "I won't let go of it. Write to me."
     }
   },
   "footer": {

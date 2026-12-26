@@ -1,0 +1,1969 @@
+/* -------------------------------------------------------------------------- */
+/* Home page, "video game" world: a campfire, a boss, a grimoire and a map.    */
+/*                                                                            */
+/* Everything is drawn in 14 colours, on a grid whose step is `--px`: one      */
+/* pixel of the drawings, 2 to 6 of the screen.                                */
+/* -------------------------------------------------------------------------- */
+@import "../base.css";
+@import "../switch.css";
+
+@font-face {
+  font-family: "Jacquard 24";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jacquard-24-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jersey 10";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jersey-10-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jersey 15";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jersey-15-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Jersey 25";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/jersey-25-latin-400-normal.woff2") format("woff2");
+}
+
+:root {
+  --px: 4px;
+  --night: #0d0a12;
+  --plum: #221c2b;
+  --slate: #3d3547;
+  --ash: #6b6076;
+  --stone: #b8a98f;
+  --bone: #eadfc8;
+  --ember: #ff6a1f;
+  --flame: #ffc64a;
+  --blood: #a3181f;
+  --gothic: "Jacquard 24", serif;
+  --console: "Jersey 15", monospace;
+  --text: "Jersey 25", monospace;
+  --side: max(28px, 50% - 684px);
+  --footer: 44px;
+  --contour:
+    2px 2px var(--night),
+    -2px 2px var(--night),
+    2px -2px var(--night),
+    -2px -2px var(--night);
+
+  /* The switch: the colour of the frame, and nine steps instead of a glide. */
+  --frame: #e9dfc7;
+  --unroll: 0.9s;
+  --unroll-down: steps(9, end);
+  --unroll-wide: steps(9, end);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page                                                                       */
+/* -------------------------------------------------------------------------- */
+html {
+  background: var(--night);
+}
+body {
+  background: var(--night);
+  color: var(--bone);
+  font: 400 25px/28px var(--text);
+}
+h2 {
+  font: 400 96px/80px var(--gothic);
+}
+:focus-visible,
+input:focus-visible + label {
+  outline: 3px solid var(--flame);
+  outline-offset: 3px;
+}
+main > * {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.scenery {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: 50% 100% / calc(512 * var(--px)) auto no-repeat;
+  image-rendering: pixelated;
+}
+.fire,
+.torch,
+.burst,
+.thrown,
+.bug,
+.traveller i,
+.name i {
+  image-rendering: pixelated;
+}
+
+/* A frame of the time: a line of stone between two lines of night. */
+.window,
+.status-text {
+  --line: var(--stone);
+  padding: 16px 20px;
+  background: var(--night);
+  box-shadow:
+    0 -4px var(--line),
+    0 4px var(--line),
+    -4px 0 var(--line),
+    4px 0 var(--line),
+    0 -8px var(--night),
+    0 8px var(--night),
+    -8px 0 var(--night),
+    8px 0 var(--night),
+    -4px -4px var(--night),
+    4px 4px var(--night),
+    -4px 4px var(--night),
+    4px -4px var(--night);
+}
+
+/* A line of a menu: the arrow goes where the pointer or the keyboard is. */
+.choice {
+  position: relative;
+  display: inline-block;
+  padding-left: 32px;
+  font: 400 30px/44px var(--console);
+}
+.choice::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 24px;
+  height: 24px;
+  background: url("./images/cursor.webp") 0 0 / 100% 100%;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.choice:is(:hover, :focus-visible) {
+  color: var(--flame);
+}
+.choice:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes flicker {
+  from {
+    background-position-x: var(--from);
+  }
+  to {
+    background-position-x: var(--to);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    background-position-x: 0;
+  }
+  33% {
+    opacity: 1;
+    background-position-x: calc(-60 * var(--px));
+  }
+  66% {
+    opacity: 1;
+    background-position-x: calc(-120 * var(--px));
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Menu                                                                       */
+/* -------------------------------------------------------------------------- */
+.menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--band) + 12px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  font: 400 30px/44px var(--console);
+  text-shadow: var(--contour);
+}
+.menu,
+.menu ul {
+  gap: 4px 16px;
+}
+.menu :is(ul, [role="group"]) {
+  display: flex;
+}
+.menu a {
+  display: block;
+  padding: 0 6px;
+}
+.menu a:is(:hover, [aria-current]) {
+  color: var(--flame);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Opening: a camp in the dark                                                */
+/* -------------------------------------------------------------------------- */
+/* How long the fire has burnt, in seconds. A clock rather than one delay for   */
+/* each picture: a browser that lets go of a label works out the style once     */
+/* before it ticks the box, and every delay would start again.                  */
+@property --burnt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+/* The two windows are in the flow, below the job: with more text, the section  */
+/* grows instead of piling it up. Same thing in every section. */
+.opening {
+  --burnt: 0;
+  transition: --burnt 0s 0.1s;
+  min-height: clamp(680px, 100svh - var(--band), 1200px);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  padding: calc(172px + 64 * var(--px)) var(--side) 36px;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+/* Next to its hint: a visitor who reaches it with the keyboard sees both. */
+.scene input {
+  bottom: 0;
+}
+
+/* The same picture at seven levels of light: the fire turns them on in turn. */
+.night-0 {
+  background-image: url("./images/night-0.webp");
+}
+.night-1 {
+  background-image: url("./images/night-1.webp");
+}
+.night-2 {
+  background-image: url("./images/night-2.webp");
+}
+.night-3 {
+  background-image: url("./images/night-3.webp");
+}
+.night-4 {
+  background-image: url("./images/night-4.webp");
+}
+.night-5 {
+  background-image: url("./images/night-5.webp");
+}
+.night-6 {
+  background-image: url("./images/night-6.webp");
+}
+.name {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  margin-left: calc(-158 * var(--px));
+  width: calc(316 * var(--px));
+  height: calc(64 * var(--px));
+}
+.name i {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+}
+.name-0 {
+  background-image: url("./images/name-0.webp?no-inline");
+}
+.name-1 {
+  background-image: url("./images/name-1.webp?no-inline");
+}
+.name-2 {
+  background-image: url("./images/name-2.webp?no-inline");
+}
+.name-3 {
+  background-image: url("./images/name-3.webp?no-inline");
+}
+.name-4 {
+  background-image: url("./images/name-4.webp?no-inline");
+}
+.opening .scenery:not(.night-0),
+.name i + i {
+  opacity: clamp(0, (var(--burnt) - var(--when)) * 1000, 1);
+}
+
+.job,
+.checkpoint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+.job {
+  top: calc(64px + 64 * var(--px));
+  font: 400 30px/32px var(--console);
+}
+.job span {
+  padding: 2px 12px 5px;
+  background: var(--night);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.checkpoint {
+  top: calc(104px + 64 * var(--px));
+  font: 400 72px/64px var(--gothic);
+  color: var(--flame);
+  text-shadow: var(--contour), 0 4px var(--night), 4px 4px var(--night);
+}
+.checkpoint span {
+  visibility: hidden;
+}
+
+.fire {
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 16 * var(--px));
+  bottom: calc(21 * var(--px));
+  width: calc(60 * var(--px));
+  height: calc(76 * var(--px));
+  background: url("./images/fire.webp") 0 0 / 800% 100%;
+  --from: calc(-240 * var(--px));
+  --to: calc(-480 * var(--px));
+}
+.opening .fire {
+  opacity: 0;
+  transition: opacity 1ms 0.06s, background-position-x 1ms 0.06s;
+}
+
+/* The label covers the camper and the logs: press anywhere there. */
+.light {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50%;
+  width: calc(150 * var(--px));
+  height: calc(100 * var(--px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 16px;
+  font: 400 45px/44px var(--console);
+  text-align: center;
+  white-space: nowrap;
+}
+.light span {
+  padding: 4px 14px;
+  background: var(--night);
+  color: var(--flame);
+  box-shadow: -4px 0 var(--night), 4px 0 var(--night);
+}
+.light:active span {
+  color: var(--bone);
+  translate: 0 4px;
+}
+.lit,
+.opening:has(#fire:checked) .unlit {
+  display: none;
+}
+.opening:has(#fire:checked) .lit {
+  display: block;
+  color: var(--stone);
+  font-size: 30px;
+  line-height: 30px;
+}
+
+.start,
+.pitch {
+  position: relative;
+  width: 372px;
+}
+.start p {
+  color: var(--stone);
+}
+.start a {
+  display: block;
+}
+.start:not(:has(a:is(:hover, :focus-visible))) li:first-child .choice::before {
+  opacity: 1;
+}
+.pitch b {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 30px/30px var(--console);
+  color: var(--flame);
+}
+
+.opening:has(.light:active, #fire:active, #fire:checked) {
+  --burnt: 2.2;
+  transition: --burnt 2.2s linear;
+  .fire {
+    opacity: 1;
+    background-position-x: var(--from);
+    transition: opacity 1ms, background-position-x 1.7s steps(4);
+    animation: dance 0.5s steps(1) 4, flicker 0.56s steps(4) 1.75s 5;
+  }
+}
+.opening:has(.light:active, #fire:active):not(:has(#fire:checked)) .fire {
+  animation: catch 1.7s steps(1), dance 0.5s 1.7s steps(1) infinite;
+}
+.opening:has(#fire:checked) .night-6 {
+  animation: waver 1.1s 2.6s steps(1) 2;
+}
+.opening:has(#fire:checked) .checkpoint span {
+  visibility: visible;
+  animation: light-up 0.4s 2.2s steps(4) backwards;
+}
+@keyframes catch {
+  0% {
+    translate: 0 0;
+  }
+  12% {
+    translate: 0 -4px;
+  }
+  22% {
+    translate: 4px 0;
+  }
+  32%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes dance {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: -1 1;
+  }
+}
+@keyframes waver {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0;
+  }
+  42% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tools: eight weapons against one bug                                       */
+/*                                                                            */
+/* Each weapon stays checked once it has struck. The last one is the one told  */
+/* about: a transition remembers the order. A weapon takes its rank when it    */
+/* strikes, and would need a day to move to the next one.                      */
+/* -------------------------------------------------------------------------- */
+.tools {
+  min-height: clamp(900px, 100svh, 1000px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  --day: 99999s;
+  --used: calc(var(--hit-1, 0) + var(--hit-2, 0) + var(--hit-3, 0) + var(--hit-4, 0) + var(--hit-5, 0) + var(--hit-6, 0) + var(--hit-7, 0) + var(--hit-8, 0));
+}
+.tools:has(li:nth-child(1) :checked) {
+  --hit-1: 1;
+  --struck-1: struck;
+  .tool:nth-of-type(1) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(1) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(1) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(2) :checked) {
+  --hit-2: 1;
+  --struck-2: struck;
+  .tool:nth-of-type(2) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(2) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(2) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(3) :checked) {
+  --hit-3: 1;
+  --struck-3: struck;
+  .tool:nth-of-type(3) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(3) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(3) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(4) :checked) {
+  --hit-4: 1;
+  --struck-4: struck;
+  .tool:nth-of-type(4) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(4) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(4) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(5) :checked) {
+  --hit-5: 1;
+  --struck-5: struck;
+  .tool:nth-of-type(5) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(5) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(5) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(6) :checked) {
+  --hit-6: 1;
+  --struck-6: struck;
+  .tool:nth-of-type(6) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(6) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(6) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(7) :checked) {
+  --hit-7: 1;
+  --struck-7: struck;
+  .tool:nth-of-type(7) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(7) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(7) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+.tools:has(li:nth-child(8) :checked) {
+  --hit-8: 1;
+  --struck-8: struck;
+  .tool:nth-of-type(8) {
+    --told: visible;
+    --rank: var(--used);
+    --hold: var(--day);
+  }
+  .thrown:nth-of-type(8) {
+    animation: fly 0.3s steps(6);
+  }
+  .thrown:nth-of-type(8) + .burst {
+    animation: burst 0.3s 0.3s steps(1);
+  }
+}
+/* A weapon picked again is told about again, for as long as it has the focus. */
+.tools:has(li:nth-child(1):focus-within :checked) .tool:not(:nth-of-type(1)),
+.tools:has(li:nth-child(2):focus-within :checked) .tool:not(:nth-of-type(2)),
+.tools:has(li:nth-child(3):focus-within :checked) .tool:not(:nth-of-type(3)),
+.tools:has(li:nth-child(4):focus-within :checked) .tool:not(:nth-of-type(4)),
+.tools:has(li:nth-child(5):focus-within :checked) .tool:not(:nth-of-type(5)),
+.tools:has(li:nth-child(6):focus-within :checked) .tool:not(:nth-of-type(6)),
+.tools:has(li:nth-child(7):focus-within :checked) .tool:not(:nth-of-type(7)),
+.tools:has(li:nth-child(8):focus-within :checked) .tool:not(:nth-of-type(8)),
+.told:has(.tool:focus-within) .tool:not(:focus-within) {
+  --told: hidden;
+}
+
+.tools .scenery {
+  background-position: 50% 0;
+  background-color: var(--night);
+}
+.hall-0 {
+  background-image: url("./images/hall-0.webp");
+}
+.hall-1 {
+  background-image: url("./images/hall-1.webp");
+}
+.hall-2 {
+  background-image: url("./images/hall-2.webp");
+}
+.hall-3 {
+  background-image: url("./images/hall-3.webp");
+}
+.torch {
+  position: absolute;
+  z-index: -1;
+  top: calc(-5 * var(--px));
+  left: calc(50% - 174 * var(--px));
+  width: calc(60 * var(--px));
+  height: calc(76 * var(--px));
+  background: url("./images/torch.webp") 0 0 / 400% 100%;
+}
+.torch + .torch {
+  left: calc(50% + 114 * var(--px));
+}
+/* The heading and the last words share the same place, above the commands. */
+.tools h2,
+.won {
+  grid-area: 1/1;
+  align-self: start;
+}
+.tools h2 {
+  margin: calc(88 * var(--px)) var(--side) 0;
+  width: min-content;
+  padding: 0 20px 20px 16px;
+  background: var(--night);
+  box-shadow: 0 -4px var(--night), 0 4px var(--night), -4px 0 var(--night), 4px 0 var(--night);
+}
+
+.melting {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -8px;
+  margin-left: calc(-116 * var(--px));
+  width: calc(233 * var(--px));
+  height: calc(150 * var(--px));
+}
+.bug {
+  display: block;
+  height: 100%;
+  background: url("./images/bug.webp") 0 0 / 100% 100%;
+  animation-name:
+    var(--struck-1, none),
+    var(--struck-2, none),
+    var(--struck-3, none),
+    var(--struck-4, none),
+    var(--struck-5, none),
+    var(--struck-6, none),
+    var(--struck-7, none),
+    var(--struck-8, none);
+  animation-duration: 0.5s;
+  animation-delay: 0.3s;
+  animation-timing-function: steps(1);
+}
+.thrown,
+.burst {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+}
+.thrown {
+  left: calc(50% + (var(--x) - 14) * var(--px));
+  top: calc((var(--y) + 34) * var(--px));
+  width: calc(28 * var(--px));
+  height: calc(28 * var(--px));
+}
+.burst {
+  left: calc(50% + (var(--x) - 30) * var(--px));
+  top: calc((var(--y) + 18) * var(--px));
+  width: calc(60 * var(--px));
+  height: calc(60 * var(--px));
+  background: url("./images/burst.webp") 0 0 / 300% 100%;
+}
+@keyframes struck {
+  0% {
+    filter: brightness(0) invert(1);
+  }
+  16% {
+    filter: none;
+    transform: translate(0, -16px);
+  }
+  32% {
+    filter: brightness(0) invert(1);
+    transform: translate(8px, -12px);
+  }
+  48% {
+    filter: none;
+    transform: translate(-8px, -8px);
+  }
+  64% {
+    transform: translate(4px, -4px);
+  }
+  80% {
+    transform: translate(-4px, 0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translateY(calc(90 * var(--px)));
+  }
+  99% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.arena {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.commands {
+  margin: 0 var(--side) 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 8fr);
+  gap: 16px 32px;
+}
+.life {
+  grid-column: 1/-1;
+  font: 400 30px/30px var(--console);
+  text-transform: uppercase;
+}
+.life p {
+  width: max-content;
+  max-width: 100%;
+  padding: 2px 10px 6px 4px;
+  background: var(--night);
+}
+.life div {
+  position: relative;
+  height: 16px;
+  margin: 4px;
+  background: var(--plum);
+  box-shadow: 0 -4px var(--stone), 0 4px var(--stone), -4px 0 var(--stone), 4px 0 var(--stone);
+}
+.life i {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(calc(1 - var(--used) / 8));
+  transform-origin: 0 50%;
+  background: linear-gradient(var(--ember) 25%, var(--blood) 0);
+  transition: transform 0.15s 0.3s steps(2);
+}
+/* What has just been lost stays yellow for a moment. */
+.life i:first-child {
+  background: var(--flame);
+  transition: transform 0.4s 1s steps(8);
+}
+
+.weapons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  padding: 10px 12px;
+}
+.weapons li {
+  position: relative;
+}
+.weapons label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  padding-left: 4px;
+  font: 400 30px/30px var(--console);
+}
+.weapons img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.weapons :checked + label {
+  color: var(--flame);
+}
+.weapons label:hover {
+  background: var(--flame);
+  color: var(--night);
+}
+.weapons label:active {
+  translate: 0 4px;
+}
+/* The mark of a weapon already used. */
+.weapons label::after {
+  content: "";
+  position: absolute;
+  left: 44px;
+  bottom: 5px;
+  width: 12px;
+  height: 12px;
+  background: var(--blood);
+  box-shadow: 0 0 0 4px var(--night);
+  visibility: hidden;
+}
+.weapons :checked + label::after {
+  visibility: visible;
+}
+
+.told {
+  isolation: isolate;
+  display: grid;
+  min-height: 252px;
+  font: 400 30px/32px var(--console);
+}
+.told > * {
+  grid-area: 1/1;
+}
+/* Not a motion: `!important` keeps it when a visitor asks for less of them. */
+.tool {
+  visibility: var(--told, hidden);
+  z-index: var(--rank, calc(var(--used) + 1));
+  transition: z-index 0s var(--hold, 0s) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: var(--night);
+}
+.tools:has(:checked) .lead {
+  visibility: hidden;
+}
+.tool h3 {
+  margin-bottom: 4px;
+  font: 400 45px/44px var(--console);
+  color: var(--flame);
+}
+.tool .choice {
+  margin-top: auto;
+}
+.tool .choice::before {
+  opacity: 1;
+}
+
+/* The end: the bug melts, one dither after the other, and the last words come. */
+.won {
+  position: relative;
+  margin-top: calc(5 * var(--px));
+  padding: 20px 0 28px;
+  background: var(--night);
+  box-shadow:
+    0 -4px var(--slate),
+    0 4px var(--slate),
+    0 -12px var(--night),
+    0 12px var(--night),
+    0 -16px var(--plum),
+    0 16px var(--plum);
+  font: 400 30px/36px var(--console);
+  text-align: center;
+  visibility: hidden;
+}
+.tools:not(:has(input:not(:checked))) {
+  .melting {
+    opacity: 0;
+    animation: melt 1s 1s steps(1) backwards;
+  }
+  .won {
+    visibility: visible;
+    animation: light-up 0.4s 2s steps(4) backwards;
+  }
+}
+@keyframes melt {
+  0% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 1;
+    mask: url("./images/dither-1.webp") 0 0 / calc(4 * var(--px)) calc(4 * var(--px));
+  }
+  40% {
+    opacity: 1;
+    mask: url("./images/dither-2.webp") 0 0 / calc(4 * var(--px)) calc(4 * var(--px));
+  }
+  70% {
+    opacity: 1;
+    mask: url("./images/dither-3.webp") 0 0 / calc(4 * var(--px)) calc(4 * var(--px));
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.won p:first-child {
+  overflow-wrap: anywhere;
+  font: 400 144px/120px var(--gothic);
+  color: var(--flame);
+  text-shadow:
+    6px 6px var(--night),
+    -6px 6px var(--night),
+    6px -6px var(--night),
+    -6px -6px var(--night),
+    0 12px var(--blood);
+}
+.won p + p {
+  margin: 20px auto 16px;
+  padding: 0 20px;
+}
+.won button {
+  min-height: 44px;
+  padding: 8px 20px;
+  font: 400 30px/30px var(--console);
+}
+.won button:hover {
+  background: var(--flame);
+  color: var(--night);
+}
+.won button:focus-visible {
+  outline-offset: 9px;
+}
+
+/* The hall comes out of the dark as it comes up the screen. */
+@supports (animation-timeline: view()) {
+  .hall-1,
+  .hall-2,
+  .hall-3,
+  .torch {
+    animation-name: light-up;
+    animation-timing-function: steps(1, end);
+    animation-fill-mode: both;
+    animation-timeline: view();
+  }
+  .hall-1 {
+    animation-range: entry 40% entry 41%;
+  }
+  .hall-2 {
+    animation-range: entry 60% entry 61%;
+  }
+  .hall-3 {
+    animation-range: entry 80% entry 81%;
+  }
+  .torch {
+    animation-range: entry 100% entry 101%;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Articles: the grimoire, open on the one pointed at                         */
+/* -------------------------------------------------------------------------- */
+.posts {
+  --px: 3px;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(5, 240px);
+  justify-content: center;
+  align-content: center;
+  gap: 14px clamp(8px, (100vw - 1215px)/5, 24px);
+  padding: 20px 0;
+}
+/* One grid for all: the open page in the middle, the links around it. */
+.posts :is(ul, li) {
+  display: contents;
+}
+.posts-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.posts h2 {
+  margin-bottom: 12px;
+  font-size: 48px;
+  line-height: 56px;
+  white-space: nowrap;
+}
+.posts li > a {
+  font: 400 20px/20px "Jersey 10", monospace;
+  color: var(--stone);
+}
+.posts li > a:is(:hover, :focus-visible) {
+  color: var(--flame);
+}
+.posts li > a > i {
+  display: block;
+  width: calc(80 * var(--px));
+  height: calc(29 * var(--px));
+  margin-bottom: 8px;
+  box-shadow: 0 0 0 3px var(--slate);
+  transition: box-shadow 0s 99999s;
+}
+/* Its picture holds the drawing twice: in the dark, and lit. */
+.posts li > a img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+  image-rendering: pixelated;
+  transition: object-position 0s 99999s;
+}
+.view {
+  grid-area: 2/2/5/5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px;
+  background: var(--bone);
+  color: var(--night);
+  box-shadow: 0 0 0 6px var(--night), 0 0 0 9px var(--stone);
+  visibility: hidden;
+  transition: visibility 0s 99999s;
+}
+.view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 12px solid var(--stone);
+  mask: url("./images/dither-2.webp") 0 0 / calc(4 * var(--px)) calc(4 * var(--px));
+  image-rendering: pixelated;
+}
+.view img {
+  flex: none;
+  width: calc(216 * var(--px));
+  height: calc(79 * var(--px));
+  margin-bottom: 14px;
+  image-rendering: pixelated;
+}
+.view div {
+  width: 100%;
+  max-width: 660px;
+}
+.view-title {
+  margin-bottom: 8px;
+  font: 400 40px/34px var(--console);
+  text-wrap: balance;
+}
+.view-day {
+  line-height: 30px;
+  color: #7a1217;
+}
+
+/* The latest article is open first. A page then stays open until another link  */
+/* is pointed at: closing it would take a day, as above.                        */
+.posts li:first-child {
+  .view {
+    visibility: visible;
+  }
+  a > i {
+    box-shadow: 0 0 0 3px var(--flame);
+  }
+  a img {
+    object-position: 0 100%;
+  }
+}
+.posts:has(li > a:is(:hover, :focus-visible)) li {
+  .view {
+    visibility: hidden;
+    transition: none;
+  }
+  a > i {
+    box-shadow: 0 0 0 3px var(--slate);
+    transition: none;
+  }
+  a img {
+    object-position: 0 0;
+    transition: none;
+  }
+  &:has( > a:is(:hover, :focus-visible)) {
+    .view {
+      visibility: visible;
+    }
+    a > i {
+      box-shadow: 0 0 0 3px var(--flame);
+    }
+    a img {
+      object-position: 0 100%;
+    }
+  }
+}
+/* The pointer wins over a link still focused by the keyboard. */
+.posts:has(li > a:hover) li:not(:has( > a:hover)) .view {
+  visibility: hidden !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Journey: a map, three fires, and the character sheet                       */
+/* -------------------------------------------------------------------------- */
+.journey {
+  min-height: max(100svh, 880px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.map-dark {
+  background-image: url("./images/map-dark.webp");
+}
+.map,
+.glow {
+  background-image: url("./images/map.webp");
+  opacity: 0;
+}
+.glow {
+  mask: url("./images/glow-3.webp") calc(50% + var(--x) * var(--px)) calc(100% - (var(--y) - 72) * var(--px))/calc(144 * var(--px)) calc(144 * var(--px)) no-repeat;
+}
+.journey:has(li:nth-child(1) :checked) .glow:nth-child(2),
+.journey:has(li:nth-child(2) :checked) .glow:nth-child(3),
+.journey:has(li:nth-child(3) :checked) .glow:nth-child(4) {
+  opacity: 1;
+  animation: spread 0.5s steps(1);
+}
+.journey:not(:has(input:not(:checked))) .map {
+  opacity: 1;
+  animation: light-up 1ms 0.7s backwards;
+}
+@keyframes spread {
+  0% {
+    mask-image: url("./images/glow-1.webp");
+  }
+  35% {
+    mask-image: url("./images/glow-2.webp");
+  }
+  70% {
+    mask-image: url("./images/glow-3.webp");
+  }
+}
+
+.status {
+  position: relative;
+  width: 476px;
+  margin-left: var(--side);
+}
+.status h2 {
+  margin-bottom: 6px;
+  font-size: 72px;
+  line-height: 60px;
+}
+.status-head p {
+  color: var(--stone);
+}
+.status h3 {
+  margin-top: 12px;
+  font: 400 30px/30px var(--console);
+  color: var(--flame);
+}
+.status dl > div + div {
+  margin-top: 4px;
+}
+.status :is(dt, dd, li) {
+  display: inline;
+}
+.status dt {
+  color: var(--flame);
+}
+.status dt::after {
+  content: ". ";
+}
+.status li + li::before {
+  content: ", ";
+}
+
+/* From the bottom up. Each fire takes the height that separates it from the next. */
+.steps {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.steps li {
+  position: relative;
+  min-height: calc(66 * var(--px));
+  margin-left: calc((var(--x) - 12) * var(--px));
+}
+.steps li:first-child {
+  min-height: calc(64 * var(--px));
+}
+.steps label {
+  position: relative;
+  width: max-content;
+  height: calc(28 * var(--px));
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+/* The stone under each fire. */
+.steps label::before {
+  content: "";
+  position: absolute;
+  left: calc(4 * var(--px));
+  bottom: calc(3 * var(--px));
+  width: calc(16 * var(--px));
+  height: calc(5 * var(--px));
+  background: linear-gradient(var(--stone) 50%, var(--ash) 0);
+  box-shadow: 0 0 0 4px var(--night);
+}
+.flame {
+  flex: none;
+  width: calc(24 * var(--px));
+  height: calc(28 * var(--px));
+  background: url("./images/torch.webp") calc(-18 * var(--px)) calc(-48 * var(--px))/calc(240 * var(--px)) calc(76 * var(--px));
+  image-rendering: pixelated;
+  opacity: 0;
+}
+.steps b {
+  margin-left: 8px;
+  padding: 6px 12px;
+  background: var(--night);
+  font: 400 30px/30px var(--console);
+  box-shadow: 0 0 0 4px var(--night), 0 0 0 8px var(--ash);
+}
+.steps :checked + h3 b {
+  color: var(--flame);
+  box-shadow: 0 0 0 4px var(--night), 0 0 0 8px var(--stone);
+}
+.steps label:hover b {
+  background: var(--flame);
+  color: var(--night);
+}
+.steps :checked + h3 .flame {
+  opacity: 1;
+  --from: calc(-18 * var(--px));
+  --to: calc(-258 * var(--px));
+  animation: flicker 0.6s steps(4) 7;
+}
+.steps input:focus-visible + h3 label {
+  outline: 3px solid var(--flame);
+  outline-offset: 3px;
+}
+.steps .window {
+  --line: var(--ash);
+  position: relative;
+  width: 400px;
+  margin: calc(10px - 5 * var(--px)) 0 12px calc(28 * var(--px));
+  color: var(--stone);
+}
+.steps :checked ~ .window {
+  --line: var(--stone);
+  color: var(--bone);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Contact: a camp for the night, and one more traveller                      */
+/* -------------------------------------------------------------------------- */
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: clamp(800px, 100svh, 1100px);
+  --away: calc(92 * var(--px));
+}
+.camp-0 {
+  background-image: url("./images/camp-0.webp");
+}
+.camp-1 {
+  background-image: url("./images/camp-1.webp");
+}
+.camp-2 {
+  background-image: url("./images/camp-2.webp");
+}
+.camp-3 {
+  background-image: url("./images/camp-3.webp");
+}
+.camp-2,
+.camp-3 {
+  opacity: 0;
+}
+.contact h2 {
+  position: relative;
+  margin: 44px 24px 0;
+  text-align: center;
+  text-shadow:
+    4px 4px var(--night),
+    -4px 4px var(--night),
+    4px -4px var(--night),
+    -4px -4px var(--night),
+    0 8px var(--blood);
+}
+.traveller {
+  position: absolute;
+  z-index: -1;
+  left: calc(50% + 14 * var(--px));
+  bottom: calc(68 * var(--px));
+  width: calc(64 * var(--px));
+  height: calc(96 * var(--px));
+  transform: translate(var(--away), calc(-6 * var(--px)));
+}
+.traveller i {
+  position: absolute;
+  inset: 0;
+  background: url("./images/traveller-0.webp") 0 0 / 100% 100%;
+}
+.traveller i + i {
+  background-image: url("./images/traveller-1.webp");
+  opacity: 0;
+}
+.contact .fire {
+  left: calc(50% - 30 * var(--px));
+  bottom: calc(61 * var(--px));
+  background-position-x: calc(-60 * var(--px));
+}
+.contact .burst {
+  left: calc(50% + 14 * var(--px));
+  top: auto;
+  bottom: calc(88 * var(--px));
+}
+
+.dialogue {
+  position: relative;
+  width: min(880px, 100% - 56px);
+  margin: auto auto 28px;
+  font: 400 30px/34px var(--console);
+  text-align: center;
+}
+.dialogue:has(input:focus-visible) {
+  outline: 3px solid var(--flame);
+  outline-offset: 11px;
+}
+.question,
+.joined {
+  display: none;
+}
+.dialogue:has(#undecided:checked) .question:nth-child(1),
+.dialogue:has(#no-1:checked) .question:nth-child(2),
+.dialogue:has(#no-2:checked) .question:nth-child(3),
+.dialogue:has(#no-3:checked) .question:nth-child(4),
+.dialogue:has(#yes:checked) .joined {
+  display: block;
+}
+.answers label {
+  display: contents;
+}
+.answers {
+  display: flex;
+  justify-content: center;
+  gap: 56px;
+}
+.dialogue .choice {
+  padding-right: 12px;
+}
+.dialogue:not(:has(label:hover)) :is(.answers label:first-child .choice:first-child, .joined label)::before {
+  opacity: 1;
+}
+.joined label {
+  margin-left: 10px;
+}
+.joined p:first-child {
+  font: 400 48px/48px var(--gothic);
+  color: var(--flame);
+}
+.addresses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 28px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 4px solid var(--slate);
+  font: 400 25px/44px var(--text);
+}
+.addresses a {
+  display: block;
+  text-decoration: underline 2px var(--ash);
+  text-underline-offset: 5px;
+}
+.addresses a:hover {
+  color: var(--flame);
+}
+
+.contact:has(#yes:checked) {
+  .addresses a {
+    color: var(--flame);
+  }
+  .traveller {
+    transform: none;
+    transition: transform 0.6s steps(6);
+  }
+  .burst {
+    animation: burst 0.36s 0.6s steps(1);
+  }
+  .fire {
+    background-position-x: var(--from);
+    animation: take 0.6s steps(1), flicker 0.56s steps(4) 0.6s 7;
+  }
+  :is(.camp-2, .traveller i + i) {
+    opacity: 1;
+    animation: light-up 1ms 0.6s backwards;
+  }
+  .camp-3 {
+    opacity: 1;
+    animation: light-up 1ms 0.85s backwards;
+  }
+}
+@keyframes take {
+  0% {
+    background-position-x: calc(-60 * var(--px));
+  }
+  60% {
+    background-position-x: calc(-120 * var(--px));
+  }
+}
+
+.foot {
+  min-height: var(--footer);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--side);
+  color: var(--stone);
+}
+.foot [role="group"] {
+  display: flex;
+}
+.foot a {
+  display: block;
+  padding: 0 12px;
+  line-height: 44px;
+}
+.foot a:is(:hover, [aria-current]) {
+  color: var(--flame);
+}
+.foot a:focus-visible {
+  outline-offset: -4px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Screens                                                                    */
+/* -------------------------------------------------------------------------- */
+@media (min-width: 1700px) {
+  :root {
+    --px: 5px;
+  }
+  .opening {
+    min-height: clamp(680px, 100svh - var(--band), 1300px);
+  }
+}
+@media (min-width: 2200px) {
+  :root {
+    --px: 6px;
+  }
+}
+@media (min-width: 1700px) and (max-width: 2000px) {
+  .journey {
+    --px: 4px;
+  }
+}
+@media (min-width: 2001px) {
+  .journey {
+    min-height: 1040px;
+  }
+}
+@media (min-width: 2200px) {
+  .journey {
+    min-height: 1250px;
+  }
+}
+
+/* Wider than a phone: the band of the end takes the place of the title. */
+@media screen and (min-width: 620px) {
+  .tools:not(:has(input:not(:checked))) h2 {
+    visibility: hidden;
+    transition: visibility 0s 2s;
+  }
+}
+
+/* The last section, the footer and the switch fill the screen together. */
+@media (min-width: 960px) {
+  .contact {
+    min-height: clamp(752px, 100svh - var(--band) - var(--footer), 1100px);
+  }
+  .contact h2 {
+    margin-top: 14px;
+  }
+  .status-text {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+@media (min-width: 960px) and (max-width: 1439px) {
+  .light {
+    font-size: 35px;
+    line-height: 35px;
+  }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .start,
+  .pitch {
+    width: 320px;
+  }
+  .light {
+    white-space: normal;
+  }
+  .light span {
+    max-width: 270px;
+  }
+}
+@media (max-width: 1439px) {
+  .commands {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 7fr);
+  }
+  .status {
+    width: 440px;
+  }
+  .steps .window {
+    width: 340px;
+  }
+}
+
+@media (max-width: 1279px) {
+  :root {
+    --px: 3px;
+  }
+  h2 {
+    font-size: 72px;
+    line-height: 60px;
+  }
+  .tools {
+    min-height: 0;
+  }
+  .commands {
+    margin: 0 28px 32px;
+  }
+  .posts {
+    grid-template-columns: repeat(auto-fill, 240px);
+  }
+  .posts-head,
+  .view {
+    grid-area: auto;
+    grid-column: 1/-1;
+  }
+  .view {
+    grid-row: 2;
+  }
+  .journey {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .status {
+    width: 400px;
+  }
+  .steps {
+    align-self: center;
+    flex-direction: column;
+    padding: 0 8px;
+  }
+  .steps li,
+  .steps li:first-child {
+    min-height: 0;
+    margin: 0 20px 20px;
+  }
+  .steps label {
+    max-width: 100%;
+    height: auto;
+    min-height: calc(28 * var(--px));
+    white-space: normal;
+  }
+  .steps .window {
+    width: auto;
+    margin: 14px 8px 8px;
+  }
+}
+
+/* A low window. */
+/* A short window: the opening still fits in one screen, down to its hint. */
+@media (min-width: 960px) and (max-width: 2048px) and (max-height: 760px) {
+  .opening {
+    --px: 4px;
+    min-height: calc(100svh - var(--band));
+    padding-top: calc(150px + 64 * var(--px));
+    padding-bottom: 20px;
+  }
+  .checkpoint {
+    font-size: 52px;
+    line-height: 44px;
+  }
+}
+@media (min-width: 960px) and (max-width: 1536px) and (max-height: 760px) {
+  .opening {
+    --px: 3px;
+  }
+}
+@media (min-width: 960px) and (max-height: 800px) {
+  .checkpoint {
+    font-size: 48px;
+    line-height: 40px;
+  }
+  .tools {
+    --px: 3px;
+    min-height: max(100svh, 770px);
+  }
+  .tools h2 {
+    margin-top: 216px;
+  }
+  .won {
+    margin-top: 12px;
+    padding: 12px 0 16px;
+  }
+  .won p:first-child {
+    font-size: 96px;
+    line-height: 84px;
+  }
+  .won p + p {
+    margin: 12px auto;
+  }
+  .journey {
+    min-height: 850px;
+  }
+  .contact {
+    --px: 3px;
+    min-height: max(100svh - var(--band) - var(--footer), 660px);
+  }
+  .contact h2 {
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 959px) {
+  .name-0 {
+    background-image: url("./images/name-phone-0.webp?no-inline");
+  }
+  .name-1 {
+    background-image: url("./images/name-phone-1.webp?no-inline");
+  }
+  .name-2 {
+    background-image: url("./images/name-phone-2.webp?no-inline");
+  }
+  .name-3 {
+    background-image: url("./images/name-phone-3.webp?no-inline");
+  }
+  .name-4 {
+    background-image: url("./images/name-phone-4.webp?no-inline");
+  }
+  .name {
+    top: 104px;
+    width: calc(128 * var(--px));
+    height: calc(99 * var(--px));
+    margin-left: calc(-64 * var(--px));
+  }
+  .job {
+    top: calc(104px + 99 * var(--px));
+    padding: 0 16px;
+  }
+  .checkpoint {
+    display: none;
+  }
+  .menu,
+  .menu ul {
+    gap: 0 8px;
+  }
+  .opening {
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  .scene {
+    position: relative;
+    height: 820px;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .start,
+  .pitch {
+    width: auto;
+  }
+  .start {
+    margin: 20px 20px 12px;
+    padding: 8px 20px;
+  }
+  .start p {
+    display: none;
+  }
+  .start ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 34px;
+  }
+  .pitch {
+    margin: 14px 20px 28px;
+  }
+  .commands {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tools {
+    grid-template-rows: minmax(calc(134 * var(--px)), auto) auto;
+  }
+  .tools h2 {
+    margin: 16px 20px 0;
+    width: max-content;
+  }
+  /* The heading, the three fires, then the character sheet. */
+  .journey {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 28px 0 32px;
+  }
+  .status {
+    display: contents;
+  }
+  .status-head {
+    order: 1;
+    position: relative;
+    margin: 0 20px 40px;
+    padding: 16px 20px;
+    background: var(--night);
+  }
+  .steps {
+    order: 2;
+    align-self: stretch;
+  }
+  /* The map stays behind the three fires, instead of the bottom of the section. */
+  .journey .scenery {
+    bottom: auto;
+    height: calc(288 * var(--px));
+  }
+  .status-text {
+    order: 3;
+    position: relative;
+    margin: 20px 28px 0;
+  }
+}
+
+@media (max-width: 619px) {
+  .light {
+    font-size: 30px;
+    line-height: 32px;
+  }
+  .scene {
+    height: 648px;
+  }
+  .name {
+    top: 72px;
+  }
+  .job {
+    top: calc(72px + 99 * var(--px));
+    font-size: 25px;
+    line-height: 26px;
+  }
+  .menu {
+    font-family: "Jersey 10", monospace;
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .menu,
+  .menu ul {
+    gap: 0;
+  }
+  .tools {
+    --px: 2px;
+    grid-template-rows: minmax(calc(154 * var(--px)), auto) auto;
+  }
+  .tools h2 {
+    margin: 4px 12px 0;
+    padding: 2px 10px 10px;
+    font-size: 48px;
+    line-height: 40px;
+  }
+  .tools .scenery {
+    top: 60px;
+  }
+  .melting {
+    top: 54px;
+  }
+  .torch,
+  .tools :is(.thrown, .burst) {
+    margin-top: 60px;
+  }
+  .won {
+    margin-top: 68px;
+    padding: 8px 0 12px;
+  }
+  .won p:first-child {
+    font-size: 72px;
+    line-height: 64px;
+  }
+  .won p + p {
+    margin: 8px auto 10px;
+  }
+  .commands {
+    margin: 0 20px 28px;
+  }
+  .weapons {
+    gap: 0 4px;
+    padding: 6px;
+  }
+  .weapons label {
+    gap: 6px;
+    height: 52px;
+    font: 400 20px/20px "Jersey 10", monospace;
+  }
+  .weapons img {
+    width: 42px;
+    height: 42px;
+  }
+  .weapons label::after {
+    left: 34px;
+    bottom: 4px;
+    width: 10px;
+    height: 10px;
+  }
+  .told {
+    font: 400 25px/28px var(--text);
+  }
+  .tool h3 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .posts {
+    --px: 2px;
+    grid-template-columns: repeat(2, 160px);
+    gap: 18px 14px;
+  }
+  .view {
+    margin: 0 6px;
+    padding: 18px;
+  }
+  .view img {
+    max-width: 100%;
+    height: auto;
+  }
+  .view-title {
+    font-size: 35px;
+    line-height: 31px;
+  }
+  .contact {
+    --px: 2px;
+    --away: calc(50 * var(--px));
+    min-height: 880px;
+  }
+  .contact .scenery {
+    bottom: 270px;
+  }
+  .traveller {
+    bottom: calc(270px + 68 * var(--px));
+  }
+  .contact .fire {
+    bottom: calc(270px + 61 * var(--px));
+  }
+  .contact .burst {
+    bottom: calc(270px + 88 * var(--px));
+    margin: 0;
+  }
+  .contact h2 {
+    margin-top: 32px;
+    font-size: 48px;
+    line-height: 44px;
+    text-wrap: balance;
+  }
+  .dialogue {
+    width: calc(100% - 40px);
+  }
+  .answers {
+    gap: 32px;
+  }
+  .foot {
+    padding: 0 8px 0 20px;
+  }
+}
+/* A short phone: the job and the gesture stay on the first screen. */
+@media (max-width: 619px) and (max-height: 660px) {
+  .scene {
+    height: 528px;
+  }
+}
+@media (max-width: 389px) {
+  .light {
+    white-space: normal;
+  }
+  .menu a {
+    padding: 0 4px;
+  }
+}
+@media (max-width: 379px) {
+  .opening {
+    --px: 2px;
+  }
+  .scene {
+    height: 528px;
+  }
+  .weapons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .posts {
+    grid-template-columns: repeat(2, 132px);
+  }
+  .posts li > a > i {
+    width: 132px;
+  }
+}
+
+/* On paper: black on white, the scenery put away, and every tool written out. */
+@media print {
+  :root,
+  body,
+  .window,
+  .status-head,
+  .status-text,
+  .view {
+    background: none;
+    color: #000;
+    box-shadow: none;
+  }
+  body * {
+    color: #000 !important;
+    background: none !important;
+    text-shadow: none !important;
+  }
+  .scenery,
+  .name,
+  .fire,
+  .light,
+  .arena,
+  .life,
+  .weapons,
+  .torch,
+  .lead,
+  .won,
+  .view,
+  .traveller,
+  .flame,
+  .question,
+  .menu {
+    display: none;
+  }
+  .opening,
+  .tools,
+  .posts,
+  .contact {
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+  main :is(section, form) * {
+    position: static;
+    visibility: visible;
+  }
+  main h1 .visually-hidden {
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .told {
+    display: block;
+  }
+  .tool {
+    break-inside: avoid;
+    margin-bottom: 20px;
+  }
+}

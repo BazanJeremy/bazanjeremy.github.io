@@ -10,11 +10,19 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 25.12 (T69), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **1013 tests, 9 projets : 1010 passés, 3 sautés, 0 échoué**, lancés en lots
-contre le serveur d'Astro, un serveur statique et la production.
-**Ensemble bloquant : 457 tests, 457 passés, sortie 0** (`npm run test:gate`, vrai serveur d'Astro) — c'est la mesure qui engage, parce que c'est
-celle que la CI applique, et elle est verte, `a11y-axe` compris sur les **46 pages**.
+**État de la suite QA au 26.12 (T71), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **1982 tests, 9 projets : 1960 passés, 21 sautés, 1 échoué**, lancés en lots
+contre le serveur d'Astro, un serveur statique et la production. Le rouge était attendu : `prod-http`
+cherche en ligne les huit adresses que la PR ajoute, en 404 jusqu'à leur mise en ligne. Deux tests de
+WebKit ont été rejoués : l'un lisait une opacité une image trop tôt, corrigé ; l'autre a dépassé ses 90 s
+pendant que d'autres mesures occupaient la machine, et passe en 24 s environ le reste du temps.
+**Ensemble bloquant : 810 tests, 810 passés, sortie 0** (vrai serveur d'Astro), `a11y-axe` compris sur les
+**54 pages**. Il était de 457 la veille : quatre univers de plus à l'accueil, dans deux langues, chacun
+rejoué dans tous ses états.
+⚠️ **Vert ici ne veut pas dire vert en ligne.** Au premier envoi, le même ensemble (800 tests alors, 800
+passés sous Windows) a rougi 3 fois dans la CI, à raison : le même texte y est plus large, et deux défauts
+du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »). Corrigés, l'ensemble y est vert.
+C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
@@ -32,8 +40,9 @@ d'isolation et leur conduite à tenir** — `prod-http` juste en dessous, `gate-
 gotcha `astro preview`. **Ne pas écrire « suite verte » sans avoir relancé**, et ne pas lire ces rouges
 comme une régression du site : `dist/` a été vérifié identique octet pour octet à chaque étape.
 
-**Les 3 tests sautés sont voulus** : « un seul Tab suffit » du lien d'évitement, sur les 3 pages
-essayées, dans WebKit seul, où Tab n'atteint pas les liens. (Avant T69 : 2 pour cette raison, et 1 sur
+**Les 21 tests sautés sont voulus** : dans WebKit seul, où Tab n'atteint pas les liens, « un seul Tab suffit » du lien
+d'évitement, sur les onze pages essayées ; dans Firefox seul, qui n'anime pas les changements de page,
+« l'univers se déroule dès l'arrivée », sur les dix accueils. (Avant T69 : 2 pour cette raison, et 1 sur
 Firefox, qui ne connaît pas `animation-timeline` ; le site ne s'en sert plus.)
 
 ## Nombre de tests et ensemble bloquant
@@ -214,7 +223,7 @@ mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la su
 
 ## Lancer la suite, et ce qu'elle couvre
 
-- **`npm run test:e2e`** — 1013 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 1982 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -231,8 +240,8 @@ mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la su
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
   raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
   métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
-  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 46 pages**, contrastes compris, et depuis
-  T69 sur l'accueil **dans chacun de ses états**, où chaque geste est aussi joué à la souris et au clavier.
+  depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 54 pages**, contrastes compris, et depuis
+  T69 sur les accueils **dans chacun de leurs états**, où chaque geste est aussi joué à la souris et au clavier.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod
   ci-dessous reste la méthode, et sur l'accueil regarder les images à l'œil : c'est ce qui a montré en
   T69 une phrase écrite en taille 0 que rien ne signalait. Ni **le contraste des textes de l'accueil

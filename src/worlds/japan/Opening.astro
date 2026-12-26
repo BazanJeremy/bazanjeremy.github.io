@@ -1,0 +1,109 @@
+---
+/**
+ * Opening: a cloth where rice paste protects the name. Hold it under: it comes out of
+ * the vat green, turns blue in the air, and the name stays white. Three baths, three blues.
+ */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.japan.opening;
+
+const [first, last] = t.hero.name.toUpperCase().split(' ');
+/** No line starts with a dash. */
+const thesis = t.hero.thesis.replace(' —', '\u00a0—');
+/** What dyes a piece of cloth, from the first colour to the last one. */
+const dye = ['green', 'blue', 'patch', 'patch second', 'soak'];
+/** The shades of indigo, from the palest. The cloth reaches the last three. */
+const shades = [
+  { kanji: '浅葱', name: 'asagi', colour: '#3e93a4' },
+  { kanji: '縹', name: 'hanada', colour: '#235a90' },
+  { kanji: '藍', name: 'ai', colour: '#1f3e73' },
+  { kanji: '紺', name: 'kon', colour: '#14264a' },
+];
+const baths = [
+  { id: 'bath-1', hold: copy.dip, tap: copy.dip_tap },
+  { id: 'bath-2', hold: copy.again, tap: copy.again_tap },
+  { id: 'bath-3', hold: copy.again, tap: copy.again_tap },
+];
+---
+
+<section id={t.hero.id} class="opening">
+  {/* The visible name is printed on the cloth. */}
+  <h1><span class="visually-hidden">{t.hero.name}</span></h1>
+  <div class="scenery workshop" aria-hidden="true">
+    <i class="shop"></i>
+    <i class="rod"></i>
+    <div class="cloth" style={`--pieces:${last.length}`}>
+      <div class="piece top">
+        {dye.map((layer) => <b class={`layer ${layer}`} />)}
+        <span class="paste">{[...first].map((letter) => <i>{letter}</i>)}</span>
+        <span class="kana" lang="ja">ジェレミー・<br />バザン</span>
+        <span class="seal">QA</span>
+        <b class="layer folds"></b>
+      </div>
+      {
+        [...last].map((letter, i) => (
+          <div class="piece" style={`--i:${i}`}>
+            {dye.map((layer) => (
+              <b class={`layer ${layer}`} />
+            ))}
+            <span class="paste">
+              <i>{letter}</i>
+            </span>
+            <b class="layer folds" />
+          </div>
+        ))
+      }
+    </div>
+    <i class="drips"></i>
+    <i class="vat"><i></i></i>
+  </div>
+  <div class="surface">
+    <div>
+      <p class="job">{t.hero.title}</p>
+      <p class="thesis">{thesis}</p>
+    </div>
+    <div>
+      <p>{t.hero.pitch}</p>
+      <p class="offer">{t.worlds.offer}</p>
+      <ul class="actions">
+        <li><a class="link" href={t.hero.cta_primary.href}>{t.hero.cta_primary.label}</a></li>
+        <li><a class="link" href={t.hero.cta_secondary.href}>{t.hero.cta_secondary.label}</a></li>
+      </ul>
+    </div>
+    <form class="baths">
+      {
+        baths.map(({ id, hold, tap }) => (
+          <div class={`bath ${id}`}>
+            <input class="visually-hidden" type="checkbox" id={id} />
+            <label class="dip" for={id}>
+              <span class="button">
+                <span class="if-mouse">{hold}</span>
+                <span class="if-touch">{tap}</span>
+              </span>
+            </label>
+          </div>
+        ))
+      }
+      <button class="button renew" type="reset">{copy.new}</button>
+      <p class="legend" aria-live="polite">
+        <span class="raw">{copy.raw}</span>
+        <span class="dyed"><span lang="ja">藍</span>{copy.dyed}</span>
+      </p>
+      <ul class="shades">
+        {
+          shades.map(({ kanji, name, colour }) => (
+            <li style={`--shade:${colour}`}>
+              <span lang="ja">{kanji}</span> {name}
+            </li>
+          ))
+        }
+      </ul>
+    </form>
+  </div>
+</section>

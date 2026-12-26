@@ -1,0 +1,73 @@
+---
+/** The journey: three fires to light on a map, next to the character sheet. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.game.journey;
+
+/** Where each fire stands on the map, in pixels: from its middle, and from its bottom. */
+const places = [
+  [-26, 42],
+  [24, 108],
+  [48, 174],
+];
+const steps = t.journey.items.map((item, i) => ({
+  ...item,
+  id: `step-${i + 1}`,
+  place: `--x:${places[i][0]};--y:${places[i][1]}`,
+}));
+---
+
+<section id={t.journey.id} class="journey">
+  <i class="scenery map-dark" aria-hidden="true"></i>
+  {steps.map(({ place }) => <i class="scenery glow" style={place} aria-hidden="true" />)}
+  <i class="scenery map" aria-hidden="true"></i>
+  <div class="status window">
+    <div class="status-head">
+      <h2>{copy.heading}</h2>
+      <p>{copy.lead}</p>
+    </div>
+    <div class="status-text">
+      <h3>{copy.class}</h3>
+      <p>{t.hero.title}</p>
+      <h3>{copy.oath}</h3>
+      <p>{t.hero.thesis}</p>
+      <h3 id={t.proofs.id}>{copy.feats}</h3>
+      <dl>
+        {
+          t.proofs.items.map(({ value, text }) => (
+            <div>
+              <dt>{value}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <h3 id={t.stack.id}>{copy.gear}</h3>
+      <ul>
+        {t.stack.items.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </div>
+  <ol class="steps">
+    {
+      steps.map(({ id, label, text, place }) => (
+        <li style={place}>
+          <input class="visually-hidden" type="checkbox" id={id} />
+          <h3>
+            <label for={id}>
+              <i class="flame" aria-hidden="true" />
+              <b>{label}</b>
+            </label>
+          </h3>
+          <p class="window">{text}</p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

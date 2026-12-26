@@ -31,7 +31,8 @@ test.describe('Sitemap', () => {
 
   test('l\'ensemble des URLs correspond exactement aux pages construites', () => {
     const inSitemap = new Set(locs().map((u) => new URL(u).pathname));
-    const expected = new Set(pages.map((p) => p.path));
+    // Sans les pages qui renvoient les moteurs vers une autre adresse.
+    const expected = new Set(pages.filter((p) => !p.canonical).map((p) => p.path));
 
     const missing = [...expected].filter((p) => !inSitemap.has(p)).sort();
     const extra = [...inSitemap].filter((p) => !expected.has(p)).sort();

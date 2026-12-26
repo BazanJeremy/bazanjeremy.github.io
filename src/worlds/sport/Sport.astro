@@ -1,0 +1,26 @@
+---
+/** Home page, "sport" world: a front lever, eight strikes, a ridge, a route and a bar to reach. */
+import './sport.css';
+import type { Locale } from '../../i18n/utils';
+import World from '../World.astro';
+import Contact from './Contact.astro';
+import Journey from './Journey.astro';
+import Opening from './Opening.astro';
+import Posts from './Posts.astro';
+import Tools from './Tools.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const fonts = ['sofia-sans-extra-condensed-latin-900-italic', 'sofia-sans-latin-600-normal'];
+---
+
+<World lang={lang} world="sport" fonts={fonts}>
+  <Opening lang={lang} />
+  <Tools lang={lang} />
+  <Posts lang={lang} />
+  <Journey lang={lang} />
+  <Contact lang={lang} />
+</World>

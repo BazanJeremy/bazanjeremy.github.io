@@ -1,0 +1,98 @@
+---
+/** The journey: the sign of a station gives the stop before and the next one. Go there: the land goes by. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.japan.journey;
+
+/** Behind the stops, the places that matter to Jérémy: the second one has two of them. */
+const places = [
+  { id: 'tokyo', kanji: '東京', stop: 0 },
+  { id: 'osaka', kanji: '大阪', stop: 1 },
+  { id: 'nachi', kanji: '那智', stop: 1 },
+  { id: 'okinawa', kanji: '沖縄', stop: 2 },
+].map((place, i) => ({ ...place, name: copy.places[i] }));
+const stops = t.journey.items.map(({ label, text }, i, all) => ({
+  id: `stop-${i + 1}`,
+  label,
+  text,
+  before: all[i - 1]?.label,
+  after: all[i + 1]?.label,
+  far: places.filter(({ stop }) => stop === i),
+}));
+---
+
+<section id={t.journey.id} class="journey">
+  <div class="head">
+    <h2>{copy.heading}</h2>
+  </div>
+  <div class="platform">
+    <div class="scenery land" aria-hidden="true">
+      <i class="hills"></i>
+      {places.map(({ id, stop }) => <i class={`place ${id}`} style={`--k:${stop}`} />)}
+      <i class="wires"></i>
+    </div>
+    <div class="stops" aria-live="polite">
+      {
+        stops.map(({ label, text, before, after, far }, i) => (
+          <div class="stop" style={`--k:${i}`}>
+            <div class="sign">
+              <h3>{label}</h3>
+              <p>{text}</p>
+              <i class="rail" aria-hidden="true" />
+              <div class="neighbours">
+                {before ? (
+                  <label for={stops[i - 1].id}>
+                    <small>{copy.previous}</small>
+                    {before}
+                  </label>
+                ) : (
+                  <p>{copy.start}</p>
+                )}
+                {after ? (
+                  <label class="next" for={stops[i + 1].id}>
+                    <small>{copy.next}</small>
+                    {after}
+                  </label>
+                ) : (
+                  <p>{copy.last}</p>
+                )}
+              </div>
+            </div>
+            <p class="far">
+              {far.map(({ name, kanji }) => (
+                <span>
+                  {name} <span lang="ja">{kanji}</span>
+                </span>
+              ))}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+    {/* The labels are on the signs: the inputs wait just below them. */}
+    <fieldset>
+      <legend class="visually-hidden">{copy.choose}</legend>
+      {
+        stops.map(({ id, label }, i) => (
+          <input class="visually-hidden" type="radio" name="stop" id={id} aria-label={label} checked={i === 1} />
+        ))
+      }
+    </fieldset>
+  </div>
+  <dl id={t.proofs.id} class="proofs">
+    {
+      t.proofs.items.map(({ value, text }) => (
+        <div>
+          <dt>{value}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

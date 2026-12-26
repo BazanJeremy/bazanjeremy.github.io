@@ -1,0 +1,88 @@
+---
+/** The journey: a hiking map. Go from one point to the next: the route is drawn. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { toPath, type Point } from './body';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const copy = t.sport.journey;
+
+/** On a map of 1600 by 1000: a landscape that does not exist. */
+const places: readonly Point[] = [
+  [700, 600],
+  [960, 430],
+  [1160, 290],
+];
+/** A path in hairpins between two points: how far each bend goes, on one side then the other. */
+const hairpins = (from: Point, to: Point, bends: readonly number[]) => {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const length = Math.hypot(dx, dy);
+  const turns = bends.map((bend, i): Point => {
+    const along = (i + 1) / (bends.length + 1);
+    return [from[0] + dx * along - (dy / length) * bend, from[1] + dy * along + (dx / length) * bend];
+  });
+  return toPath([[from, ...turns, to]]);
+};
+const legs = [
+  hairpins(places[0], places[1], [21, -35, 28, -40, 44, -39]),
+  hairpins(places[1], places[2], [25, -35, 39, -34, 31, -23, 21, -29]),
+];
+const points = t.journey.items.map((item, i) => ({ ...item, id: `point-${i + 1}` }));
+const at = ([x, y]: Point) => `left:${x / 16}%;top:${y / 10}%`;
+---
+
+<section id={t.journey.id} class="journey">
+  <div class="map scenery" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000">
+      {legs.map((d) => <path class="ahead" d={d} />)}
+      {legs.map((d) => <path class="behind" pathLength="1" d={d} />)}
+    </svg>
+  </div>
+  <div class="head">
+    <h2>{copy.heading}</h2>
+    <p>{copy.lead}</p>
+  </div>
+  <div class="stories" aria-live="polite">
+    {
+      points.map(({ label, text }) => (
+        <div class="story">
+          <h3>{label}</h3>
+          <p>{text}</p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="points" role="radiogroup" aria-label={copy.choose}>
+    {
+      points.map(({ id, label }, i) => (
+        <div class="point" style={at(places[i])}>
+          <input class="visually-hidden" type="radio" name="point" id={id} checked={i === 1} />
+          <label for={id}>
+            <span>{label}</span>
+          </label>
+        </div>
+      ))
+    }
+  </div>
+  <div class="legend">
+    <span class="visually-hidden" id={t.proofs.id}></span>
+    <dl class="proofs">
+      {
+        t.proofs.items.map(({ value, text }) => (
+          <div>
+            <dt>{value}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <span class="visually-hidden" id={t.stack.id}></span>
+    <ul class="stack">
+      {t.stack.items.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+</section>

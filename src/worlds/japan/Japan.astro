@@ -1,0 +1,26 @@
+---
+/** Home page, "japan" world: an indigo cloth, eight panels, an alley, a station and a shop curtain. */
+import './japan.css';
+import type { Locale } from '../../i18n/utils';
+import World from '../World.astro';
+import Contact from './Contact.astro';
+import Journey from './Journey.astro';
+import Opening from './Opening.astro';
+import Posts from './Posts.astro';
+import Tools from './Tools.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const fonts = ['sirin-stencil-latin-400-normal', 'shippori-mincho-b1-latin-800-normal'];
+---
+
+<World lang={lang} world="japan" fonts={fonts}>
+  <Opening lang={lang} />
+  <Tools lang={lang} />
+  <Posts lang={lang} />
+  <Journey lang={lang} />
+  <Contact lang={lang} />
+</World>

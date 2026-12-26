@@ -55,22 +55,25 @@ test.describe('Toggle de langue et chaînage des traductions', () => {
       expect(toPath(headerHref ?? ''), `le toggle de ${p.path} ne mène pas à la traduction attendue`)
         .toBe(p.altPath);
 
-      // 3. Les `link rel=alternate` disent la même chose que le toggle.
-      //    Les deux dérivent d'`altPaths`, donc toute divergence est une
-      //    régression de la mise en page, pas un choix.
-      const alternate = await page
-        .locator(`link[rel="alternate"][hreflang="${target}"]`)
-        .getAttribute('href');
-      expect(toPath(alternate ?? ''), 'rel=alternate et le toggle ne pointent pas la même page').toBe(
-        p.altPath,
-      );
+      // Une page qui donne une autre adresse que la sienne n'a pas d'alternate.
+      if (!p.canonical) {
+        // 3. Les `link rel=alternate` disent la même chose que le toggle.
+        //    Les deux dérivent d'`altPaths`, donc toute divergence est une
+        //    régression de la mise en page, pas un choix.
+        const alternate = await page
+          .locator(`link[rel="alternate"][hreflang="${target}"]`)
+          .getAttribute('href');
+        expect(toPath(alternate ?? ''), 'rel=alternate et le toggle ne pointent pas la même page').toBe(
+          p.altPath,
+        );
 
-      // 4. `x-default` pointe toujours la version FR.
-      const xDefault = await page
-        .locator('link[rel="alternate"][hreflang="x-default"]')
-        .getAttribute('href');
-      const frPath = p.lang === 'fr' ? p.path : p.altPath;
-      expect(toPath(xDefault ?? ''), 'x-default doit pointer la version française').toBe(frPath);
+        // 4. `x-default` pointe toujours la version FR.
+        const xDefault = await page
+          .locator('link[rel="alternate"][hreflang="x-default"]')
+          .getAttribute('href');
+        const frPath = p.lang === 'fr' ? p.path : p.altPath;
+        expect(toPath(xDefault ?? ''), 'x-default doit pointer la version française').toBe(frPath);
+      }
 
       // 5. On suit le lien et on vérifie l'arrivée.
       await page.locator(`header a[hreflang="${target}"]`).click();
