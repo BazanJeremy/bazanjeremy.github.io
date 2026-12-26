@@ -38,7 +38,9 @@ export function readLostTexts(): { lost: string[]; covered: string[] } {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const el = node.parentElement;
     const text = node.textContent ?? '';
-    if (!el || !text.trim() || el.closest('[aria-hidden="true"], .skip-link')) continue;
+    // Un texte masqué aux lecteurs d'écran se lit quand même à l'œil. Seule exception : la
+    // toile du Japon, dont les lettres se plient avec le tissu.
+    if (!el || !text.trim() || el.closest('.skip-link, .curtain')) continue;
     if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     // Un menu collé en haut passe par-dessus tout, et une zone qui défile montre ses
     // lignes l'une après l'autre : ni l'un ni l'autre ne perd de texte. Un texte rogné en
@@ -84,7 +86,10 @@ export function readLostTexts(): { lost: string[]; covered: string[] } {
     // Les lignes ont été lues avant tout défilement : on repart de leur place dans la page.
     const y = from + r.top + r.height / 2;
     scrollTo({ top: y - innerHeight / 2, behavior: 'instant' });
-    const top = document.elementFromPoint(r.left + r.width / 2, y - scrollY);
+    // Un tampon pas encore posé est déjà là, à opacité 0 : il ne recouvre rien.
+    const top = document
+      .elementsFromPoint(r.left + r.width / 2, y - scrollY)
+      .find((at) => at.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
     return !top || top.contains(el) || el.contains(top);
   };
   for (const [i, a] of shown.entries()) {

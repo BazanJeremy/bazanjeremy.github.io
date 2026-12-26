@@ -108,19 +108,20 @@ déterministe et ne dépendre que de nous.
 | `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, avec ce que l'accueil garde masqué jusqu'à un geste, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
-| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
+| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, sauf sur les quatre variantes de l'accueil, dont la canonique est l'accueil de leur langue, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
 | `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
 | `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. L'accueil montre **tous** les articles, du plus récent au plus ancien, avec une valise à défaut de dessin. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
-| `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène de l'accueil : les huit outils avec leur description, leurs notes et leur dépôt, le parcours, les chiffres, le matériel, les contacts. Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : étiquettes des outils dans l'écran quelle que soit la fenêtre, textes visibles en couleurs forcées, texte espacé encore atteignable derrière la porte. |
-| `gate/home-states` | P moyenne × I haut | Les quatre gestes de l'accueil, **à la souris et au clavier** : scanner le sac, y trouver le bug et le refermer ; choisir chaque outil sans que les bacs bougent ; tamponner la déclaration ; pousser la porte et revenir. Chaque commande porte le nom écrit à l'écran, et au clavier l'écran suit jusqu'à elle. |
+| `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène des cinq accueils : les huit outils avec leur description et leur dépôt, le parcours, les chiffres, le matériel, les contacts. (Les titres des quatre familles d'outils ne sont affichés que dans Rayons X et la guitare : c'est voulu, et aucun test ne le dit.) Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : au clavier l'écran suit, les textes restent visibles en couleurs forcées, et rien n'est coupé ni recouvert quand le visiteur espace le texte, et en français aucune ligne ne commence par une ponctuation. |
+| `gate/home-switch` | P moyenne × I haut | Le bouton d'un univers à l'autre : les cinq noms, en haut et en bas de chaque accueil, le bon marqué en cours, chacun atteint à la souris et au clavier dans la bonne langue, assez grand pour un doigt et écrit en entier dans sa police. Et le changement de page s'anime dès l'arrivée, sauf pour qui refuse le mouvement (sauté dans Firefox, qui n'anime pas les changements de page). |
+| `gate/world-xray`, `world-guitar`, `world-japan`, `world-sport`, `world-game` | P moyenne × I haut | Les gestes propres à chaque univers, **à la souris et au clavier**, dans les deux langues : ce que le geste montre, ce qu'il ne doit pas bouger, et le retour en arrière. Une spec par univers, sur la même trame. Celle de Rayons X vérifie aussi les notes de chaque outil, et que les objets du sac mènent aux autres univers, à six tailles d'écran. |
 | `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
-| `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation de l'accueil (CSSOM). Sous `reduce`, aucun état ne bouge. À l'impression, les huit outils sont écrits et aucun rayon ne reste en travers. |
+| `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
-| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur l'accueil **dans chacun de ses états**, à 1280 et 375 px. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections de l'accueil, pour les motifs relevés dans chacune. |
+| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections des accueils, leur menu, leur pied et le bouton d'univers, pour les motifs relevés dans chacun. |
 | `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
-| `invariants/assets` | P basse × I moyen | Polices présentes, chaque page précharge **les deux siennes** avec `crossorigin`, aucune feuille de style ne pointe un fichier absent, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
+| `invariants/assets` | P basse × I moyen | Polices présentes, chaque page précharge **les deux siennes** avec `crossorigin`, aucune feuille de style ne pointe un fichier absent, aucun `<use>` un morceau de dessin absent, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
 | `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et, pour chaque article illustré, une image à jour : elle porte l'empreinte du titre et du dessin qui ont servi à la faire. |
 
 Détail important de `vocabulary` : il scanne les **valeurs** des dictionnaires
@@ -141,7 +142,7 @@ couvre.
 |---|---|---|
 | `nightly/prod-http` | impact faible-moyen | **Production uniquement.** Chaque page et chaque URL du sitemap en 200 ; un lien non canonique redirige en **une seule** étape vers exactement sa canonique ; un chemin inconnu répond 404 ; la feuille de style référencée est bien servie. Avec un garde-fou qui échoue si aucune redirection n'est observée — sinon la spec passerait sans rien vérifier de propre à la production. |
 | `nightly/external-links` | P basse-moy × I moyen | Les dépôts de la cartographie, LinkedIn, GitHub et le champ `linkedin:` des articles. Un statut qu'on ne peut pas interpréter est compté « inconnu », pas « vérifié ». |
-| `nightly/reduced-motion` | P basse × I moyen | La seule spec qui regarde du mouvement : quand le visiteur l'accepte, chaque geste de l'accueil **bouge puis s'arrête**, ce que le mouvement révèle **finit visible**, et le tapis avance tant qu'on appuie. Le mode de panne grave est du contenu qui reste masqué, pas une animation absente. |
+| `nightly/reduced-motion` | P basse × I moyen | La seule spec qui regarde du mouvement : quand le visiteur l'accepte, chaque geste des accueils **bouge puis s'arrête**, ce que le mouvement révèle **finit visible** (vérifié dans Rayons X), et le tapis avance tant qu'on appuie. Le mode de panne grave est du contenu qui reste masqué, pas une animation absente. |
 | `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Le site a 0 JS : tout ce que fait l'accueil passe par la feuille de style, donc par le moteur. Deux défauts du 25.12 ne se voyaient que sur un seul des trois — voir les pièges. |
 
 ### Hors suite, dans le meme gate
@@ -301,7 +302,7 @@ Un test qui dépend d'une course ne vaut rien, qu'il passe ou non.
 Remède : `fixtures/styled-page.ts` expose `gotoStyled(page, path)`, qui navigue
 en `load` **et** attend que la feuille externe soit appliquée, avec un message
 d'échec qui dit « la page n'est pas stylée » au lieu de « le site est cassé ».
-Les specs qui lisent du style y passent (`animation-css`, `home-states`,
+Les specs qui lisent du style y passent (`animation-css`, `home-content`, `world-*`,
 `skip-link`, `mobile-375`, `reduced-motion`, `a11y/axe`) ; celles qui ne lisent que
 du DOM restent en
 `domcontentloaded`, mesuré : aucune n'appelle `getComputedStyle`,
@@ -898,16 +899,16 @@ le même jour par ces pages (`category-filter` n'existe plus) :
 | Faute de frappe dans un `tag` français | rouge sur « un seul nom dans chaque langue », en nommant l'article |
 | Texte d'un bouton glissé sous le bouton radio | `a11y/axe` rouge sur les deux listes : contraste impossible à mesurer |
 
-Mutations exécutées le 25.12, dans `dist/`, sur le nouvel accueil :
+Mutations exécutées le 25.12, dans `dist/`, sur Rayons X, seul accueil ce jour-là (`world-xray` s'appelait `home-states`) :
 
 | Mutation | Résultat |
 |---|---|
 | Hauteur minimale remise sur la zone de contact au lieu de sa grille, le défaut d'origine | `mobile-375` rouge, « texte illisible » |
-| La case du scanner ne déclenche plus rien | `home-states` rouge, à la souris et au clavier |
-| La réponse derrière la porte reste à opacité 0 | `home-states` rouge |
-| Les bacs se décalent avec l'outil choisi | `home-states` rouge, « les autres bacs bougent » |
-| Le troisième tampon ne complète rien | `home-states` rouge |
-| La case du scanner nommée autrement que son étiquette | `home-states` rouge |
+| La case du scanner ne déclenche plus rien | `world-xray` rouge, à la souris et au clavier |
+| La réponse derrière la porte reste à opacité 0 | `world-xray` rouge |
+| Les bacs se décalent avec l'outil choisi | `world-xray` rouge, « les autres bacs bougent » |
+| Le troisième tampon ne complète rien | `world-xray` rouge |
+| La case du scanner nommée autrement que son étiquette | `world-xray` rouge |
 | Un article absent, ou le dessin d'un autre | `post-cards` rouge |
 | Un outil vers le mauvais dépôt, un contact en moins, un titre qui saute un niveau | `home-content` rouge |
 | Animations maintenues sous `reduce` | `animation-css` rouge, dès l'état au repos |
@@ -925,8 +926,8 @@ toute la suite était verte. Chaque test a été écrit et vu rouge avant la cor
 
 | Défaut | Ce qui le voit maintenant |
 |---|---|
-| Au clavier, le bac choisi et la porte restaient hors de l'écran | `home-states`, « l'écran suit » |
-| Étiquettes des outils hors de l'écran dans une fenêtre haute (1120 × 800, 1280 × 1300) | `home-content` |
+| Au clavier, le bac choisi et la porte restaient hors de l'écran | `home-content`, « l'écran suit » |
+| Étiquettes des outils hors de l'écran dans une fenêtre haute (1120 × 800, 1280 × 1300) | `world-xray` |
 | Noms des outils et textes des deux files invisibles en contraste élevé sous Windows | `home-content`, en couleurs forcées |
 | « Si. » et « Revenir aux deux files » coupés quand le visiteur espace le texte (WCAG 1.4.12) | `home-content` |
 

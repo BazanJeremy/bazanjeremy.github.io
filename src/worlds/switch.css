@@ -199,14 +199,8 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* The change of page                                                         */
+/* The change of page: `World.astro` turns it on, from the head of the page    */
 /* -------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 /* An element of the new page alone is what draws the frame around it. */
 .worlds-frame {
   position: absolute;

@@ -3,8 +3,9 @@
 Personal single-page landing for **Jérémy Bazan** — QA Engineer, AI-augmented testing.
 Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Pages.
 
-The home page is an airport scanner: a bag to pass under the rays, eight tools to look
-inside, one piece of luggage per article, a customs form to stamp and a door to push.
+The home page comes in five worlds, with a bar to go from one to the other: an airport
+scanner (the one served at `/`), an acoustic guitar, Japan, sport and a video game. They
+all show the same tools, the same articles and the same facts, each with its own gestures.
 Every gesture is CSS only.
 
 ## Stack
@@ -12,7 +13,7 @@ Every gesture is CSS only.
 - **[Astro 7](https://astro.build)** — static output, zero client JS by default.
 - **[Tailwind CSS 4](https://tailwindcss.com)** via the official `@tailwindcss/vite` plugin.
   CSS-first config: design tokens live in `@theme` inside `src/styles/global.css`
-  (no `tailwind.config.*`). It styles the article pages. The home page has its own plain
+  (no `tailwind.config.*`). It styles the article pages. Each home page has its own plain
   stylesheet, in `src/worlds/`, which Tailwind does not scan.
 - **[@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/)**
   for `sitemap-index.xml`.
@@ -29,18 +30,21 @@ src/
 ├── layouts/        # BaseLayout.astro (article pages)
 ├── pages/
 │   ├── index.astro           # FR (/)
+│   ├── guitare.astro, japon.astro, sport.astro, jeu-video.astro   # FR, the other worlds
 │   ├── blog/[...list].astro  # FR article lists (/blog, /blog/page/2, /blog/categorie/<tag>)
 │   ├── blog/[slug].astro     # FR article page (/blog/<slug>)
 │   ├── en/index.astro        # EN (/en/)
+│   ├── en/guitar.astro, en/japan.astro, en/sport.astro, en/video-game.astro
 │   ├── en/blog/[...list].astro   # EN article lists (/en/blog, …)
 │   ├── en/blog/[slug].astro
-│   ├── rayons-x/[name].svg.ts      # /rayons-x/<drawing>.svg, an article drawing seen by the scanner
+│   ├── rayons-x/, guitare/, japon/, sport/, jeu-video/   # the article drawings, redrawn at build time for each world
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
 ├── lists.ts        # splits the articles into pages, six at a time, overall and per category
 ├── page-numbers.ts # which page numbers to show (1 2 … 10 … 19 20)
 ├── posts.ts        # article list per language, with the automatic date and the drawing
 ├── styles/global.css   # Tailwind import + @theme tokens, for the article pages
-└── worlds/xray/    # the home page: Home, Bag, Tools, Posts, Journey, Contact + xray.css and its images
+└── worlds/         # the five home pages: xray/, guitar/, japan/, sport/, game/ (components, stylesheet, images),
+                    #   and what they share: paths.json (their addresses), content.ts, World, Switch, base.css
 public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
 scripts/            # og-image.mjs — regenerates the social cards (run by hand)
 .github/workflows/  # deploy.yml — GitHub Pages via withastro/action
@@ -143,10 +147,11 @@ All assets are self-hosted under `public/` — zero external requests at runtime
   `sharp` (present via Astro, not a declared dependency) using system fonts, and is run by
   hand: the build never calls it.
 - **`public/favicon.svg`** — site icon.
-- **`public/fonts/`** — two fonts per layout, latin subset, preloaded by the page that uses
-  them: Gasoek One + Martian Mono for the home page (~59 KB), Inter + JetBrains Mono for the
-  article pages (~88 KB). Licenses in `NOTICE.txt`.
+- **`public/fonts/`** — latin subsets, self-hosted; a page only loads its own, 59 to 94 KB
+  each: Inter + JetBrains Mono for the article pages, Gasoek One + Martian Mono for the
+  scanner, and so on for the other worlds. Every home page also loads the five names of the
+  bar, 12 KB together. Licenses in `NOTICE.txt`.
 - **`public/robots.txt`** — points crawlers to the sitemap.
 
 Design tokens live in `@theme` inside `src/styles/global.css` for the article pages (palette
-« Ardoise »), and at the top of `src/worlds/xray/xray.css` for the home page.
+« Ardoise »), and at the top of each stylesheet of `src/worlds/` for the home pages.

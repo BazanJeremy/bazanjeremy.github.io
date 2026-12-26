@@ -426,6 +426,9 @@ label:active > .button {
   writing-mode: vertical-rl;
   color: var(--letters);
   font: 800 min(2.7cqw, (var(--cloth) * 0.5 - 66px) / 6) / 1.25 var(--title);
+  /* A drawing: spaced like the rest of the page, it would run under the seal. */
+  letter-spacing: 0 !important;
+  line-height: 1.25 !important;
   transition: color 0.4s;
 }
 .seal {
@@ -2113,6 +2116,8 @@ li:nth-child(-n + 4) .lantern::before {
   .threshold,
   .threshold > p {
     display: block;
+    /* Even on a block, Chrome still centres the children without this. */
+    justify-items: normal;
     width: auto;
     min-height: 0;
     margin: 0;

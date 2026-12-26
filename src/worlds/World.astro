@@ -49,6 +49,15 @@ const ids = Object.keys(paths);
         ))
       }
     </Head>
+    {/* In the page, not in the stylesheet: Chrome shows the page as soon as the sheet
+        arrives, often before it has read this rule there, and drops the animation. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
   </head>
   <body>
     <a class="skip-link" href="#contenu">{t.nav.skip}</a>

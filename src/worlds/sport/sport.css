@@ -331,7 +331,6 @@ main svg {
   color: #86a2aa;
   font-size: calc(281 * var(--u));
   line-height: 1;
-  letter-spacing: -0.012em;
   text-transform: uppercase;
   white-space: nowrap;
   transform-origin: calc(600 * var(--u)) 0;
@@ -343,6 +342,8 @@ main svg {
   position: absolute;
   left: calc(34 * var(--u));
   top: calc(314 * var(--u));
+  /* A drawing: spaced like the rest of the page, the two words would cover each other. */
+  letter-spacing: -0.012em !important;
 }
 .name b + b {
   left: calc(748 * var(--u));

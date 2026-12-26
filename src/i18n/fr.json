@@ -40,7 +40,7 @@
       },
       {
         "value": "8 agents IA",
-        "text": "Conçus pour les chefs de projet, les PO, les QA et les développeurs : génération de cas de test, vérification des DOR, optimisation de scripts, documentation QA."
+        "text": "Conçus pour les chefs de projet, les PO, les QA et les développeurs\u00a0: génération de cas de test, vérification des DOR, optimisation de scripts, documentation QA."
       }
     ]
   },
@@ -102,7 +102,7 @@
         "repos": [
           {
             "name": "claude-qa-toolkit",
-            "description": "Trois disciplines QA installées dans un agent de code : clôture de session, triage déterministe des tests flaky, plan de test dérivé d'une user story. Aucun service externe, aucune clé API.",
+            "description": "Trois disciplines QA installées dans un agent de code\u00a0: clôture de session, triage déterministe des tests flaky, plan de test dérivé d'une user story. Aucun service externe, aucune clé API.",
             "url": "https://github.com/BazanJeremy/claude-qa-toolkit"
           }
         ]
@@ -125,7 +125,7 @@
     "newer": "← Plus récents",
     "older": "Plus anciens →",
     "empty": "Les premières notes arrivent bientôt.",
-    "index_description": "Notes et analyses QA × IA de Jérémy Bazan : fiabilité des tests, LLM, agents, MCP."
+    "index_description": "Notes et analyses QA × IA de Jérémy Bazan\u00a0: fiabilité des tests, LLM, agents, MCP."
   },
   "stack": {
     "id": "stack",
@@ -147,7 +147,7 @@
       },
       {
         "label": "Aujourd'hui",
-        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre : web, mobile, embarqué."
+        "text": "Ingénieur QA / Lead Tech QA chez EDF Solutions Solaires (Limonest), référent IA du pôle. Périmètre\u00a0: web, mobile, embarqué."
       },
       {
         "label": "Mobilité",
@@ -382,7 +382,7 @@
     "tools": {
       "heading": "Huit membres, huit outils",
       "choose": "Choisir un membre",
-      "lead": "Choisissez un membre : il frappe.",
+      "lead": "Choisissez un membre\u00a0: il frappe.",
       "limbs": [
         "Poing avant",
         "Poing arrière",
@@ -395,7 +395,7 @@
       ]
     },
     "posts": {
-      "heading": "Veille : un article, un sommet"
+      "heading": "Veille\u00a0: un article, un sommet"
     },
     "journey": {
       "heading": "L'itinéraire",
@@ -404,8 +404,8 @@
     },
     "contact": {
       "heading": "Tendez-moi la perche.",
-      "hold": "Maintenez : elle descend.",
-      "tap": "Touchez : elle descend.",
+      "hold": "Maintenez\u00a0: elle descend.",
+      "tap": "Touchez\u00a0: elle descend.",
       "release": "Relâchez.",
       "caught": "Je ne la lâche plus. Écrivez-moi."
     }

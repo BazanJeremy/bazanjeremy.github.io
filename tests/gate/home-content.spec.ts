@@ -82,12 +82,16 @@ test.describe("Contenu de l'accueil", () => {
       // Une case est invisible : c'est son étiquette qu'il faut avoir sous les yeux, ou,
       // quand l'étiquette est tout un décor, la consigne écrite dedans.
       const lost: string[] = [];
+      // Sans étiquette au repos : une question pas encore posée, ou la réponse déjà choisie.
+      const silent = ['bath-2', 'bath-3', 'stop-2', 'undecided', 'no-2', 'no-3'];
       for (const id of await page.locator('main input').evaluateAll((els) => els.map((el) => el.id))) {
         await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
         await page.locator(`#${id}`).focus();
         const seen = await page.evaluate(async (input) => {
           const measure = () =>
             [...document.querySelectorAll<HTMLElement>(`label[for="${input}"]`)]
+              // Une étiquette en `display: contents` n'a pas de boîte : ce sont ses enfants qu'on voit.
+              .flatMap((el) => (getComputedStyle(el).display === 'contents' ? ([...el.children] as HTMLElement[]) : [el]))
               .filter((el) => el.checkVisibility({ visibilityProperty: true }))
               .map((label) => {
                 const hint = [...label.querySelectorAll('.if-mouse, .if-touch')].find((el) => el.checkVisibility());
@@ -103,7 +107,7 @@ test.describe("Contenu de l'accueil", () => {
           }
           return parts;
         }, id);
-        // Sans étiquette affichée, la case appartient à une question pas encore posée.
+        if (!seen.length && !silent.includes(id)) lost.push(`#${id} (aucune étiquette affichée)`);
         if (seen.length && Math.max(...seen) < 0.95) lost.push(`#${id} (${seen.map((s) => s.toFixed(2))})`);
       }
       expect(lost, "choisis, mais hors de l'écran").toEqual([]);
@@ -150,4 +154,14 @@ test.describe("Contenu de l'accueil", () => {
       expect(blended).toEqual([]);
     });
   }
+
+  test('en français, aucune ligne ne peut commencer par une ponctuation', async ({ page }) => {
+    const loose: string[] = [];
+    for (const { path } of homes.filter(({ lang }) => lang === 'fr')) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const all = (await page.locator('body').textContent()) ?? '';
+      loose.push(...(all.match(/\S+ [»:;?!%]|« \S+/g) ?? []).map((found) => `${path} ${found}`));
+    }
+    expect(loose, 'une espace insécable manque').toEqual([]);
+  });
 });

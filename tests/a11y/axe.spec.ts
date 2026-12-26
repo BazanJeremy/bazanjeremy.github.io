@@ -61,16 +61,15 @@
  *    `incomplete` ce qu'il refuse de trancher, et refuser de trancher est le
  *    comportement correct : un « indécis » n'est pas un « conforme ».
  *
- *    L'accueil écrit volontairement sur des images, des dégradés et des formes
- *    qui se chevauchent. Mesuré le 25.12 : 34 à 46 textes indécis selon l'état (sous
- *    Windows ; un de plus sous Linux, voir `tests/README.md`),
- *    aucun sur les pages de la veille, ni dans le menu ou le pied de l'accueil. La
- *    règle tenue ici : un texte indécis n'est toléré que dans les sections de
- *    l'accueil, et seulement pour les motifs relevés dans chacune. Un motif
+ *    Les accueils écrivent volontairement sur des images, des dégradés et des formes
+ *    qui se chevauchent. Mesuré le 26.12, sous Windows : 17 à 102 textes indécis selon
+ *    l'univers et l'état, aucun sur les pages de la veille. La règle tenue ici : un
+ *    texte indécis n'est toléré que dans les sections d'un accueil, son menu, son pied
+ *    et le bouton d'univers, et seulement pour les motifs relevés dans chacun. Un motif
  *    nouveau, ou un texte indécis ailleurs, passe au rouge en se nommant.
  *
  *    Ce que cette spec NE dit pas : que ces textes sont assez contrastés. Ils ont
- *    été mesurés une fois, le 25.12, sur les pixels affichés (voir
+ *    été mesurés à la main, les 25 et 26.12, sur les pixels affichés (voir
  *    `tests/README.md`), et rien ne les surveille depuis. Un vérificateur maison
  *    le ferait, mais `tests/README.md` l'écarte : un second vérificateur finirait
  *    par contredire le premier.
