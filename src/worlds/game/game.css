@@ -218,9 +218,19 @@ main > * {
 /* -------------------------------------------------------------------------- */
 /* Opening: a camp in the dark                                                */
 /* -------------------------------------------------------------------------- */
+/* How long the fire has burnt, in seconds. A clock rather than one delay for   */
+/* each picture: a browser that lets go of a label works out the style once     */
+/* before it ticks the box, and every delay would start again.                  */
+@property --burnt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 /* The two windows are in the flow, below the job: with more text, the section  */
 /* grows instead of piling it up. Same thing in every section. */
 .opening {
+  --burnt: 0;
+  transition: --burnt 0s 0.1s;
   min-height: clamp(680px, 100svh - var(--band), 1200px);
   display: flex;
   justify-content: space-between;
@@ -289,8 +299,7 @@ main > * {
 }
 .opening .scenery:not(.night-0),
 .name i + i {
-  opacity: 0;
-  transition: opacity 1ms 0.06s;
+  opacity: clamp(0, (var(--burnt) - var(--when)) * 1000, 1);
 }
 
 .job,
@@ -395,10 +404,8 @@ main > * {
 }
 
 .opening:has(.light:active, #fire:active, #fire:checked) {
-  :is(.scenery, .name i) {
-    opacity: 1;
-    transition: opacity 1ms var(--when);
-  }
+  --burnt: 2.2;
+  transition: --burnt 2.2s linear;
   .fire {
     opacity: 1;
     background-position-x: var(--from);

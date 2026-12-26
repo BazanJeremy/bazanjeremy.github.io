@@ -17,13 +17,13 @@ const name = [0, 1.15, 1.5, 1.8, 2.1];
 
 <section id={t.hero.id} class="opening">
   <div class="scene">
-    {night.map((when, i) => <i class={`scenery night-${i}`} style={`--when:${when}s`} aria-hidden="true" />)}
+    {night.map((when, i) => <i class={`scenery night-${i}`} style={`--when:${when}`} aria-hidden="true" />)}
     <i class="fire" aria-hidden="true"></i>
     {/* The visible name is a picture. */}
     <h1>
       <span class="visually-hidden">{t.hero.name}</span>
       <span class="name" aria-hidden="true">
-        {name.map((when, i) => <i class={`name-${i}`} style={`--when:${when}s`} />)}
+        {name.map((when, i) => <i class={`name-${i}`} style={`--when:${when}`} />)}
       </span>
     </h1>
     <p class="job"><span>{t.hero.title}</span></p>

@@ -159,6 +159,10 @@ const readFinalLook = (page: Page) =>
 test.describe('Sans mouvement', () => {
   for (const { path, world } of homes) {
     test(`${path} — un visiteur qui refuse le mouvement voit la même fin`, async ({ page }) => {
+      // Chaque état charge la page deux fois. Mesuré le 26.12 : 3 à 4 s par univers, 11 s
+      // pour le sport, dont les onze échos du nom sont longs à dessiner sans carte
+      // graphique ; plus de 30 s avec huit tests en même temps.
+      test.slow();
       // Mesuré le 25.12 : la carte du jeu ne s'éclairait que par une animation. Sans elle,
       // les trois feux allumés ne révélaient rien.
       for (const state of homeStates[world]) {
