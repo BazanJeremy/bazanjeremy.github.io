@@ -214,6 +214,10 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 - Safari prend un bac qui se soulève pour un décalage et déplace la page : `overflow-anchor: none` sur
   `body`, à garder.
 - `text-wrap: balance` est sans effet dans une boîte en ligne qui contient un bloc.
+- **Pas de `filter` sur une série d'images au survol.** Dans la ruelle du Japon, pointer une lanterne
+  assombrissait les quatorze autres, et WebKit redessinait chaque dessin : 985 ms par survol, 120 avec un
+  voile peint (`box-shadow: inset`), pour le même aspect. Chromium ne montre rien : 11 ms dans les deux cas
+  (26.12, sans carte graphique ; sur un vrai Safari : inconnu). C'est un test trop lent qui l'a dit.
 
 **Les couleurs et axe**
 

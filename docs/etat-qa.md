@@ -11,9 +11,9 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 ## Dernier état mesuré
 
 **État de la suite QA au 26.12 (T71), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **1982 tests, 9 projets : 1960 passés, 21 sautés, 1 échoué**, lancés en lots
-contre le serveur d'Astro, un serveur statique et la production. Le rouge était attendu : `prod-http`
-cherche en ligne les huit adresses que la PR ajoute, en 404 jusqu'à leur mise en ligne. Deux tests de
+Playwright 1.64.0** : **1982 tests, 9 projets : 1961 passés, 21 sautés, 0 échec**, lancés en lots
+contre le serveur d'Astro, un serveur statique et la production. `prod-http`, rouge tant que les huit
+adresses de T71 n'étaient pas en ligne, est vert depuis (8 sur 8 avec les liens externes). Deux tests de
 WebKit ont été rejoués : l'un lisait une opacité une image trop tôt, corrigé ; l'autre a dépassé ses 90 s
 pendant que d'autres mesures occupaient la machine, et passe en 24 s environ le reste du temps.
 **Ensemble bloquant : 810 tests, 810 passés, sortie 0** (vrai serveur d'Astro), `a11y-axe` compris sur les
@@ -23,6 +23,19 @@ rejoué dans tous ses états.
 passés sous Windows) a rougi 3 fois dans la CI, à raison : le même texte y est plus large, et deux défauts
 du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »). Corrigés, l'ensemble y est vert.
 C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
+⚠️ **Et la CI d'une PR ne lance que Chromium.** Firefox et WebKit sous Linux ne tournent que la nuit. Lancés à
+la main le 26.12 sur la branche de T71 : 1126 passés, 21 sautés, 1 instable, **2 échecs, dans WebKit**, sur la
+page du Japon, trop lente à redessiner. Corrigée en T72 : **0 échec, 1124 passés, 21 sautés, 5 instables**, sur une
+machine une fois et demie plus lente. À refaire avant de fusionner un gros changement de l'accueil, 33 à 42 min :
+`gh workflow run qa-nightly.yml --ref <branche> -f suite=cross-browser -f browsers="chromium firefox webkit"`
+(sans le second réglage, seul Chromium est installé).
+⚠️ **Les instables, tous dans WebKit : « l'univers se déroule dès l'arrivée ».** Six essais ratés, lus dans leurs
+traces et leurs images. Quatre fois, le test a cessé d'attendre à 5 s : trois fois, la page est arrivée ensuite, bien
+animée, 9 à 11 s après la réponse ; la dernière, rien avant la fin de l'essai. Deux fois, elle a changé après 4 s ou
+plus, sans animation : au-delà de 4 s environ, un navigateur y renonce (mesuré dans Chromium et WebKit : animé à 3,5 s,
+plus à 4,5 s). Sans carte graphique, WebKit compose tout l'écran à chaque image du passage : 2 images par seconde en
+1280 × 800, 10 en 480 × 400 (sous Windows). Le test se fait donc dans une petite fenêtre, et attend 15 s. Pourquoi
+Linux est si lent, et la vitesse sur un vrai Safari : inconnus.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la

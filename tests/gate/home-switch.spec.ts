@@ -100,13 +100,16 @@ test.describe("Le bouton d'un univers à l'autre", () => {
           document.documentElement.dataset.passage = viewTransition ? 'animé' : 'sans animation';
         });
       });
+      // Petite fenêtre et longue attente : sans carte graphique, WebKit compose tout l'écran à chaque image. Sous
+      // Linux, la page arrivait 9 à 13 s plus tard, et un navigateur renonce à animer au-delà de 4 s environ.
+      await page.setViewportSize({ width: 480, height: 400 });
       for (const [reducedMotion, passage] of [['no-preference', 'animé'], ['reduce', 'sans animation']] as const) {
         await page.emulateMedia({ reducedMotion });
         await gotoStyled(page, from.path);
         test.skip(!(await page.evaluate(() => 'onpagereveal' in window)), 'ce navigateur n\'anime pas les changements de page');
         await page.getByRole('navigation', { name: copy.switch, exact: true }).getByRole('link', { name: copy.names[world], exact: true }).click();
         await page.waitForURL(({ pathname }) => pathname === path, { waitUntil: 'commit' });
-        await expect(page.locator('html'), reducedMotion).toHaveAttribute('data-passage', passage);
+        await expect(page.locator('html'), reducedMotion).toHaveAttribute('data-passage', passage, { timeout: 15_000 });
       }
     });
 
