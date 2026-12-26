@@ -4,9 +4,9 @@
  * Risque : probabilité moyenne × impact haut.
  *
  * L'univers « Guitare » se découvre par gestes : accorder une corde, éclairer une
- * rosace, jouer un morceau, gratter un accord. Sans script, chaque geste est une case
- * cochée que la feuille de style lit : une règle qui ne s'applique plus laisse du
- * contenu hors d'atteinte sans que rien ne casse.
+ * rosace, jouer un morceau, gratter un accord. Le script de la page ne fait que le son.
+ * Chaque geste est une case cochée que la feuille de style lit : une règle qui ne
+ * s'applique plus laisse du contenu hors d'atteinte sans que rien ne casse.
  *
  * Chaque geste est fait à la souris PUIS au clavier : ce ne sont pas les mêmes
  * éléments, la souris touche les étiquettes et le clavier les cases.

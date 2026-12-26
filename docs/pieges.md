@@ -274,10 +274,50 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
   de dix fois demande `test.slow()`, ou se coupe en deux. Une couche par écho (`will-change`) divise ce
   temps par deux, mais elle ralentit le geste, de 33 à 27 images par seconde : essayé et retiré.
 
+## Son des univers
+
+**Où c'est** (T74). `src/worlds/sound/` est commun : `synth.ts` (de quoi calculer un son), `player.ts` (le
+lecteur et le bouton), `Sound.astro` et `sound.css` (l'aspect du bouton). Un univers qui a du son porte un
+`sound.ts` : ses sons, puis sa table « case → son ». Tout est calculé chez le visiteur : ni fichier audio, ni
+requête, ni licence. La guitare a dix sons, dans une page qui passe de 16,4 à 20,1 Ko compressés.
+
+**Donner du son à un univers** : écrire son `sound.ts` ; l'importer dans son composant avec `?text` et poser
+`<Sound slot="sound" … />`, comme `Guitar.astro` ; ajouter sa liste à `tests/fixtures/sound.ts`, que toutes les
+specs du son parcourent ; regarder le bouton à 320 px, où il pend sous le menu, sur un fond écrit pour la guitare.
+
+**Pourquoi le script est écrit dans la page.** Un `<script>` ordinaire d'Astro met trois fichiers `.js` dans
+`dist/` dès que deux univers ont du son (mesuré le 26.12), et l'argument donné aux alertes de sécurité tombe
+(`docs/dependances.md`). `src/plugins/vite-script-text.mjs` compile donc `sound.ts` en un seul texte.
+
+**Les pièges**
+
+- **Un son se prouve, il ne se juge pas.** Jérémy a choisi chacun à l'oreille, sur une planche, le 26.12.
+  Toute retouche de `synth.ts` doit rendre les mêmes échantillons, et l'ordre des opérations en fait partie : un
+  `Float32Array` arrondit à chaque fois. `invariants/home-sound` compare l'empreinte de chaque piste à la planche.
+- **Le script est un module, et doit le rester.** Ordinaire, il arrêtait la lecture de la page dans l'en-tête
+  jusqu'à l'arrivée de la feuille : la première image montrait le menu seul, sur du vide, pendant une à sept
+  images. Mesuré le 26.12, feuille retardée de 0,3 s : 8 fois sur 8 dans Chromium et Firefox, jamais dans WebKit.
+  En module, la première image est entière dans les trois, et le bouton arrive au plus deux images après.
+- **Un lecteur `<audio>`, pas Web Audio.** Web Audio seul était muet sur le téléphone de Jérémy, cause
+  inconnue ; avec un WAV dans un lecteur, il entend. Web Audio ne sert que si le lecteur refuse.
+- **Écouter le `click` de la case, et lui seul.** Souris, doigt, barre d'espace et flèches y finissent tous.
+  Celui de l'étiquette arrive juste avant : compter les deux doublerait chaque son.
+- **La clé et le morceau sonnent dès l'appui**, parce que la page bouge pendant qu'on tient. À la souris et à la
+  barre d'espace seulement : un doigt posé va peut-être faire défiler, son bruit attend le clic. Lâché avant
+  300 ms, c'était un clic, et le morceau va au bout ; après, il s'arrête.
+- **Rien ne se calcule tant que le bouton est coupé.** Allumé, les dix sons sont prêts en 0,4 à 0,6 s, à côté de
+  la page (mesuré sur cet ordinateur ; sur un téléphone, inconnu). Un son demandé trop tôt se calcule au geste.
+- **En quittant la page, le son est coupé** : gardée en mémoire par le navigateur, elle pourrait en jouer la fin au
+  retour. Déduit de la norme, jamais mesuré : pilotés, ni Chromium ni Firefox ne gardent la page.
+- **Écouter pour de vrai** : le WebKit de Playwright sous Windows ne joue rien, et `page.evaluate` compte comme un
+  geste du visiteur. Le 26.12, chaque geste a été relevé à la sortie de Windows, dans Chromium et Firefox, un
+  navigateur à la fois : deux ensemble donnent de faux « muet ».
+
 ## Feuille de style et DOMContentLoaded
 
-**`DOMContentLoaded` n'attend pas la feuille de style sur un site à 0 JS.** Sans script à
-bloquer, lire un style à `domcontentloaded` est une **course** avec le chargement de la
+**`DOMContentLoaded` n'attend pas la feuille de style sur une page sans script.** Et le module de la
+guitare n'y change rien dans WebKit (mesuré le 26.12 ; Chromium et Firefox, eux, l'attendent alors).
+Lire un style à `domcontentloaded` est donc une **course** avec le chargement de la
 feuille externe. Mesuré le 08.10 : à `domcontentloaded` la prod servait 1 feuille et 7
 règles (`animationName: none`), à `load` 2 feuilles et 38 règles (`reveal-fade`). En local le
 preview répond si vite que la course est toujours gagnée — la suite était donc verte en local

@@ -32,7 +32,8 @@
  *    gate des règles qu'aucun référentiel n'exige.
  *
  *    L'accueil est analysé dans CHACUN de ses états : ce qu'un geste révèle est
- *    invisible à l'ouverture, donc axe n'en dit rien.
+ *    invisible à l'ouverture, donc axe n'en dit rien. Et, s'il a des bruitages, une
+ *    fois de plus avec le son allumé : le bouton change de couleur et de dessin.
  *
  * 2. LA RÈGLE DE CONTRASTE A TROUVÉ QUELQUE CHOSE À MESURER — et ce point est
  *    plus faible que je ne l'avais écrit, la mesure ayant corrigé l'énoncé.
@@ -77,7 +78,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
+import { dict } from '../fixtures/i18n.ts';
 import { pages, type World } from '../fixtures/pages.ts';
+import { homesWithSound } from '../fixtures/sound.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 /**
@@ -104,6 +107,7 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
     '.worlds': ['elmPartiallyObscuring'],
   },
   // Contraste réel mesuré le 25.12, chaque geste compris : tout passe, à trois tailles.
+  // Le bouton du son, ajouté le 26.12 : 7,2 pour 1 au pire, de 320 à 1920 px.
   guitar: {
     '.menu': ['pseudoContent'], // posé sur un voile sombre
     '.opening': ['bgGradient', 'elmPartiallyObscuring', 'bgOverlap'], // le bas du manche, dans l'ombre
@@ -228,6 +232,19 @@ test.describe('Axe — WCAG 2.1 AA', () => {
           await putHomeIn(page, state);
           await expectAccessible(page, `${path} « ${state.name} » à ${width} px`, world);
         }
+      });
+    }
+  }
+
+  for (const { path, lang, world } of homesWithSound) {
+    for (const width of [1280, 375]) {
+      test(`${path} — son allumé, à ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
+        await gotoStyled(page, path);
+        const button = page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
+        await button.click();
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        await expectAccessible(page, `${path}, son allumé, à ${width} px`, world);
       });
     }
   }

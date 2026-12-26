@@ -181,9 +181,10 @@ export default defineConfig({
       },
     },
 
-    // Rejeu du gate sur les deux autres moteurs. Le site a 0 JS : tout ce que
-    // l'accueil fait passe par la feuille de style (`:has()`, unites de conteneur,
-    // `mix-blend-mode`), donc par le moteur. En nuit, pas en gate.
+    // Rejeu du gate sur les deux autres moteurs. Tout ce que l'accueil montre
+    // passe par la feuille de style (`:has()`, unites de conteneur,
+    // `mix-blend-mode`), et ce qu'il fait entendre par le lecteur audio du
+    // navigateur : donc par le moteur. En nuit, pas en gate.
     //
     // MESURE DU 25.12, qui justifie ce rejeu autrement que par principe : une
     // phrase s'ecrivait en taille 0 sur Chrome seul (unite `cqh`), et choisir un

@@ -130,8 +130,11 @@ site active son optimiseur de SVG, ce qu'il ne fait pas (mesuré : 0 module char
 npm view svgo@latest dependencies.css-select
 ```
 
-**Ce qui décide de la gravité ici** : `dist/` ne contient aucun `.js` ni aucune balise `<script>`,
-donc aucune dépendance ne tourne chez le visiteur ; le build ne traite que nos propres fichiers ;
+**Ce qui décide de la gravité ici** : aucune dépendance ne tourne chez le visiteur. `dist/` ne contient
+aucun `.js`, et la seule balise `<script>`, sur les accueils qui ont du son (T74), n'est faite que de
+fichiers de `src/` : `src/plugins/vite-script-text.mjs` arrête le build si un paquet s'y glisse, et
+`invariants/zero-js` compare le script servi, mot pour mot, à ce que donnent nos sources. Le build, lui,
+a un paquet de plus à surveiller, déjà là : Rolldown, celui de Vite. Il ne traite que nos propres fichiers ;
 `npm run dev` se lance sans `--host`. Un XSS dans le HTML que produit Astro, lui, atteindrait le
 visiteur. Et le `scope: runtime` de Dependabot veut seulement dire « dans `dependencies` ».
 

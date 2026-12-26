@@ -61,7 +61,7 @@ export interface Dictionary {
   };
   readonly footer: { readonly copyright: string };
   /** Ce que les univers de l'accueil partagent, dont le nom de chacun. */
-  readonly worlds: Record<'switch' | 'switch_low' | 'offer' | 'open_repo', string> & {
+  readonly worlds: Record<'switch' | 'switch_low' | 'sound' | 'offer' | 'open_repo', string> & {
     readonly names: Readonly<Record<World, string>>;
   };
   /** L'univers « Guitare » : les mots de ses gestes, et ce qu'ils révèlent. */

@@ -1,0 +1,60 @@
+/* -------------------------------------------------------------------------- */
+/* The sound button, beside the two languages. Only a world that has sounds    */
+/* imports it. `--frame` is the colour that each world gives to its switch.    */
+/* -------------------------------------------------------------------------- */
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.sound svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound .speaker {
+  fill: currentColor;
+}
+/* After a tap, a phone would keep it underlined. */
+@media (hover: hover) {
+  .sound:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--frame);
+  }
+}
+.sound[aria-pressed="true"] {
+  color: var(--frame);
+}
+.sound[aria-pressed="false"] .waves,
+.sound[aria-pressed="true"] .none {
+  display: none;
+}
+
+/* A phone has no room left on that line, least of all in English: it hangs right below
+   the two languages. Its dark back fades out before the letters of the drawing. */
+@media (max-width: 600px) {
+  .sound {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 10px;
+    background: linear-gradient(#140705d9 34px, #14070500);
+  }
+}
+
+/* High contrast takes the colour away: the drawing alone tells the state, and needs a
+   plain back. */
+@media (forced-colors: active) {
+  .sound {
+    background: ButtonFace;
+  }
+}

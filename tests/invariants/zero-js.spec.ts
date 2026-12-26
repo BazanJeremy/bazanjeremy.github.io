@@ -3,25 +3,34 @@
  *
  * Risque : probabilité basse × impact maximal.
  *
- * Cette mesure est l'argument du projet face à chaque alerte Dependabot. Le
- * site étant statique et sans aucun JS client, un CVE de disponibilité dans
- * une dépendance de build n'a pas d'entrée hostile ici — mais cet argument ne
- * tient que si la mesure est vraie. Jusqu'ici elle ne vivait que dans une
- * phrase de CLAUDE.md, revérifiée à la main de loin en loin. Elle est
- * maintenant vérifiée à chaque passage.
+ * LA RÈGLE, depuis le 26.12 : un seul script, celui des bruitages, écrit dans les
+ * accueils qui en ont, et nulle part ailleurs. Jusque-là, le site n'en avait aucun.
+ * L'accord est de Jérémy : « D'accord, lance », à la question « D'accord pour du
+ * JavaScript sur les dix pages d'accueil ? ».
  *
- * La probabilité est basse aujourd'hui, mais elle n'est pas nulle : une seule
- * intégration Astro ajoutée, un composant de framework, ou une balise <script>
- * dans un article, et l'argument tombe sans que personne le remarque.
+ * CE QUI TIENT TOUJOURS, et c'est l'argument du projet face à chaque alerte
+ * Dependabot : aucune dépendance n'est livrée au visiteur. Le site est statique,
+ * `dist/` n'a aucun fichier `.js`, et le script des bruitages ne contient que du code
+ * de `src/`. Un CVE de disponibilité dans une dépendance de build n'a donc pas
+ * d'entrée hostile ici — mais cet argument ne tient que si la mesure est vraie. Elle
+ * est vérifiée à chaque passage.
  *
- * Mesuré le 07.10 sur `dist/` : 0 fichier `.js`, 0 balise `<script>` sur les
- * 26 pages, un seul asset (la feuille de style).
+ * La probabilité est basse, mais elle n'est pas nulle : une seule intégration Astro
+ * ajoutée, un composant de framework, une balise <script> dans un article, un paquet
+ * importé par un bruitage, et l'argument tombe sans que personne le remarque.
+ *
+ * Mesuré le 26.12 sur `dist/` : 0 fichier `.js`, et une balise `<script>` sur 2 des
+ * 54 pages, l'accueil guitare dans les deux langues.
  */
+import { join, sep } from 'node:path';
 import { test, expect } from '@playwright/test';
-import { listFiles, listHtmlFiles, readDistText, requireDist } from '../fixtures/dist.ts';
+import { htmlFileToUrlPath, listFiles, listHtmlFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { pages } from '../fixtures/pages.ts';
+import { repoRoot } from '../fixtures/paths.ts';
+import { homesWithSound } from '../fixtures/sound.ts';
+import { compiledSounds } from '../helpers/compiled-sounds.ts';
 
-test.describe('Invariant 0-JS', () => {
+test.describe('Invariant 0-JS, sauf les bruitages des accueils', () => {
   test.beforeAll(() => requireDist());
 
   test('aucun fichier JavaScript dans dist/', () => {
@@ -35,13 +44,46 @@ test.describe('Invariant 0-JS', () => {
     ).toEqual([]);
   });
 
-  test('aucune balise <script> dans les pages construites', () => {
-    const offenders = listHtmlFiles().filter((f) => /<script[\s>]/i.test(readDistText(f)));
+  test('une balise <script> par accueil qui a des bruitages, aucune ailleurs', () => {
+    const noisy = new Set(homesWithSound.map(({ path }) => path));
+    const offenders = listHtmlFiles().flatMap((f) => {
+      const path = htmlFileToUrlPath(f);
+      const found = readDistText(f).match(/<script\b[^<]{0,60}/gi) ?? [];
+      return found.length === (noisy.has(path) ? 1 : 0) ? [] : [`${path} : ${found.join(' | ') || 'aucune'}`];
+    });
     expect(
       offenders,
-      offenders.length ? `Pages contenant une balise <script> : ${offenders.join(', ')}` : '',
+      offenders.length ? `Pages dont les balises <script> ne sont pas celles prévues :\n  ${offenders.join('\n  ')}` : '',
     ).toEqual([]);
   });
+
+  for (const { path, world } of homesWithSound) {
+    test(`${path} — le script est celui de src/, mot pour mot, et sans aucun paquet`, async () => {
+      const { code, files } = await compiledSounds(world);
+      expect(
+        files.filter((f) => !f.startsWith(join(repoRoot, 'src') + sep)),
+        'du code qui ne vient pas de src/ est livré au visiteur',
+      ).toEqual([]);
+      // `zero-external` regarde la page s'ouvrir, son coupé : il ne verrait pas une
+      // adresse appelée au premier geste.
+      expect(code.match(/[^\s"'`]*\/\/[^\s"'`]*/g) ?? [], 'le script nomme une adresse').toEqual([]);
+
+      const page = readDistText(`${path.slice(1)}index.html`);
+      const [, served] = /<script type="module">([\s\S]*?)<\/script>/.exec(page) ?? [];
+      // Ordinaire, il arrêterait la lecture de la page jusqu'à l'arrivée de la feuille :
+      // elle commençait par le menu seul, sur du vide (mesuré le 26.12).
+      if (!served) throw new Error(`le script de ${path} n'est pas un module`);
+      // Il tient sur une ligne de six mille lettres : on ne montre que le premier écart.
+      let at = 0;
+      while (at < code.length && served[at] === code[at]) at++;
+      const near = (text: string) => text.slice(Math.max(0, at - 20), at + 40);
+      expect(
+        near(served),
+        `le script de ${path} s'écarte de src/worlds/${world}/sound.ts à la lettre ${at}. Soit dist/ ` +
+          "date d'avant un changement (`npm run build`), soit autre chose s'y est glissé.",
+      ).toBe(near(code));
+    });
+  }
 
   test('aucun gestionnaire d\'événement en attribut inline', () => {
     // Un `onclick=` ne serait pas attrapé par la recherche de <script> mais

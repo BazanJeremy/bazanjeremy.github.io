@@ -25,20 +25,24 @@ Landing single-page **bilingue FR/EN**, vitrine externe des outils QA×IA de Jé
 (recherche CDI Suisse romande), déployée sur GitHub Pages. Ton : **moderne dans la forme,
 senior/sobre dans le fond**. Aucun contenu inventé — la copy vient du brief de Jérémy et vit
 dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `japan`, `sport` et
-`game` : les phrases des accueils écrites par Claude (T69, T71), toutes listées dans les PR.
+`game` : les phrases des accueils écrites par Claude (T69, T71, T74), toutes listées dans les PR.
 
 ## Décisions verrouillées (ne pas revenir dessus sans demander)
 
 - **Stack** : Astro 7 + Tailwind 4 en **CSS-first** via `@tailwindcss/vite`. Pas de
   `@astrojs/tailwind`, pas de `tailwind.config.*` (incompatibles Astro 7 — divergence assumée).
 - **i18n natif** : `fr` sur `/`, `en` sur `/en/` (`prefixDefaultLocale: false`). Toggle = liens
-  purs, **0 JS client**. `@astrojs/sitemap` pour le sitemap.
+  purs, sans script. `@astrojs/sitemap` pour le sitemap.
 - **Cinq univers d'accueil (T69, T71, choix de Jérémy du 25.12)** : « Rayons X » sur `/` et `/en/`,
   puis guitare **acoustique**, Japon, sport et jeu vidéo, chacun à son adresse
   (`src/worlds/paths.json`), et un bouton pour passer de l'un à l'autre. Mêmes outils, articles et
   faits partout. Un dossier par univers dans `src/worlds/`, chacun sa feuille, sans Tailwind. Les pages
   de veille gardent `BaseLayout` et la palette ci-dessous. Pour les moteurs de recherche, la page
   canonique des quatre variantes est l'accueil de leur langue ; elles ne sont pas au sitemap.
+- **Un script sur les accueils, et là seulement, pour le son (T74, accord de Jérémy du 26.12 :
+  « D'accord, lance »)** : « sons calculés, le bouton reste allumé, seulement les clics ». Coupé à la
+  première visite, choix gardé sans cookie. La veille n'a aucun script ; sans script, un accueil est
+  entier, sans le bouton. La guitare seule pour l'instant. [Détail](docs/pieges.md#son-des-univers)
 - **Palette « Ardoise »**, pages de veille (tokens dans `@theme`, `src/styles/global.css`) :
   `bg #0d1117` · `surface #161b22` · `line #232a2f` · `fg #e6edf3` · `muted #8b949e` ·
   accent émeraude `#4cbf88` · `accent-strong #3ba873` · `on-accent #08130d`.
@@ -50,16 +54,15 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
   dans `@layer components` — sinon les utilitaires Tailwind sont écrasés sur les `<a>`.
 - **Vocabulaire public (ligne rouge, 30.07.2026)** : les mots « portfolio », « P1 » à « P7 »,
   « entretien », « recruteur », « démonstration » sont **bannis de tout texte rendu** — copy,
-  navigation, libellés de boutons, et **ancres d'URL** (`#outils`, pas `#portfolio` — les ancres
-  ne sont pas traduites, l'anglais pointe `#outils` lui aussi ; `#tools` n'existe nulle part,
-  mesuré le 30.09 sur `dist/` et `src/i18n/*.json`).
+  navigation, libellés de boutons, et **ancres d'URL** (`#outils`, pas `#portfolio` : les ancres
+  ne sont pas traduites, l'anglais pointe `#outils` lui aussi).
   On dit « outils », « série d'outils », ou le nom du projet. La clé `portfolio` des dictionnaires
   garde son nom : c'est du code, pas du texte publié.
 - **Suite de tests (accord Jérémy, 07.10)** : Playwright + rapport Allure 3, en `devDependencies`
   uniquement. `@playwright/test`, `@axe-core/playwright`, `@astrojs/check` et `typescript` sont
   **épinglés exact** : ce sont des instruments de mesure (`typescript` reste en 6.0.3, la plage
   qu'accepte `@astrojs/check`). Rapport publié en **artefact de workflow**, jamais sous le site :
-  `dist/` sans aucun `.js` est l'argument qui répond aux alertes Dependabot. Gate **bloquant
+  `dist/` sans aucun `.js` ni paquet livré est l'argument qui répond aux alertes Dependabot. Gate **bloquant
   restreint** : ce qui est déterministe et ne dépend que de ce dépôt ; le niveau « informatif » est
   vide par choix. **Pas de régression visuelle.** [Détail](docs/etat-qa.md#dépendances-de-la-suite-et-gate)
 - **Pas de dépendance hors stack ci-dessus sans accord.** Pas d'emoji dans le contenu.
@@ -73,13 +76,11 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 ## État et points ouverts
 
-Historique des tâches (T1–T73, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
-entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
+Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 26.12 (T73)** : 2013 tests dans 9 projets, 1992 passés, 21 sautés, 0
-échec ; **ensemble bloquant : 821 sur 821**, celui que la CI applique. Les sautés sont voulus (Tab
-n'atteint pas les liens dans WebKit ; Firefox n'anime pas les changements de page). Le compte change
-avec chaque article : ce n'est pas un signal.
+**Suite de tests, mesurée le 26.12 (T74)** : 2095 tests dans 9 projets ;
+**ensemble bloquant : 855 sur 855**, celui que la CI applique. Les sautés sont voulus
+(liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
 **Point ouvert au 25.12 (T69), décision de Jérémy** : aucun test ne surveille le contraste des textes
@@ -150,7 +151,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
   Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
-  `Home.BCiGgXPn.css` (38 583), `Guitar.CbpZDfa9.css` (41 063), `Japan.RMenLZEj.css` (49 738),
+  `Home.BCiGgXPn.css` (38 583), `Guitar._QRMq6S-.css` (41 807), `Japan.RMenLZEj.css` (49 738),
   `Sport.Eb_fvH28.css` (42 122) et `Game.COCsflY-.css` (50 976) pour l'accueil. **C'est le seul
   endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
   les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
@@ -160,7 +161,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   redonne la production octet pour octet ; ici, les fins de ligne Windows créent de faux écarts.
   [Méthode](docs/dependances.md#comparer-dist-à-la-production)
 - **Déjà automatisé, ne pas refaire à la main** : débordement à 375 px, vocabulaire banni, ancres,
-  `translationSlug`, métadonnées, contrat des articles, 0 JS, 0 requête externe, règles WCAG A et AA
+  `translationSlug`, métadonnées, contrat des articles, script à sa place et sans paquet, 0 requête externe, règles WCAG A et AA
   sur les 54 pages et chaque état des cinq accueils. **Pas couvert** : le rendu visuel (regarder les
   images à l'œil) et le contraste des textes posés sur des images. Un axe vert ne prouve pas que la
   page est stylée.
@@ -185,6 +186,10 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   tenue par une animation, un lien qui grandit au survol, un `:is()` dans un `:has()`, les hauteurs
   fixes, le contraste élevé, le clavier. Un fichier commun changé se revérifie dans les cinq, **et
   dans une fenêtre basse** (844 × 390). [Détail](docs/pieges.md#univers-de-laccueil)
+
+- **Un son choisi par Jérémy ne se retouche pas** : toucher à `synth.ts` doit rendre les mêmes
+  échantillons, et `invariants/home-sound` compare l'empreinte de chaque piste. Un script d'accueil est
+  un module : ordinaire, il ouvrait la page sur du vide. [Détail](docs/pieges.md#son-des-univers)
 
 **Tests**
 

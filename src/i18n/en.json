@@ -241,6 +241,7 @@
   "worlds": {
     "switch": "Change world",
     "switch_low": "Change world, bottom of the page",
+    "sound": "Sound",
     "names": {
       "xray": "X-ray",
       "guitar": "Guitar",

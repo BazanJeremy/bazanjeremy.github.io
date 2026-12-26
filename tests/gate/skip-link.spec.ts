@@ -3,11 +3,10 @@
  *
  * Risque : probabilité basse × impact moyen.
  *
- * Le lien d'évitement est la SEULE interaction clavier que possède un site à
- * 0 JS, et il est entièrement porté par du CSS : il vit à `left: -9999px` et ne
- * revient à l'écran qu'au `:focus`. Un changement de cette règle le rendrait
- * soit inutilisable (jamais visible), soit disgracieux (toujours visible), dans
- * les deux cas sans rien casser au build.
+ * Le lien d'évitement est entièrement porté par du CSS : il vit à
+ * `left: -9999px` et ne revient à l'écran qu'au `:focus`. Un changement de cette
+ * règle le rendrait soit inutilisable (jamais visible), soit disgracieux (toujours
+ * visible), dans les deux cas sans rien casser au build.
  *
  * DEUX CHOSES DISTINCTES, séparées après une mesure du 08.10. Le rejeu sur
  * WebKit faisait échouer cette spec, et la cause n'était pas le site :
