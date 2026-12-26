@@ -105,3 +105,17 @@ export const soon = (read: () => unknown, message?: string) =>
 /** Le WebKit de Playwright ne joue aucun son sous Windows. */
 export const needSpeakers = async (page: Page) =>
   test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'ce navigateur ne joue aucun son ici');
+
+/**
+ * Sans sortie audio, Firefox laisse l'horloge de Web Audio à zéro : rien n'y finit jamais. Son
+ * lecteur avance quand même. Les autres moteurs ne sautent pas : chez eux, ce serait une panne.
+ */
+export async function needAudioClock(page: Page, browserName: string): Promise<void> {
+  if (browserName !== 'firefox') return;
+  const runs = await page.evaluate(async () => {
+    const context = new AudioContext();
+    for (let i = 0; i < 100 && !context.currentTime; i++) await new Promise((done) => setTimeout(done, 50));
+    return context.currentTime > 0;
+  });
+  test.skip(!runs, 'sans sortie audio, Firefox ne fait pas avancer Web Audio');
+}

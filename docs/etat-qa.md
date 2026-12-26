@@ -14,7 +14,12 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 Playwright 1.64.0** : **2095 tests, 9 projets**. **Ensemble bloquant : 855 sur 855.**
 Les bruitages de la guitare y ajoutent 34 tests bloquants, et 24 dans chacun des deux autres moteurs.
 Lancé ici d'un bloc : 853 passés, et 2 rouges à cause d'un test encore en brouillon (un doigt simulé hors de l'écran) ;
-corrigé, ses 24 tests repassent. Firefox et WebKit ont été relancés sous Linux seulement : résultat dans la PR.
+corrigé, ses 24 tests repassent. Firefox et WebKit sous Linux (`suite=cross-browser`, 1218 tests, 39 min) : 1194 passés, 21 sautés,
+1 instable déjà connu (plus bas) et **2 échecs, corrigés** : dans Firefox, le son de secours ne s'annonçait jamais « coupé ». Reproduit
+ici à l'identique en privant Firefox de sortie audio : l'horloge de Web Audio y reste à zéro. Ce n'est pas le site ; ces deux tests
+se sautent dans ce cas.
+⚠️ **Un raté non expliqué, dans Firefox sous Windows** : `gate/home-sound`, « le son le reste d'une page à l'autre », à l'étape « au
+retour », sur `/guitare/`, une fois sur quatre essais. Trace perdue, une autre suite l'a écrasée : cause **inconnue**, site ou test.
 Avant, en T73 : 2013 tests, 1992 passés, 21 sautés, 0 échec, 0 instable, lancés en
 lots contre un serveur statique et la production, **un navigateur à la fois**. Juste avant, WebKit et Firefox
 ensemble avaient fait dépasser leurs 90 s à deux tests de WebKit (« Sans mouvement », les deux pages du
@@ -63,7 +68,8 @@ comme une régression du site : `dist/` a été vérifié identique octet pour o
 
 **Les 21 tests sautés sont voulus** : dans WebKit seul, où Tab n'atteint pas les liens, « un seul Tab suffit » du lien
 d'évitement, sur les onze pages essayées ; dans Firefox seul, qui n'anime pas les changements de page,
-« l'univers se déroule dès l'arrivée », sur les dix accueils. (Avant T69 : 2 pour cette raison, et 1 sur
+« l'univers se déroule dès l'arrivée », sur les dix accueils. S'y ajoutent les tests qui écoutent la page : tous dans WebKit
+sous Windows, où il ne joue aucun son, et les deux de la voie de secours dans un Firefox sans sortie audio. (Avant T69 : 2 pour cette raison, et 1 sur
 Firefox, qui ne connaît pas `animation-timeline` ; le site ne s'en sert plus.)
 
 ## Nombre de tests et ensemble bloquant

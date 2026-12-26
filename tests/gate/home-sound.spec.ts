@@ -17,7 +17,7 @@ import { dict } from '../fixtures/i18n.ts';
 import type { Locale } from '../fixtures/pages.ts';
 import { homesWithSound, type Sound, type SoundHome } from '../fixtures/sound.ts';
 import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
-import { listen, names, needSpeakers, soon, type State } from '../helpers/heard.ts';
+import { listen, names, needAudioClock, needSpeakers, soon, type State } from '../helpers/heard.ts';
 
 const buttonOf = (page: Page, lang: Locale) =>
   page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
@@ -102,12 +102,14 @@ test.describe('Le son', () => {
     }
 
     for (const way of ['par le lecteur', 'lecteur refusé, par Web Audio']) {
-      test(`${path} — un nouveau son coupe le précédent, et le bouton coupe tout (${way})`, async ({ page }) => {
+      test(`${path} — un nouveau son coupe le précédent, et le bouton coupe tout (${way})`, async ({ page, browserName }) => {
         await needSpeakers(page);
-        if (way !== 'par le lecteur')
+        if (way !== 'par le lecteur') {
+          await needAudioClock(page, browserName);
           await page.addInitScript(() => {
             HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refusé', 'NotAllowedError'));
           });
+        }
         const heard = await openHome(page, home);
         await buttonOf(page, lang).click();
         await ring(page, first);
