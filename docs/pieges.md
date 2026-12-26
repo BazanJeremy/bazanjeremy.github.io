@@ -165,8 +165,13 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 - **Une fin ne tient jamais par une animation.** Elle s'écrit en déclaration simple, sinon elle manque
   à qui refuse le mouvement et à l'impression : la carte du jeu restait noire. `animation-css` compare
   les deux fins, état par état.
-- **Une case invisible est l'endroit où le navigateur défile** quand on l'atteint au clavier : la placer
-  contre son étiquette, sinon l'écran montre autre chose.
+- **Une case invisible est l'endroit où le navigateur défile** quand on l'atteint : la placer contre son
+  étiquette, sinon l'écran montre autre chose. `base.css` la met au milieu de la fenêtre pendant un geste
+  à la souris (`position: fixed`), mais ce mot compte depuis le premier ancêtre qui porte une
+  `transform` : sur la carte du sport, qui glisse, un clic faisait sauter la page de 600 px.
+- **Le cadre du clavier passe par-dessus ce qu'il entoure.** Un `outline` se dessine sous un enfant
+  positionné : sur un téléphone, « Jeu vidéo » en deux lignes le cachait en entier. Le bouton le dessine
+  donc en `::after`, un trait clair et un trait sombre ; `home-switch` mesure la part qui s'en voit.
 - **Une seule étiquette par case pour un lecteur d'écran** : la seconde est en `aria-hidden`. Masquer
   l'étiquette par `display: none` retire aussi le nom de la case.
 - **WebKit** (Playwright) : après une flèche dans un groupe de boutons radio, `:focus-visible` ne
@@ -183,6 +188,9 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 
 **La mise en page**
 
+- **Regarder chaque univers dans une fenêtre basse** : téléphone couché (844 × 390), zoom à 200 %
+  (640 × 400), portable (1366 × 650). La relecture du 26.12 y a trouvé six de ses quatorze défauts, et
+  aucun test ne couvre ces tailles.
 - **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
   Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
 - Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une
@@ -225,8 +233,10 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 - `getComputedStyle` sur un élément en `display: none` rend la première image d'une animation
   `backwards` : ne comparer que ce qui a une boîte (`checkVisibility()`).
 - **`animation.finish()` ment dans WebKit** (Playwright) : l'opacité peut rester pour toujours à sa valeur
-  du moment, animation pourtant « finie ». Pour lire une fin, `playbackRate = 1000` puis attendre
-  `finished`. Aucun visiteur n'est concerné.
+  du moment, animation pourtant « finie ». Aucun visiteur n'est concerné. Et `finished` peut ne jamais
+  répondre : pour une transition que WebKit annule en route, ou l'une de celles qui attendent 99 999 s
+  exprès. `animation-css` accélère donc un million de fois, et relit la liste à chaque image jusqu'à ce que
+  plus rien ne tourne.
 - `elementFromPoint` rend aussi un élément à opacité 0 : un tampon pas encore posé passait pour couvrir
   un texte. Et WebKit rend un rectangle **par mot** (`Range.getClientRects()`) quand les mots sont espacés.
 - **L'ouverture du sport est longue à dessiner sans carte graphique**, donc en test : environ 2 s de

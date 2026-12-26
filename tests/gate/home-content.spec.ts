@@ -133,6 +133,26 @@ test.describe("Contenu de l'accueil", () => {
       expect(lost, lost.join('\n')).toEqual([]);
     });
 
+    // Un téléphone couché, un zoom à 200 %, un portable : la hauteur manque, et deux textes se
+    // retrouvent à la même place. Comparé au grand écran, où chaque recouvrement est voulu.
+    test(`${path} — dans une fenêtre basse, aucun texte de plus n'est recouvert`, async ({ page }) => {
+      test.slow();
+      const lost: string[] = [];
+      for (const state of homeStates[world]) {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await gotoStyled(page, path);
+        await putHomeIn(page, state);
+        const { covered } = await page.evaluate(readLostTexts);
+        for (const [width, height] of [[844, 390], [740, 360], [1366, 650]]) {
+          await page.setViewportSize({ width, height });
+          const low = await page.evaluate(readLostTexts);
+          const more = [...low.lost, ...low.covered.filter((text) => !covered.includes(text)).map((text) => `recouvert : ${text}`)];
+          lost.push(...more.map((text) => `${width}x${height} « ${state.name} » ${text}`));
+        }
+      }
+      expect(lost, lost.join('\n')).toEqual([]);
+    });
+
     test(`${path} — en couleurs forcées, aucun texte n'est fondu dans son fond`, async ({ page }) => {
       await page.emulateMedia({ forcedColors: 'active' });
       await gotoStyled(page, path);

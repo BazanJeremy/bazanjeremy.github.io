@@ -101,6 +101,9 @@ test.describe('Guitare', () => {
         await expect(box).toBeChecked();
         await expect(found).toBeVisible();
         await expect(page.getByText(guitar.contact.lead)).toBeHidden();
+        // Le médiator levé passe sous le titre : il doit rester à portée de main.
+        await act(page.locator('label[for="strum"]'), box);
+        await expect(box).not.toBeChecked();
       });
     }
 

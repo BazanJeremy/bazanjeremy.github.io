@@ -1870,7 +1870,8 @@ li:nth-child(-n + 4) .lantern::before {
     right: 1.2cqw;
   }
   .seal {
-    --side: min(30px, 2.2 * var(--kana));
+    /* As wide as its column: on its left is the last letter of the name. */
+    --side: calc(1.25 * var(--kana) + 3px);
     right: calc(1.2cqw + 1.25 * var(--kana));
     bottom: 12px;
   }

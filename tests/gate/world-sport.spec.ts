@@ -63,6 +63,21 @@ test.describe('Sport', () => {
       await expect(page.getByText(sport.opening.held)).toBeHidden();
     });
 
+    // La case est cachée sur la carte, qui glisse : le navigateur défilait pour la montrer.
+    test(`${path} — un clic au bord de l'écran ne déplace pas la page`, async ({ page }) => {
+      await gotoStyled(page, path);
+      for (const id of ['point-1', 'point-3', 'point-2']) {
+        const label = page.locator(`label[for="${id}"]`);
+        const before = await label.evaluate((el) => {
+          scrollBy({ top: el.getBoundingClientRect().bottom - innerHeight + 4, behavior: 'instant' });
+          return scrollY;
+        });
+        await label.click();
+        await expect(page.locator(`#${id}`)).toBeChecked();
+        expect(await page.evaluate(() => scrollY), id).toBe(before);
+      }
+    });
+
     for (const input of INPUTS) {
       /** Le même geste : cliquer ce qu'on voit, ou cocher la case au clavier. */
       const act = (seen: Locator, box: Locator, key = 'Space') =>
