@@ -114,13 +114,15 @@ déterministe et ne dépendre que de nous.
 | `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène des cinq accueils : les huit outils avec leur description et leur dépôt, le parcours, les chiffres, le matériel, les contacts. (Les titres des quatre familles d'outils ne sont affichés que dans Rayons X et la guitare : c'est voulu, et aucun test ne le dit.) Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : au clavier l'écran suit, les textes restent visibles en couleurs forcées, et rien n'est coupé ni recouvert quand le visiteur espace le texte, ni dans une fenêtre basse (téléphone couché, portable), comparée au grand écran. Survoler un lien ou une étiquette ne déplace aucun autre texte, à 1280 et à 320 px. En français, aucune ligne ne commence par une ponctuation. |
 | `gate/home-switch` | P moyenne × I haut | Le bouton d'un univers à l'autre : les cinq noms, en haut et en bas de chaque accueil, le bon marqué en cours, chacun atteint à la souris et au clavier dans la bonne langue, assez grand pour un doigt, écrit en entier dans sa police, et entouré d'un cadre visible au clavier (la part qui change d'au moins 3 pour 1 est mesurée sur l'image). Et le changement de page s'anime dès l'arrivée, sauf pour qui refuse le mouvement (sauté dans Firefox, qui n'anime pas les changements de page). |
 | `gate/world-xray`, `world-guitar`, `world-japan`, `world-sport`, `world-game` | P moyenne × I haut | Les gestes propres à chaque univers, **à la souris et au clavier**, dans les deux langues : ce que le geste montre, ce qu'il ne doit pas bouger, et le retour en arrière. Une spec par univers, sur la même trame. Celle de Rayons X vérifie aussi les notes de chaque outil, et que les objets du sac mènent aux autres univers, à huit tailles d'écran, sans que deux étiquettes se touchent ni cachent le bug à trouver, même avec le texte plus large de Linux. |
+| `gate/home-sound` | P moyenne × I moyen | Le son des accueils qui ont des bruitages, avec de vrais clics : silence au départ, un geste un son, silence recoupé, et l'état du bouton suit d'une page à l'autre. |
 | `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
 | `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
-| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections des accueils, leur menu, leur pied et le bouton d'univers, pour les motifs relevés dans chacun. |
+| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px, une fois de plus avec le son allumé s'ils ont des bruitages. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections des accueils, leur menu, leur pied et le bouton d'univers, pour les motifs relevés dans chacun. |
 | `invariants/pointed-has` | P moyenne × I moyen | Aucun `:has()` des feuilles servies ne range un survol ou un focus dans un `:is()` : WebKit ne le relit pas toujours, et l'article pointé restait invisible. Sans navigateur, donc vu aussi par la CI d'une PR, qui ne lance que Chromium. |
 | `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
-| `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
+| `invariants/zero-js` | P basse × I **maximal** | Un seul script, celui des bruitages, sur les accueils qui en ont et nulle part ailleurs. Il est mot pour mot celui que donnent les fichiers de `src/`, sans aucun paquet : **aucune dépendance n'est livrée au visiteur**. Aucun fichier `.js`, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
+| `invariants/home-sound` | P moyenne × I moyen | Les pistes, calculées sans navigateur par le texte même que la page porte : une par geste, chacune à l'empreinte de celle que Jérémy a choisie, chaque note à sa hauteur (mesurée sur la piste, à 1 % près), aucune de trois secondes ou plus, aucune saturée. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
 | `invariants/assets` | P basse × I moyen | Polices présentes, chaque page précharge **les deux siennes** avec `crossorigin`, aucune feuille de style ne pointe un fichier absent, aucun `<use>` un morceau de dessin absent, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
 | `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et, pour chaque article illustré, une image à jour : elle porte l'empreinte du titre et du dessin qui ont servi à la faire. |
@@ -144,7 +146,7 @@ couvre.
 | `nightly/prod-http` | impact faible-moyen | **Production uniquement.** Chaque page et chaque URL du sitemap en 200 ; un lien non canonique redirige en **une seule** étape vers exactement sa canonique ; un chemin inconnu répond 404 ; la feuille de style référencée est bien servie. Avec un garde-fou qui échoue si aucune redirection n'est observée — sinon la spec passerait sans rien vérifier de propre à la production. |
 | `nightly/external-links` | P basse-moy × I moyen | Les dépôts de la cartographie, LinkedIn, GitHub et le champ `linkedin:` des articles. Un statut qu'on ne peut pas interpréter est compté « inconnu », pas « vérifié ». |
 | `nightly/reduced-motion` | P basse × I moyen | La seule spec qui regarde du mouvement : quand le visiteur l'accepte, chaque geste des accueils **bouge puis s'arrête**, ce que le mouvement révèle **finit visible** (vérifié dans Rayons X), et le tapis avance tant qu'on appuie. Le mode de panne grave est du contenu qui reste masqué, pas une animation absente. |
-| `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Le site a 0 JS : tout ce que fait l'accueil passe par la feuille de style, donc par le moteur. Deux défauts du 25.12 ne se voyaient que sur un seul des trois — voir les pièges. |
+| `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Tout ce que montre l'accueil passe par la feuille de style, et ce qu'il fait entendre par le lecteur audio du navigateur : donc par le moteur. Deux défauts du 25.12 ne se voyaient que sur un seul des trois — voir les pièges. |
 
 ### Hors suite, dans le meme gate
 
@@ -167,10 +169,11 @@ couvre.
    des images et des dégradés. **Aucun test ne les surveille** : `a11y/axe` les
    borne et les affiche au lieu de combler. Ils ont été mesurés une fois, à la
    main, le 25.12 — voir « Pas encore en place ».
-3. **Lighthouse / budgets de performance.** Une page à 0 JS, deux polices
-   auto-hébergées et une feuille de style n'a presque rien à régresser, et les
-   scores varient de plusieurs points d'un run à l'autre sur un runner
-   partagé : un gate là-dessus est un générateur de faux positifs.
+3. **Lighthouse / budgets de performance.** Une page dont le seul script tient en
+   6 Ko et attend qu'on allume le son, avec deux polices auto-hébergées et une
+   feuille de style, n'a presque rien à régresser, et les scores varient de
+   plusieurs points d'un run à l'autre sur un runner partagé : un gate là-dessus
+   est un générateur de faux positifs.
 4. **L'exactitude du contenu des articles.** Le recoupement contre les dépôts
    cités et les sources primaires est un processus **humain**, documenté dans
    `docs/articles.md`. Il a attrapé des choses qu'aucune assertion ne pouvait voir —
@@ -192,9 +195,10 @@ couvre.
 8. **Vrais appareils mobiles / Mobile Safari.** Pas de device cloud. Le risque
    mobile réel est le débordement à 375px, que l'émulation Chromium mesure
    fidèlement.
-9. **Formulaires, authentification, état, contrats d'API.** Il n'y en a aucun.
-   Dit explicitement, parce que leur absence est *la raison* pour laquelle
-   cette suite est petite.
+9. **Formulaires, authentification, contrats d'API.** Il n'y en a aucun. Dit
+   explicitement, parce que leur absence est *la raison* pour laquelle cette suite
+   est petite. Le site ne retient qu'une chose, le bouton du son allumé, et
+   `gate/home-sound` la suit.
 10. **Les pixels des images Open Graph.** Le texte y est incrusté : aucun scan
     de texte ne peut le lire. `invariants/og-copy.spec.ts` (PR 2) scannera la
     copy du *générateur* `scripts/og-image.mjs`, ce qui ferme le trou par lequel
@@ -203,6 +207,10 @@ couvre.
     mise en page.
 11. **Charge, concurrence, scan de sécurité.** Site statique sur CDN, sans code
     serveur ni entrée utilisateur.
+12. **La beauté d'un son.** Jérémy a choisi chaque bruitage à l'oreille, et lui seul
+    en juge : une empreinte dit qu'une piste n'a pas changé, jamais qu'elle est
+    belle. Et le WebKit de Windows ne joue rien (mesuré le 26.12 : `NotSupportedError`,
+    et pas d'`AudioContext`), donc rien ici ne dit qu'un bruitage sort dans Safari.
 
 ## Défauts du site trouvés par la suite
 
@@ -283,7 +291,7 @@ défaut, et se demander si l'assertion ne mélangeait pas deux questions.
 
 ### `DOMContentLoaded` n'attend pas la feuille de style
 
-**Mesuré le 08.10 contre la production.** Ce site a **0 JS**, et
+**Mesuré le 08.10 contre la production.** Le site n'avait alors **aucun script**, et
 `DOMContentLoaded` n'attend pas les feuilles externes en l'absence de script à
 bloquer. Lire un style à `domcontentloaded` est donc une **course** :
 
@@ -291,6 +299,10 @@ bloquer. Lire un style à `domcontentloaded` est donc une **course** :
 |---|---|---|---|
 | `domcontentloaded` | 1 (l'inline seule) | 7 | `none` |
 | `load` | 2 | 38 | `reveal-fade` |
+
+Les accueils qui ont des bruitages ne font exception que dans Chromium et Firefox, où
+leur script, un module, attend la feuille, et `DOMContentLoaded` avec lui. Dans WebKit,
+la course est la même (mesuré le 26.12, feuille retardée de 0,6 s).
 
 En local, `astro preview` sert la feuille si vite que la course est **toujours**
 gagnée : la suite était verte en local et en CI. Pointée sur la production,
@@ -1243,7 +1255,9 @@ Mesure du 12.10, les deux scenarios qui comptent : historique absent → annonce
   couture des deux files. Cette mesure prenait la couleur **déclarée** des lettres ;
   refaite à 7 de ces tailles avec la couleur **affichée**, que les fondus de calques
   modifient, elle donne le même résultat. Hors mesure : les chiffres 1, 2, 3 de la
-  déclaration, pâles et décoratifs (`aria-hidden`).
+  déclaration, pâles et décoratifs (`aria-hidden`). Le bouton du son, ajouté le 26.12
+  sur la guitare, est mesuré des deux façons à 7 tailles, coupé et allumé : 7,2 pour 1
+  au pire.
   La surveiller demanderait de faire entrer cette mesure dans la suite, donc le
   vérificateur maison rejeté plus haut, point 2. **À arbitrer.**
 - **La jonction d'identite entre FlakySense et ReleaseGuard.** Mesuree cassee

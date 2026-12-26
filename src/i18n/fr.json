@@ -249,6 +249,7 @@
   "worlds": {
     "switch": "Changer d'univers",
     "switch_low": "Changer d'univers, en bas de page",
+    "sound": "Son",
     "names": {
       "xray": "Rayons X",
       "guitar": "Guitare",

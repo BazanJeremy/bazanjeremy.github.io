@@ -1,6 +1,6 @@
 /**
- * Les états de chaque univers de l'accueil. Aucune page n'a de script : un état est
- * une case cochée, que la feuille de style lit.
+ * Les états de chaque univers de l'accueil. Aucun script n'y touche, pas même celui
+ * des bruitages : un état est une case cochée, que la feuille de style lit.
  *
  * Les contrôles qui valent partout (axe, textes lisibles) les parcourent par ici.
  * Que chaque geste mène bien à son état est vérifié par `gate/world-<univers>`.

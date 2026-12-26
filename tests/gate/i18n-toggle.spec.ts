@@ -10,7 +10,7 @@
  * langue ». Jérémy ajoute les paires d'articles lui-même, donc la probabilité
  * d'oubli est réelle et récurrente.
  *
- * Le toggle est le SEUL élément interactif d'un site à 0 JS. S'il mène à la
+ * Le toggle est le SEUL chemin d'une langue à l'autre. S'il mène à la
  * mauvaise page, un lecteur anglophone atterrit sur un index au lieu de
  * l'article qu'il lisait, et rien dans le build ne le signale.
  *

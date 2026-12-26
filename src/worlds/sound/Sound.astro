@@ -1,0 +1,31 @@
+---
+/**
+ * The sound button, in the menu of a world that has sounds. The script takes it out of
+ * its template: without a script there is no button, and the page is whole.
+ */
+import './sound.css';
+import { useTranslations, type Locale } from '../../i18n/utils';
+
+interface Props {
+  lang: Locale;
+  /** The sounds of the world: its `sound.ts`, as text. */
+  code: string;
+}
+
+const { lang, code } = Astro.props;
+---
+
+<template>
+  <button class="sound" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="speaker" d="M3 9.4v5.2h3.6l5 4.2V5.2l-5 4.2Z"></path>
+      <path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.7 7.7 0 0 1 0 10.8"></path>
+      <path class="none" d="m15.4 9.6 4.8 4.8m0-4.8-4.8 4.8"></path>
+    </svg>
+    {useTranslations(lang).worlds.sound}
+  </button>
+</template>
+{/* A module, for it to wait until the page is read. An ordinary script would stop the
+    page here until the stylesheet comes, and the first thing shown would be the menu
+    alone. */}
+<script is:inline type="module" set:html={code} />

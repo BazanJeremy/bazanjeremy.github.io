@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { satteri } from '@astrojs/markdown-satteri';
 import scrollableTables from './src/plugins/satteri-scrollable-tables.mjs';
+import scriptText from './src/plugins/vite-script-text.mjs';
 import worlds from './src/worlds/paths.json' with { type: 'json' };
 
 // The other worlds of the home page show the same content as the X-ray one:
@@ -32,6 +33,6 @@ export default defineConfig({
   },
   integrations: [sitemap({ filter: (page) => !variantPaths.includes(new URL(page).pathname) })],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), scriptText()],
   },
 });

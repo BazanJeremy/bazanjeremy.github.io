@@ -2,10 +2,11 @@
  * Navigation pour les specs qui lisent du STYLE (style calculé, géométrie,
  * CSSOM) ou qui CLIQUENT, et non seulement pour lire du DOM.
  *
- * POURQUOI CE HELPER EXISTE, mesuré le 08.10 contre la production. Ce site a
- * **0 JS**, et `DOMContentLoaded` n'attend pas les feuilles de style externes
- * en l'absence de script à bloquer. Lire un style à `domcontentloaded` est donc
- * une COURSE contre le chargement de la feuille :
+ * POURQUOI CE HELPER EXISTE, mesuré le 08.10 contre la production. Hors des
+ * accueils qui ont des bruitages, ce site n'a **aucun script**, et
+ * `DOMContentLoaded` n'attend pas les feuilles de style externes en l'absence de
+ * script à bloquer. Lire un style à `domcontentloaded` est donc une COURSE contre
+ * le chargement de la feuille :
  *
  *   | moment              | feuilles appliquées | règles | animationName |
  *   |---------------------|---------------------|--------|---------------|
