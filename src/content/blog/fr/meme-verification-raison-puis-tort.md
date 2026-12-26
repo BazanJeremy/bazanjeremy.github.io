@@ -34,7 +34,7 @@ Restait à vérifier le correctif sur le vrai site, pas sur une copie locale.
 
 La vérification qui avait trouvé l'animation morte l'a déclarée morte une seconde fois. Deux exécutions sur deux. Or le CSS servi était identique, octet pour octet, à celui du build local. Ce n'était donc pas le site.
 
-C'était le test. Le site n'a pas de JavaScript. Sans script pour le retenir, le navigateur peut déclarer le document prêt avant que la feuille de style principale soit chargée, et le test lisait le style à cet instant-là. Il ne voyait que la petite feuille intégrée à la page, et concluait à l'absence d'animation. En local, le serveur répond si vite que la feuille arrive toujours à temps. La suite était verte en local, verte en intégration continue, et fausse sur le site réel.
+C'était le test. Le site n'avait alors pas de JavaScript. Sans script pour le retenir, le navigateur peut déclarer le document prêt avant que la feuille de style principale soit chargée, et le test lisait le style à cet instant-là. Il ne voyait que la petite feuille intégrée à la page, et concluait à l'absence d'animation. En local, le serveur répond si vite que la feuille arrive toujours à temps. La suite était verte en local, verte en intégration continue, et fausse sur le site réel.
 
 Le remède attend que la feuille soit appliquée avant de lire quoi que ce soit. Et quand elle ne l'est pas, le message d'échec dit que « la feuille de style externe n'est pas appliquée », au lieu d'accuser le site. Un test qui accuse le mauvais coupable coûte une enquête à chaque fois.
 
