@@ -11,9 +11,9 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 ## Dernier état mesuré
 
 **État de la suite QA au 26.12 (T71), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **1982 tests, 9 projets : 1960 passés, 21 sautés, 1 échoué**, lancés en lots
-contre le serveur d'Astro, un serveur statique et la production. Le rouge était attendu : `prod-http`
-cherche en ligne les huit adresses que la PR ajoute, en 404 jusqu'à leur mise en ligne. Deux tests de
+Playwright 1.64.0** : **1982 tests, 9 projets : 1961 passés, 21 sautés, 0 échec**, lancés en lots
+contre le serveur d'Astro, un serveur statique et la production. `prod-http`, rouge tant que les huit
+adresses de T71 n'étaient pas en ligne, est vert depuis (8 sur 8 avec les liens externes). Deux tests de
 WebKit ont été rejoués : l'un lisait une opacité une image trop tôt, corrigé ; l'autre a dépassé ses 90 s
 pendant que d'autres mesures occupaient la machine, et passe en 24 s environ le reste du temps.
 **Ensemble bloquant : 810 tests, 810 passés, sortie 0** (vrai serveur d'Astro), `a11y-axe` compris sur les
@@ -23,6 +23,14 @@ rejoué dans tous ses états.
 passés sous Windows) a rougi 3 fois dans la CI, à raison : le même texte y est plus large, et deux défauts
 du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »). Corrigés, l'ensemble y est vert.
 C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
+⚠️ **Et la CI d'une PR ne lance que Chromium.** Firefox et WebKit sous Linux ne tournent que la nuit. Lancés à
+la main le 26.12 sur la branche de T71 : 1126 passés, 21 sautés, 1 instable, **2 échecs, dans WebKit**, sur la
+page du Japon, trop lente à redessiner (T72). L'instable, « l'univers se déroule dès l'arrivée » sur `/`, a
+passé au réessai : l'ancienne page avait mis 6,3 s à laisser la place (lu dans la trace), et un navigateur
+renonce à animer au-delà de 4 s environ (mesuré dans Chromium et WebKit : animé à 3,5 s, plus à 4,5 s). C'est la
+lenteur de la machine, pas un défaut du site. À refaire avant de fusionner un gros changement de l'accueil, 33 min :
+`gh workflow run qa-nightly.yml --ref <branche> -f suite=cross-browser -f browsers="chromium firefox webkit"`
+(sans le second réglage, seul Chromium est installé).
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la

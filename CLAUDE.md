@@ -76,10 +76,10 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 Historique des tâches (T1–T71, correctifs, maintenance) : `docs/JOURNAL.md`. Ne pas le lire en
 entier ; le consulter par ligne ciblée quand une décision passée doit être vérifiée.
 
-**Suite de tests, mesurée le 26.12 (T71)** : 1982 tests dans 9 projets, 1960 passés, 21 sautés, 1
-rouge attendu (`prod-http`, jusqu'à la mise en ligne) ; **ensemble bloquant : 810 sur 810**, celui
-que la CI applique. Les sautés sont voulus (Tab n'atteint pas les liens dans WebKit ; Firefox
-n'anime pas les changements de page). Le compte change avec chaque article : ce n'est pas un signal.
+**Suite de tests, mesurée le 26.12 (T72)** : 1982 tests dans 9 projets, 1961 passés, 21 sautés, 0
+échec ; **ensemble bloquant : 810 sur 810**, celui que la CI applique. Les sautés sont voulus (Tab
+n'atteint pas les liens dans WebKit ; Firefox n'anime pas les changements de page). Le compte change
+avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
 **Point ouvert au 25.12 (T69), décision de Jérémy** : aucun test ne surveille le contraste des textes
@@ -150,7 +150,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
   Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
-  `Home.C8TESU1d.css` (38 578), `Guitar.CxxPUEN0.css` (41 056), `Japan.DKLWXuhD.css` (49 687),
+  `Home.C8TESU1d.css` (38 578), `Guitar.CxxPUEN0.css` (41 056), `Japan.Dfxuc8vZ.css` (49 726),
   `Sport.gnspsZI1.css` (42 146) et `Game.D5WguJHJ.css` (50 984) pour l'accueil. **C'est le seul
   endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
   les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
@@ -200,6 +200,8 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 - **Un texte est plus large dans la CI (Linux) qu'ici**, jusqu'à un demi-pixel par lettre : ce qui
   tient de justesse sous Windows échoue en ligne. Laisser de la marge.
   [Détail](docs/pieges.md#univers-de-laccueil)
+- **La CI d'une PR ne lance que Chromium.** Gros changement de l'accueil : lancer aussi Firefox et WebKit
+  sous Linux avant de fusionner, 33 min. [Commande](docs/etat-qa.md#dernier-état-mesuré)
 - **Rapport Allure : toujours `npm run test:report`**, qui en retire un traceur Google ; jamais
   `allure awesome`, ni un enchaînement par `&&`. [Détail](docs/pieges.md#rapport-allure)
 
