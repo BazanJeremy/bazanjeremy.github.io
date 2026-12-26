@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (810 tests au 26.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (821 tests au 26.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -118,6 +118,7 @@ déterministe et ne dépendre que de nous.
 | `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
 | `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections des accueils, leur menu, leur pied et le bouton d'univers, pour les motifs relevés dans chacun. |
+| `invariants/pointed-has` | P moyenne × I moyen | Aucun `:has()` des feuilles servies ne range un survol ou un focus dans un `:is()` : WebKit ne le relit pas toujours, et l'article pointé restait invisible. Sans navigateur, donc vu aussi par la CI d'une PR, qui ne lance que Chromium. |
 | `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
 | `invariants/zero-js` | P basse × I **maximal** | Aucun `.js`, aucune balise de script, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
@@ -985,6 +986,13 @@ Et les défauts **réels** trouvés les 25 et 26.12 en construisant et en relisa
 | L'image du sac glissait de 54 px dans son cadre quand un de ses liens était amené à l'écran | `home-content`, « survoler un lien ne pousse rien » |
 | Dans Firefox, la rangée d'articles du sport grandissait de 1,3 px à l'arrivée des images | le même |
 | À 320 px, FR et EN tombaient sur la toile du Japon ; fenêtre basse, la rosace choisie hors de l'écran | vus en mesurant, dans aucun test |
+
+Mutations exécutées le 26.12, sur l'article pointé (T73) :
+
+| Mutation | Résultat |
+|---|---|
+| L'ancienne écriture, `:has(a:is(:hover, :focus-visible))`, dans les cinq univers : le site en ligne ce jour-là | `home-content`, « l'article pointé s'affiche », rouge 10 fois sur 10 dans WebKit, vert 10 sur 10 dans Chromium et dans Firefox, qui n'ont pas ce défaut |
+| La même, remise dans une seule règle d'une feuille de `dist/` | `pointed-has` rouge, en nommant la feuille et la règle |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2

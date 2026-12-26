@@ -177,6 +177,16 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
   adresses du sport, à 1280 px sous Linux ; sous Windows, la page changeait de hauteur vers 700 px et de
   1580 à 1800 px. Remède : une bande peinte (`box-shadow`), ou un côté qui rend ce que l'autre prend.
   `home-content` survole chaque lien et compare la place de tous les autres textes.
+- **Dans `:has()`, écrire `a:hover, a:focus-visible`, jamais `a:is(:hover, :focus-visible)`.** WebKit (27.2,
+  celui de Playwright) ne relit pas toujours la seconde écriture quand le pointeur arrive droit d'une autre
+  section, ni au premier mouvement après l'ouverture : l'article pointé restait invisible, ou le précédent
+  restait avec lui (Rayons X). Mesuré le 26.12 au premier mouvement, dans les cinq univers : 80 pannes sur 92
+  avec `:is()`, 0 sur 92 en dépliant ce seul `:is()`. Jamais vu dans Chromium ni Firefox.
+  `invariants/pointed-has` lit les feuilles servies, et `home-content` pointe un article dans une page neuve.
+  **Une capture d'écran de Playwright redessine la page et peut cacher ce défaut** : regarder les images du
+  film, dans la trace. Un cas voisin a été réparé dans WebKit en mai 2026 ([ticket
+  314503](https://bugs.webkit.org/show_bug.cgi?id=314503)), et le moteur mesuré contient déjà cette réparation.
+  Pourquoi WebKit l'oublie, et ce que fait un vrai Safari : inconnus.
 - **Une seule étiquette par case pour un lecteur d'écran** : la seconde est en `aria-hidden`. Masquer
   l'étiquette par `display: none` retire aussi le nom de la case.
 - **WebKit** (Playwright) : après une flèche dans un groupe de boutons radio, `:focus-visible` ne
