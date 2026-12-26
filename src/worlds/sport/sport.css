@@ -157,7 +157,9 @@ main svg {
   stroke-linejoin: round;
 }
 
-/* A line under a link: it fills it. */
+/* A line under a link: it fills it. The band is painted, it takes no room: a  */
+/* link that grows may no longer fit on its line, so it leaves the pointer,    */
+/* shrinks, comes back, and so on without end.                                 */
 .link {
   display: inline-flex;
   align-items: center;
@@ -165,11 +167,12 @@ main svg {
   font-size: max(24px, 30 * var(--v));
   line-height: 1;
   border-bottom: 4px solid;
-  transition: padding 0.2s, background 0.2s, color 0.2s;
+  transition: box-shadow 0.2s, background 0.2s, color 0.2s;
 }
 .link:hover,
 .addresses a:hover {
-  padding-inline: 14px;
+  border-color: var(--night);
+  box-shadow: -14px 0 var(--night), 14px 0 var(--night);
   background: var(--night);
   color: var(--sun);
 }
@@ -531,7 +534,8 @@ main svg {
   display: flex;
   align-items: center;
   min-height: 52px;
-  padding: 4px 0;
+  /* The words slide when pointed at: what one side takes, the other gives. */
+  padding: 4px 22px 4px 0;
   border-top: 4px solid var(--chalk);
   transition: padding 0.2s, background 0.2s, color 0.2s;
 }
@@ -539,14 +543,14 @@ main svg {
   outline-color: var(--sun);
 }
 .actions li:first-child a {
-  padding: 4px 14px;
+  padding: 4px 8px 4px 14px;
   border-color: var(--sun);
   background: var(--sun);
   color: var(--night);
 }
 .actions a:hover,
 .actions li:first-child a:hover {
-  padding-left: 22px;
+  padding-inline: 22px 0;
   border-color: var(--chalk);
   background: var(--chalk);
   color: var(--night);
@@ -795,7 +799,9 @@ main svg {
 }
 .ridge a img {
   order: 1;
-  width: calc(100% + 12 * var(--v));
+  /* The border is outside the announced format, or the row grows by a pixel when the picture arrives. */
+  box-sizing: content-box;
+  width: calc(100% + 12 * var(--v) - 2px);
   max-width: none;
   height: auto;
   margin: auto calc(-5 * var(--v)) 0 calc(-7 * var(--v));
@@ -1423,7 +1429,7 @@ body:has(label:hover) .point input.visually-hidden:not(:focus-visible) {
   min-height: 56px;
   padding-top: 8px;
   border-bottom: 4px solid;
-  transition: background 0.2s, color 0.2s, padding 0.2s;
+  transition: box-shadow 0.2s, background 0.2s, color 0.2s;
 }
 .addresses small {
   font: 600 max(16px, 17 * var(--v)) / 1.2 var(--text);

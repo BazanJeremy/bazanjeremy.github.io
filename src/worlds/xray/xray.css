@@ -151,13 +151,15 @@ h2 {
   min-height: 540px;
   display: grid;
   grid-template-rows: 1fr auto;
-  overflow: hidden;
+  overflow: clip;
 }
-/* A size container: the picture covers it whatever its proportions. */
+/* A size container: the picture covers it whatever its proportions. Cut with  */
+/* `clip`: a `hidden` box still scrolls when a link in it is brought into view, */
+/* and the bag then stays out of its frame.                                    */
 .belt {
   position: relative;
   container-type: size;
-  overflow: hidden;
+  overflow: clip;
   background: var(--ink);
 }
 .outside,
@@ -171,7 +173,7 @@ h2 {
 }
 .outside,
 .inside {
-  overflow: hidden;
+  overflow: clip;
 }
 /* The layer slides one way and its content the other way by the same amount:   */
 /* only the edge of the X-ray seems to move.                                   */
@@ -1599,12 +1601,14 @@ input:focus-visible ~ label {
   .finds a::before {
     inset: -4px -30px -4px -4px;
   }
+  /* Above the label of the fan, whatever the width of its words: the same text */
+  /* is wider on Linux, and a visitor may space the letters.                    */
   .bug,
   .bug-target,
   .bug-circle,
   .bug-label {
     left: 64%;
-    top: 58.5%;
+    top: 54%;
   }
   .bug {
     width: 7.4%;

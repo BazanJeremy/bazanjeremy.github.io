@@ -1375,8 +1375,9 @@ li:nth-child(-n + 4) .lantern::before {
   text-align: right;
   transition: padding 0.25s;
 }
+/* The words slide, the box keeps its size: what one side takes, the other gives. */
 .neighbours .next:hover {
-  padding-right: 44px;
+  padding-inline: 8px 44px;
 }
 /* The boxes are as high as the platform: the browser shows all of it. */
 .platform input {
@@ -1993,6 +1994,9 @@ li:nth-child(-n + 4) .lantern::before {
   }
   .neighbours > * {
     padding: 10px 14px;
+  }
+  .neighbours .next:hover {
+    padding-inline: 6px 22px;
   }
   .proofs {
     grid-template-columns: 1fr;
