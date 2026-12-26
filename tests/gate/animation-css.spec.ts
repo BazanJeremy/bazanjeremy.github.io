@@ -154,6 +154,9 @@ const readFinalLook = (page: Page) =>
       for (const animation of running()) animation.playbackRate = 1e6;
       await new Promise(requestAnimationFrame);
     }
+    // Une image de plus : WebKit dit une animation finie avant d'en avoir posé la dernière valeur
+    // (26.12, machine chargée : 6 lectures fausses sur 48 sans cette attente, aucune avec).
+    await new Promise(requestAnimationFrame);
     // Le chronomètre du sport compte la durée d'un mouvement : sans lui, rien à afficher.
     return [...document.querySelectorAll('main :not(.seconds)')].map((el) => {
       const name = `<${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}">`;

@@ -249,7 +249,8 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
   du moment, animation pourtant « finie ». Aucun visiteur n'est concerné. Et `finished` peut ne jamais
   répondre : pour une transition que WebKit annule en route, ou l'une de celles qui attendent 99 999 s
   exprès. `animation-css` accélère donc un million de fois, et relit la liste à chaque image jusqu'à ce que
-  plus rien ne tourne.
+  plus rien ne tourne, **puis attend encore une image** : WebKit dit une animation finie avant d'en avoir
+  posé la dernière valeur (26.12, machine chargée : 6 lectures fausses sur 48 sans cette attente, 0 avec).
 - Le WebKit de Playwright, sous Windows, n'a pas `OffscreenCanvas` : passer par un `<canvas>` ordinaire.
 - `elementFromPoint` rend aussi un élément à opacité 0 : un tampon pas encore posé passait pour couvrir
   un texte. Et WebKit rend un rectangle **par mot** (`Range.getClientRects()`) quand les mots sont espacés.
