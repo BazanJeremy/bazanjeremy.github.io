@@ -10,12 +10,16 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 26.12 (T73), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **2013 tests, 9 projets : 1992 passés, 21 sautés, 0 échec, 0 instable**, lancés en
+**État de la suite QA au 26.12 (T74), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **2095 tests, 9 projets**. **Ensemble bloquant : 855 sur 855.**
+Les bruitages de la guitare y ajoutent 34 tests bloquants, et 24 dans chacun des deux autres moteurs.
+Lancé ici d'un bloc : 853 passés, et 2 rouges à cause d'un test encore en brouillon (un doigt simulé hors de l'écran) ;
+corrigé, ses 24 tests repassent. Firefox et WebKit ont été relancés sous Linux seulement : résultat dans la PR.
+Avant, en T73 : 2013 tests, 1992 passés, 21 sautés, 0 échec, 0 instable, lancés en
 lots contre un serveur statique et la production, **un navigateur à la fois**. Juste avant, WebKit et Firefox
 ensemble avaient fait dépasser leurs 90 s à deux tests de WebKit (« Sans mouvement », les deux pages du
 Japon) ; seuls, ils passent en 11 s, contre le site en ligne aussi.
-**Ensemble bloquant : 821 tests, 821 passés, sortie 0** (serveur statique ; 810 sur 810 en T71 sur celui
+Ensemble bloquant d'alors : 821 tests, 821 passés, sortie 0 (serveur statique ; 810 sur 810 en T71 sur celui
 d'Astro), `a11y-axe` compris sur les **54 pages**. Il était de 457 la veille : quatre univers de plus à
 l'accueil, dans deux langues, chacun rejoué dans tous ses états.
 ⚠️ **Vert ici ne veut pas dire vert en ligne.** Au premier envoi, le même ensemble (800 tests alors, 800
@@ -240,7 +244,7 @@ mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la su
 
 ## Lancer la suite, et ce qu'elle couvre
 
-- **`npm run test:e2e`** — 2013 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
+- **`npm run test:e2e`** — 2095 tests, durée non remesurée d'un bloc depuis le 01.12 (~3,1 min
   pour 556 tests ; 4,3 le 05.11 ; 2,7 le 12.10).
   Il construit et sert `dist/` tout seul. Puis `npm run test:report` pour le rapport Allure
   (un fichier HTML autonome dans `allure-report/`). Pour un sous-ensemble :
@@ -256,7 +260,7 @@ mesurés vivent dans **`tests/README.md`** — à lire avant de toucher à la su
   main : débordement horizontal à 375px (avec la précondition de largeur qui ferme le piège de
   mesure de T16 — un test qui ne vérifie que le débordement passerait pour la même mauvaise
   raison), vocabulaire banni sur quatre surfaces, ancres mortes, chaînage `translationSlug`,
-  métadonnées par locale, contrat des articles, invariants 0-JS et 0 requête externe, et
+  métadonnées par locale, contrat des articles, script à sa place et sans paquet, 0 requête externe, et
   depuis T32 les **règles WCAG 2.0/2.1 A et AA d'axe sur les 54 pages**, contrastes compris, et depuis
   T69 sur les accueils **dans chacun de leurs états**, où chaque geste est aussi joué à la souris et au clavier.
   **Pas encore couvert** : le rendu visuel — pour ça, la comparaison `dist/` contre la prod

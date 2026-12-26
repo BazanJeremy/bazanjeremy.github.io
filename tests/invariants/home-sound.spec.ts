@@ -6,8 +6,8 @@
  * build, ni la page, ni un clic : une constante retouchée, deux cordes échangées, et le
  * visiteur entend autre chose que ce que Jérémy a choisi, sans que rien ne le dise.
  *
- * Ce que cette spec NE dit pas : qu'un son est beau, lui seul en juge, ni qu'un geste
- * le joue. Cela, `gate/home-sound` le vérifie en cliquant.
+ * Ce que cette spec NE dit pas : qu'un son est beau, Jérémy seul en juge, ni qu'un
+ * geste le joue, ce que `gate/home-sound` vérifie en cliquant.
  */
 import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';

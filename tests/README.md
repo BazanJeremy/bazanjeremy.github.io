@@ -21,7 +21,7 @@ une décision ; une omission tacite est un trou.
 ```bash
 npm run typecheck     # astro check — bloquant dans le gate, sans build prealable
 npm run test:e2e      # build + preview + toute la suite
-npm run test:gate     # le sous-ensemble bloquant seulement (821 tests au 26.12)
+npm run test:gate     # le sous-ensemble bloquant seulement (855 tests au 26.12)
 npm run test:report   # genere le rapport Allure (un fichier HTML autonome)
 ```
 
@@ -1005,6 +1005,27 @@ Mutations exécutées le 26.12, sur l'article pointé (T73) :
 |---|---|
 | L'ancienne écriture, `:has(a:is(:hover, :focus-visible))`, dans les cinq univers : le site en ligne ce jour-là | `home-content`, « l'article pointé s'affiche », rouge 10 fois sur 10 dans WebKit, vert 10 sur 10 dans Chromium et dans Firefox, qui n'ont pas ce défaut |
 | La même, remise dans une seule règle d'une feuille de `dist/` | `pointed-has` rouge, en nommant la feuille et la règle |
+
+Mutations exécutées le 26.12, sur les bruitages, une par une, dans `src/` avec un build à chaque fois
+(l'écart dans le script de la page, lui, directement dans `dist/`) :
+
+| Mutation | Résultat |
+|---|---|
+| Un `<script>` dans un article, sur les listes de la veille, ou sur l'accueil japonais | `zero-js` rouge, en nommant les pages et le début du script |
+| Le bouton du son posé sur un univers absent de `fixtures/sound.ts`, ou retiré de la guitare | `zero-js` rouge |
+| Une lettre changée, ou une ligne ajoutée, dans le script d'une page guitare | `zero-js` rouge sur cette page seule, en montrant l'écart |
+| Un son changé dans `src/` sans refaire le build | `zero-js` rouge sur les deux pages |
+| Un paquet importé par un bruitage | **le build refuse**, en nommant le paquet ; `zero-js` et `invariants/home-sound` rouges |
+| Un fichier hors de `src/` importé par un bruitage | le build passe, `zero-js` rouge, en nommant le fichier |
+| Une adresse externe appelée au premier geste | `zero-js` rouge, en la nommant ; `zero-external` reste vert, il ne regarde que l'ouverture |
+| Un `onclick` sur le bouton | `zero-js` rouge |
+| Un gain changé, ou la graine d'un souffle | `invariants/home-sound` rouge sur cette piste seule |
+| Deux cordes échangées dans la table, ou une corde un quart de ton trop haut | `invariants/home-sound` rouge deux fois : l'empreinte, et la hauteur mesurée |
+| Un geste de plus, ou de moins, dans la table | `invariants/home-sound` rouge |
+| Un morceau de trois secondes, ou un volume trois fois trop fort | `invariants/home-sound` rouge, avec la durée et la crête |
+| Un attribut interdit posé sur le bouton quand il s'allume | `a11y/axe` rouge, « son allumé » seulement |
+| Le bouton du son sans nom | `a11y/axe` rouge partout sur la guitare |
+| Le bouton allumé presque noir sur noir | **passe** : axe ne tranche rien dans ce menu, voir « Pas encore en place » |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2

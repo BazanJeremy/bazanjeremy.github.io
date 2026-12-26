@@ -4,7 +4,7 @@
  * du code qui les commande.
  */
 import { createHash } from 'node:crypto';
-import type { Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { World } from '../fixtures/pages.ts';
 import type { SoundHome } from '../fixtures/sound.ts';
 import { compiledSounds } from './compiled-sounds.ts';
@@ -95,3 +95,13 @@ export async function listen(page: Page, home: SoundHome): Promise<Heard[]> {
   await page.addInitScript(ear);
   return heard;
 }
+
+export const names = (heard: readonly Heard[]) => heard.map(([name]) => name);
+
+/** La liste est ici, pas dans la page : la relire souvent ne ralentit rien. */
+export const soon = (read: () => unknown, message?: string) =>
+  expect.poll(read, { message, intervals: [20], timeout: 10_000 });
+
+/** Le WebKit de Playwright ne joue aucun son sous Windows. */
+export const needSpeakers = async (page: Page) =>
+  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'ce navigateur ne joue aucun son ici');

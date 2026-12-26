@@ -5,8 +5,7 @@
  *
  * Un site qui fait du bruit sans qu'on le lui demande se ferme aussitôt. Les bruitages sont
  * donc coupés à la première visite, ne suivent que des clics, et se taisent dès qu'on le
- * veut. Rien de tout cela ne se voit : un son de trop, ou un bouton qui ment, ne ferait
- * rougir aucun autre test.
+ * veut. Rien de cela ne se voit : un son de trop ne ferait rougir aucun autre test.
  *
  * Chaque test fait de vrais gestes, et écoute le navigateur (`helpers/heard`). Un silence ne
  * se prouve pas par une attente : un autre geste sonne après lui, et un bruit de trop serait
@@ -18,27 +17,22 @@ import { dict } from '../fixtures/i18n.ts';
 import type { Locale } from '../fixtures/pages.ts';
 import { homesWithSound, type Sound, type SoundHome } from '../fixtures/sound.ts';
 import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
-import { listen, type Heard, type State } from '../helpers/heard.ts';
+import { listen, names, needSpeakers, soon, type State } from '../helpers/heard.ts';
 
 const buttonOf = (page: Page, lang: Locale) =>
   page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
 
-/** Ouvre la page, l'oreille posée, et allume le son. */
-const openWithSound = async (page: Page, home: SoundHome) => {
+/**
+ * La page, l'oreille posée et l'horloge arrêtée. Cette horloge date aussi les gestes : sur une
+ * machine lente, un clic durerait assez pour passer pour un appui tenu. La musique, elle, avance.
+ */
+const openHome = async (page: Page, home: SoundHome) => {
   const heard = await listen(page, home);
+  await page.clock.install();
   await gotoStyled(page, home.path);
-  await buttonOf(page, home.lang).click();
+  await page.clock.pauseAt(Date.now() + 60_000);
   return heard;
 };
-
-/** Le WebKit de Playwright ne joue aucun son sous Windows. */
-const needSpeakers = async (page: Page) =>
-  test.skip(!(await page.evaluate(() => 'AudioContext' in window)), 'ce navigateur ne joue aucun son ici');
-
-const names = (heard: readonly Heard[]) => heard.map(([name]) => name);
-/** Ce qui s'entend est noté dans Node : le relire souvent ne ralentit pas la page. */
-const soon = (read: () => unknown, message?: string) =>
-  expect.poll(read, { message, intervals: [20], timeout: 10_000 });
 
 /** Un geste qui sonne à coup sûr : une case déjà cochée se décoche d'abord, en silence. */
 const ring = async (page: Page, { seen, box, again }: Sound) => {
@@ -52,16 +46,17 @@ test.describe('Le son', () => {
     const [first, second] = sounds;
 
     test(`${path} — à la première visite, tout est muet et rien n'est calculé`, async ({ page }) => {
-      const heard = await listen(page, home);
-      await gotoStyled(page, path);
+      let workers = 0;
+      page.on('worker', () => workers++);
+      const heard = await openHome(page, home);
       const button = buttonOf(page, lang);
       await expect(button).toHaveAttribute('aria-pressed', 'false');
       for (const { seen } of sounds) await page.locator(seen).first().click();
-      expect(page.workers().length, 'des sons se calculent sans avoir été demandés').toBe(0);
+      expect(workers, 'des sons se calculent sans avoir été demandés').toBe(0);
 
       await button.click();
       await expect(button).toHaveAttribute('aria-pressed', 'true');
-      await expect.poll(() => page.workers().length).toBe(1);
+      await soon(() => workers).toBe(1);
       await ring(page, first);
       await soon(() => names(heard)).toEqual([first.name]);
     });
@@ -73,10 +68,10 @@ test.describe('Le son', () => {
         test(`${path} — chaque geste a son bruitage ; refait, il se tait ou resonne (${input})`, async ({ page }) => {
           await needSpeakers(page);
           test.slow(); // une vingtaine de gestes, et chacun attend son bruitage
-          const heard = await listen(page, home);
-          await gotoStyled(page, path);
+          const heard = await openHome(page, home);
+          // Un vrai clic dure : un son parti à l'appui, puis relancé au lâcher, s'entendrait deux fois.
           const act = (seen: Locator, box: Locator) =>
-            input === 'souris' ? seen.click() : input === 'doigt' ? seen.tap() : box.press('Space');
+            input === 'souris' ? seen.click({ delay: 50 }) : input === 'doigt' ? seen.tap() : box.press('Space', { delay: 50 });
           await act(buttonOf(page, lang), buttonOf(page, lang));
 
           const expected: string[] = [];
@@ -106,32 +101,37 @@ test.describe('Le son', () => {
       });
     }
 
-    test(`${path} — un nouveau son coupe le précédent, et le bouton coupe tout`, async ({ page }) => {
-      await needSpeakers(page);
-      const heard = await openWithSound(page, home);
-      await ring(page, first);
-      await soon(() => heard).toEqual([[first.name, 'joue']]);
-      await ring(page, second);
-      await soon(() => heard).toEqual([[first.name, 'coupé'], [second.name, 'joue']]);
-
-      const cut = [[first.name, 'coupé'], [second.name, 'coupé']];
-      await buttonOf(page, lang).click();
-      await soon(() => heard).toEqual(cut);
-      for (const sound of [first, second]) await ring(page, sound);
-      await buttonOf(page, lang).click();
-      await ring(page, first);
-      await soon(() => heard, 'un geste a sonné, bouton coupé').toEqual([...cut, [first.name, 'joue']]);
-    });
+    for (const way of ['par le lecteur', 'lecteur refusé, par Web Audio']) {
+      test(`${path} — un nouveau son coupe le précédent, et le bouton coupe tout (${way})`, async ({ page }) => {
+        await needSpeakers(page);
+        if (way !== 'par le lecteur')
+          await page.addInitScript(() => {
+            HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refusé', 'NotAllowedError'));
+          });
+        const heard = await openHome(page, home);
+        await buttonOf(page, lang).click();
+        await ring(page, first);
+        await soon(() => heard).toEqual([[first.name, 'joue']]);
+        // La voie de secours attend 2,5 s au plus : passées, le son n'est pas parti une seconde fois.
+        await page.clock.runFor(5000);
+        await ring(page, second);
+        await soon(() => heard).toEqual([[first.name, 'coupé'], [second.name, 'joue']]);
+        const cut = [[first.name, 'coupé'], [second.name, 'coupé']];
+        await buttonOf(page, lang).click();
+        await soon(() => heard).toEqual(cut);
+        for (const sound of [first, second]) await ring(page, sound);
+        await buttonOf(page, lang).click();
+        await ring(page, first);
+        await soon(() => heard, 'un geste a sonné, bouton coupé').toEqual([...cut, [first.name, 'fini']]);
+      });
+    }
 
     const song = sounds.find(({ box }) => box === '#play');
-    for (const input of song ? (['souris', 'clavier'] as const) : []) {
+    for (const input of song ? ['souris', 'clavier'] : []) {
       test(`${path} — tenu, le morceau s'arrête au lâcher ; d'un clic, il va à sa fin (${input})`, async ({ page }) => {
         await needSpeakers(page);
-        // L'horloge de la page s'arrête, et date aussi les gestes : c'est le test qui dit combien
-        // dure un appui, pas la lenteur de la machine. La musique, elle, avance vraiment.
-        await page.clock.install();
-        const heard = await openWithSound(page, home);
-        await page.clock.pauseAt(Date.now() + 60_000);
+        const heard = await openHome(page, home);
+        await buttonOf(page, lang).click();
         const { name, seen, box } = song!;
         const mouse = input === 'souris';
         /** Appuie, attend d'entendre le morceau, et le tient encore un peu. */
@@ -158,24 +158,34 @@ test.describe('Le son', () => {
 
         await hold(200);
         await letGo();
-        // Le lecteur a répondu : la voie de secours, qui attend 2,5 s, ne doit plus partir.
-        await page.clock.runFor(5000);
         await soon(() => heard).toEqual([[name, 'coupé'], [name, 'coupé'], [name, 'fini']]);
       });
     }
 
-    test(`${path} — survoler ce qui sonne ne sonne pas`, async ({ page }) => {
-      const heard = await openWithSound(page, home);
-      const labels = page.locator(sounds.map(({ seen }) => seen).join());
+    test(`${path} — survoler, ou faire défiler du doigt, ne sonne pas`, async ({ page, browserName }) => {
+      const heard = await openHome(page, home);
+      await buttonOf(page, lang).click();
+      // Un doigt qui fait défiler la page part souvent de ce qui sonne. Seul Chromium sait l'imiter.
+      if (browserName === 'chromium') {
+        const { x, y, width, height } = (await page.locator(first.seen).boundingBox())!;
+        const at = { x: x + width / 2, y: y + height / 2 };
+        const finger = await page.context().newCDPSession(page);
+        await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+        await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 100 }] });
+        await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await soon(() => page.evaluate(() => scrollY), 'le doigt ne fait pas défiler la page').toBeGreaterThan(0);
+      }
       // `force` : la corde de sol passe sous une autre étiquette tant qu'elle est désaccordée.
-      for (const label of await labels.all()) await label.hover({ force: true });
+      const labels = await page.locator(sounds.map(({ seen }) => seen).join()).all();
+      for (const label of labels) await label.hover({ force: true });
       await ring(page, first);
       await soon(() => names(heard)).toEqual([first.name]);
     });
 
     test(`${path} — allumé ou coupé, le son le reste d'une page à l'autre`, async ({ page }) => {
       test.slow(); // cinq pages, et les sons se recalculent à chacune
-      const heard = await openWithSound(page, home);
+      const heard = await openHome(page, home);
+      await buttonOf(page, lang).click();
       const expected: string[] = [];
       /** Le bouton est allumé, et il dit vrai : un geste sonne. */
       const isOn = async (where: string, there = lang) => {
@@ -211,33 +221,17 @@ test.describe('Le son', () => {
       const errors: string[] = [];
       page.on('pageerror', ({ message }) => errors.push(message));
       await page.addInitScript(() => {
-        const get = () => {
-          throw new DOMException('refusé', 'SecurityError');
-        };
+        const get = () => { throw new DOMException('refusé', 'SecurityError'); };
         Object.defineProperty(window, 'localStorage', { get });
       });
-      const heard = await openWithSound(page, home);
+      const heard = await openHome(page, home);
+      await buttonOf(page, lang).click();
       await expect(buttonOf(page, lang)).toHaveAttribute('aria-pressed', 'true');
       await ring(page, first);
       await soon(() => names(heard)).toEqual([first.name]);
       await buttonOf(page, lang).click();
       await expect(buttonOf(page, lang)).toHaveAttribute('aria-pressed', 'false');
       expect(errors).toEqual([]);
-    });
-
-    test(`${path} — lecteur refusé : le son sort par Web Audio, une seule fois`, async ({ page }) => {
-      await needSpeakers(page);
-      await page.addInitScript(() => {
-        HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refusé', 'NotAllowedError'));
-      });
-      await page.clock.install();
-      const heard = await openWithSound(page, home);
-      await ring(page, first);
-      await soon(() => heard).toEqual([[first.name, 'joue']]);
-      await page.clock.runFor(5000);
-      await ring(page, second);
-      await soon(() => heard).toEqual([[first.name, 'coupé'], [second.name, 'joue']]);
-      await soon(() => heard).toEqual([[first.name, 'coupé'], [second.name, 'fini']]);
     });
 
     test.describe(() => {

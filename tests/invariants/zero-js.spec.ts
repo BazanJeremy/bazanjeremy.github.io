@@ -48,7 +48,7 @@ test.describe('Invariant 0-JS, sauf les bruitages des accueils', () => {
     const noisy = new Set(homesWithSound.map(({ path }) => path));
     const offenders = listHtmlFiles().flatMap((f) => {
       const path = htmlFileToUrlPath(f);
-      const found = readDistText(f).match(/<script\b[\s\S]{0,60}/gi) ?? [];
+      const found = readDistText(f).match(/<script\b[^<]{0,60}/gi) ?? [];
       return found.length === (noisy.has(path) ? 1 : 0) ? [] : [`${path} : ${found.join(' | ') || 'aucune'}`];
     });
     expect(

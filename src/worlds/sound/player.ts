@@ -141,26 +141,26 @@ export function play(gestures: readonly Gesture[]): void {
   };
 
   const find = (box: Element | null) => gestures.findIndex((gesture) => box?.matches(gesture.on));
-  /** The box under the pointer, or the one that has the focus. */
-  const boxOf = ({ target }: Event) =>
-    target instanceof Element ? (target.closest('label')?.control ?? target.closest('input, button')) : null;
+  /** What is under the pointer, or has the focus: a label, or a box. */
+  const spotOf = ({ target }: Event) => (target instanceof Element ? target.closest('label, input, button') : null);
 
-  /** The box being pressed, when its sound did not wait for the click. */
-  let pressed: { box: Element; held?: boolean; since: number } | undefined;
+  /** What is being pressed, when its sound did not wait for the click. */
+  let pressed: { spot: Element; box: Element; held?: boolean; since: number } | undefined;
 
   const press = (event: Event) => {
     pressed = undefined;
-    const box = boxOf(event);
+    const spot = spotOf(event);
+    const box = spot instanceof HTMLLabelElement ? spot.control : spot;
     const { from, held } = gestures[find(box)] ?? {};
-    if (!on || !box || !from) return;
-    pressed = { box, held, since: event.timeStamp };
+    if (!on || !spot || !box || !from) return;
+    pressed = { spot, box, held, since: event.timeStamp };
     if ((box as HTMLInputElement).checked) stop();
     else start(find(box));
   };
   const letGo = (event: Event) => {
     if (!pressed) return;
-    // Let go somewhere else, the gesture is given up: no click follows.
-    const givenUp = boxOf(event) !== pressed.box;
+    // Let go somewhere else, even on another label of the same box, no click follows.
+    const givenUp = spotOf(event) !== pressed.spot;
     if (givenUp || (pressed.held && event.timeStamp - pressed.since > A_CLICK)) stop();
     if (givenUp) pressed = undefined;
   };
