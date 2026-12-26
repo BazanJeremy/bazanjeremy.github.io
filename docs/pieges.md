@@ -172,6 +172,11 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 - **Le cadre du clavier passe par-dessus ce qu'il entoure.** Un `outline` se dessine sous un enfant
   positionné : sur un téléphone, « Jeu vidéo » en deux lignes le cachait en entier. Le bouton le dessine
   donc en `::after`, un trait clair et un trait sombre ; `home-switch` mesure la part qui s'en voit.
+- **Un survol ne prend jamais de place.** Un lien qui s'élargit peut ne plus tenir sur sa ligne : il passe
+  dessous, quitte la souris, rétrécit, revient, et la page tremble sans fin. Vu par la CI le 26.12 sur les
+  adresses du sport, à 1280 px sous Linux ; sous Windows, la page changeait de hauteur vers 700 px et de
+  1580 à 1800 px. Remède : une bande peinte (`box-shadow`), ou un côté qui rend ce que l'autre prend.
+  `home-content` survole chaque lien et compare la place de tous les autres textes.
 - **Une seule étiquette par case pour un lecteur d'écran** : la seconde est en `aria-hidden`. Masquer
   l'étiquette par `display: none` retire aussi le nom de la case.
 - **WebKit** (Playwright) : après une flèche dans un groupe de boutons radio, `:focus-visible` ne
@@ -189,8 +194,16 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 **La mise en page**
 
 - **Regarder chaque univers dans une fenêtre basse** : téléphone couché (844 × 390), zoom à 200 %
-  (640 × 400), portable (1366 × 650). La relecture du 26.12 y a trouvé six de ses quatorze défauts, et
-  aucun test ne couvre ces tailles.
+  (640 × 400), portable (1366 × 650). La relecture du 26.12 y a trouvé six de ses quatorze défauts.
+  Depuis, `home-content` couvre 844 × 390, 740 × 360 et 1366 × 650.
+- **Le même texte est plus large sous Linux, donc dans la CI.** Mesuré le 26.12 sur les étiquettes du sac :
+  7 px exactement par lettre là-bas, 6,6 ici. Celle de l'éventail y touchait le bug à trouver, à 320 px.
+  Laisser de la marge ; `world-xray` élargit les étiquettes d'un demi-pixel par lettre avant de mesurer.
+- **`overflow: hidden` coupe, mais défile encore** : `scrollIntoView` sur un lien du sac faisait glisser
+  l'image de 54 px dans son cadre, et elle y restait. Écrire `overflow: clip`.
+- **Une image bordée change de taille en arrivant** : avant le chargement, son format annoncé compte la
+  bordure, après non. La rangée d'articles du sport grandissait de 1,3 px, vu dans Firefox, qui charge les
+  images plus tard. Remède : `box-sizing: content-box`.
 - **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
   Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
 - Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une
@@ -237,6 +250,7 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
   répondre : pour une transition que WebKit annule en route, ou l'une de celles qui attendent 99 999 s
   exprès. `animation-css` accélère donc un million de fois, et relit la liste à chaque image jusqu'à ce que
   plus rien ne tourne.
+- Le WebKit de Playwright, sous Windows, n'a pas `OffscreenCanvas` : passer par un `<canvas>` ordinaire.
 - `elementFromPoint` rend aussi un élément à opacité 0 : un tampon pas encore posé passait pour couvrir
   un texte. Et WebKit rend un rectangle **par mot** (`Range.getClientRects()`) quand les mots sont espacés.
 - **L'ouverture du sport est longue à dessiner sans carte graphique**, donc en test : environ 2 s de

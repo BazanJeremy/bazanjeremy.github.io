@@ -67,6 +67,9 @@ test.describe('Rayons X', () => {
         for (const door of await doors.all()) await expect(door, 'ouverte avant le passage').toBeHidden();
 
         await act(page.locator('.hold'), page.locator('#scan'));
+        // Sous Linux, chaque lettre occupe un nombre entier de pixels : le même texte y est plus large
+        // qu'ici, jusqu'à un demi-pixel par lettre. Sans cette marge, vert sur un poste et rouge en ligne.
+        await page.addStyleTag({ content: '.find-label { letter-spacing: 0.5px; }' });
         // Du grand écran au plus petit téléphone, debout ou couché : l'image est rognée, les étiquettes serrées.
         for (const [width, height] of [[1280, 800], [1366, 640], [768, 1024], [740, 360], [640, 400], [390, 844], [375, 667], [320, 568]]) {
           await page.setViewportSize({ width, height });

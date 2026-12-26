@@ -18,6 +18,28 @@ import { readLostTexts, SPACED_TEXT } from '../helpers/lost-text.ts';
 /** Le titre écrit le nombre d'outils en lettres : il ne suit pas tout seul. */
 const EIGHT = { fr: /\bhuit\b/i, en: /\beight\b/i } as const;
 
+/** Pour un lien : la place, dans la page, de chaque texte qui n'est ni dedans ni autour. */
+const placesAround = (link: Element) => {
+  const pinned = (el: Element | null): boolean => !!el && (/sticky|fixed/.test(getComputedStyle(el).position) || pinned(el.parentElement));
+  return [...document.querySelectorAll('body :is(a, label, h2, h3, p, li, b, small)')].map((el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return {
+      text: el.textContent?.replace(/\s+/g, ' ').trim().slice(0, 30),
+      around: width > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !link.contains(el) && !el.contains(link) && !pinned(el),
+      box: [left + scrollX, top + scrollY, width, height],
+    };
+  });
+};
+
+/** Un point du lien que rien ne recouvre, une fois amené à l'écran. */
+const aim = (link: Element) => {
+  link.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const { left, top, width, height } = link.getBoundingClientRect();
+  return [0.5, 0.1, 0.9]
+    .map((share) => ({ x: left + width * share, y: top + height / 2 }))
+    .find(({ x, y }) => link.contains(document.elementFromPoint(x, y)));
+};
+
 const clean = (value: string | null | undefined) => value?.replace(/\s+/g, ' ').trim() ?? '';
 const texts = (els: Element[]) => els.map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
 
@@ -151,6 +173,32 @@ test.describe("Contenu de l'accueil", () => {
         }
       }
       expect(lost, lost.join('\n')).toEqual([]);
+    });
+
+    // Un lien qui grandit au survol ne tient plus sur sa ligne : il passe dessous, quitte la souris,
+    // rétrécit, revient, et la page tremble sans fin. Selon la largeur, tout le monde ne le voit pas.
+    test(`${path} — survoler un lien ne pousse rien autour de lui`, async ({ page }) => {
+      test.slow(); // chaque lien et chaque étiquette, à deux tailles d'écran
+      const pushed: string[] = [];
+      let hovered = 0;
+      for (const [width, height] of [[1280, 800], [320, 568]]) {
+        await page.setViewportSize({ width, height });
+        await gotoStyled(page, path);
+        await page.evaluate(() => document.fonts.ready);
+        // Vu depuis une balise qui ne contient rien : tous les textes en sont. `null` : caché au départ.
+        const before = (await page.locator('head').evaluate(placesAround)).map(({ around, box }) => (around ? box : null));
+        for (const link of await page.locator('a, label').all()) {
+          const point = await link.evaluate(aim);
+          if (!point) continue; // caché, ou derrière un autre
+          await page.mouse.move(point.x, point.y);
+          hovered++;
+          const after = await link.evaluate(placesAround);
+          const moved = after.filter(({ around, box }, i) => around && before[i]?.some((side, k) => Math.abs(side - box[k]) > 1));
+          if (moved.length) pushed.push(`${width} px, « ${clean(await link.textContent())} » pousse ${moved.length} textes, dont « ${moved[0].text} »`);
+        }
+      }
+      expect(hovered, 'presque rien n\'a été survolé : le test ne prouve plus rien').toBeGreaterThan(60);
+      expect(pushed, pushed.join('\n')).toEqual([]);
     });
 
     test(`${path} — en couleurs forcées, aucun texte n'est fondu dans son fond`, async ({ page }) => {

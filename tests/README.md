@@ -111,9 +111,9 @@ déterministe et ne dépendre que de nous.
 | `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, sauf sur les quatre variantes de l'accueil, dont la canonique est l'accueil de leur langue, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
 | `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
 | `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. L'accueil montre **tous** les articles, du plus récent au plus ancien, avec une valise à défaut de dessin. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
-| `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène des cinq accueils : les huit outils avec leur description et leur dépôt, le parcours, les chiffres, le matériel, les contacts. (Les titres des quatre familles d'outils ne sont affichés que dans Rayons X et la guitare : c'est voulu, et aucun test ne le dit.) Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : au clavier l'écran suit, les textes restent visibles en couleurs forcées, et rien n'est coupé ni recouvert quand le visiteur espace le texte, ni dans une fenêtre basse (téléphone couché, portable), comparée au grand écran. En français, aucune ligne ne commence par une ponctuation. |
+| `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène des cinq accueils : les huit outils avec leur description et leur dépôt, le parcours, les chiffres, le matériel, les contacts. (Les titres des quatre familles d'outils ne sont affichés que dans Rayons X et la guitare : c'est voulu, et aucun test ne le dit.) Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : au clavier l'écran suit, les textes restent visibles en couleurs forcées, et rien n'est coupé ni recouvert quand le visiteur espace le texte, ni dans une fenêtre basse (téléphone couché, portable), comparée au grand écran. Survoler un lien ou une étiquette ne déplace aucun autre texte, à 1280 et à 320 px. En français, aucune ligne ne commence par une ponctuation. |
 | `gate/home-switch` | P moyenne × I haut | Le bouton d'un univers à l'autre : les cinq noms, en haut et en bas de chaque accueil, le bon marqué en cours, chacun atteint à la souris et au clavier dans la bonne langue, assez grand pour un doigt, écrit en entier dans sa police, et entouré d'un cadre visible au clavier (la part qui change d'au moins 3 pour 1 est mesurée sur l'image). Et le changement de page s'anime dès l'arrivée, sauf pour qui refuse le mouvement (sauté dans Firefox, qui n'anime pas les changements de page). |
-| `gate/world-xray`, `world-guitar`, `world-japan`, `world-sport`, `world-game` | P moyenne × I haut | Les gestes propres à chaque univers, **à la souris et au clavier**, dans les deux langues : ce que le geste montre, ce qu'il ne doit pas bouger, et le retour en arrière. Une spec par univers, sur la même trame. Celle de Rayons X vérifie aussi les notes de chaque outil, et que les objets du sac mènent aux autres univers, à huit tailles d'écran, sans que deux étiquettes se touchent. |
+| `gate/world-xray`, `world-guitar`, `world-japan`, `world-sport`, `world-game` | P moyenne × I haut | Les gestes propres à chaque univers, **à la souris et au clavier**, dans les deux langues : ce que le geste montre, ce qu'il ne doit pas bouger, et le retour en arrière. Une spec par univers, sur la même trame. Celle de Rayons X vérifie aussi les notes de chaque outil, et que les objets du sac mènent aux autres univers, à huit tailles d'écran, sans que deux étiquettes se touchent ni cachent le bug à trouver, même avec le texte plus large de Linux. |
 | `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
 | `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
 | `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
@@ -931,7 +931,7 @@ toute la suite était verte. Chaque test a été écrit et vu rouge avant la cor
 | Noms des outils et textes des deux files invisibles en contraste élevé sous Windows | `home-content`, en couleurs forcées |
 | « Si. » et « Revenir aux deux files » coupés quand le visiteur espace le texte (WCAG 1.4.12) | `home-content` |
 
-Mutations exécutées le 26.12 sur les cinq univers, une par une, presque toutes dans une copie de `dist/` (quarante pannes, quarante vues) :
+Mutations exécutées le 26.12 sur les cinq univers, une par une, presque toutes dans une copie de `dist/` (quarante-trois pannes, quarante-trois vues) :
 
 | Mutation | Résultat |
 |---|---|
@@ -960,6 +960,9 @@ Mutations exécutées le 26.12 sur les cinq univers, une par une, presque toutes
 | Dans une fenêtre basse, le bandeau de fin du jeu sur son titre | `home-content` rouge, en le nommant |
 | La case d'un point de la carte comptée depuis la carte | `world-sport` rouge : la page saute |
 | Le médiator levé caché sous le titre | `world-guitar` rouge |
+| Une adresse du sport qui s'élargit au survol | `home-content` rouge, en nommant ce qu'elle pousse |
+| Le bug du sac remis contre l'étiquette de l'éventail | `world-xray` rouge |
+| Le cadre du sac qui défile en cachette | `home-content` rouge |
 
 Et les défauts **réels** trouvés les 25 et 26.12 en construisant et en relisant ces univers :
 
@@ -977,6 +980,10 @@ Et les défauts **réels** trouvés les 25 et 26.12 en construisant et en relisa
 | Dans une fenêtre basse, deux textes à la même place (sac, carte du sport, nom japonais, fin du jeu) | `home-content`, « dans une fenêtre basse », et `world-xray` pour le sac |
 | Un clic sur la carte du sport faisait sauter la page de 600 px | `world-sport`, « ne déplace pas la page » |
 | Le médiator levé ne se reposait plus à la souris | `world-guitar`, « l'accord se gratte » |
+| Au survol, une adresse du sport s'élargissait, passait à la ligne, revenait, sans fin | la CI, par un clic jamais possible ; depuis, `home-content`, « survoler un lien ne pousse rien » |
+| À 320 px sous Linux, l'étiquette de l'éventail touchait le bug à trouver | la CI ; depuis, `world-xray` le voit partout, en élargissant les étiquettes |
+| L'image du sac glissait de 54 px dans son cadre quand un de ses liens était amené à l'écran | `home-content`, « survoler un lien ne pousse rien » |
+| Dans Firefox, la rangée d'articles du sport grandissait de 1,3 px à l'arrivée des images | le même |
 | À 320 px, FR et EN tombaient sur la toile du Japon ; fenêtre basse, la rosace choisie hors de l'écran | vus en mesurant, dans aucun test |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
