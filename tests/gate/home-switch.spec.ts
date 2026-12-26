@@ -40,19 +40,20 @@ test.describe("Le bouton d'un univers à l'autre", () => {
       }
     });
 
-    test(`${path} — chaque univers s'atteint à la souris et au clavier`, async ({ page }) => {
-      const links = page.getByRole('navigation', { name: copy.switch, exact: true }).getByRole('link');
-      for (const [i, { to }] of wanted.entries()) {
-        for (const act of ['souris', 'clavier']) {
+    // Un test par geste : à eux deux, ils ouvrent vingt pages, trop pour un seul délai.
+    for (const act of ['à la souris', 'au clavier']) {
+      test(`${path} — chaque univers s'atteint ${act}`, async ({ page }) => {
+        const links = page.getByRole('navigation', { name: copy.switch, exact: true }).getByRole('link');
+        for (const [i, { to }] of wanted.entries()) {
           await gotoStyled(page, path);
-          if (act === 'souris') await links.nth(i).click();
+          if (act === 'à la souris') await links.nth(i).click();
           else await links.nth(i).press('Enter');
           await page.waitForURL((url) => url.pathname === to);
           await waitForStyle(page);
-          await expect(links.nth(i), `${to}, à la ${act}`).toHaveAttribute('aria-current', 'page');
+          await expect(links.nth(i), `${to}, ${act}`).toHaveAttribute('aria-current', 'page');
         }
-      }
-    });
+      });
+    }
 
     test(`${path} — chaque nom tient dans son échantillon, sous un doigt`, async ({ page }) => {
       await gotoStyled(page, path);
