@@ -10,20 +10,20 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const copy = t.japan.journey;
 
-/** Behind each stop, a place that matters to Jérémy. */
+/** Behind the stops, the places that matter to Jérémy: the second one has two of them. */
 const places = [
-  { id: 'tokyo', kanji: '東京' },
-  { id: 'osaka', kanji: '大阪' },
-  { id: 'okinawa', kanji: '沖縄' },
-];
+  { id: 'tokyo', kanji: '東京', stop: 0 },
+  { id: 'osaka', kanji: '大阪', stop: 1 },
+  { id: 'nachi', kanji: '那智', stop: 1 },
+  { id: 'okinawa', kanji: '沖縄', stop: 2 },
+].map((place, i) => ({ ...place, name: copy.places[i] }));
 const stops = t.journey.items.map(({ label, text }, i, all) => ({
   id: `stop-${i + 1}`,
   label,
   text,
   before: all[i - 1]?.label,
   after: all[i + 1]?.label,
-  far: copy.places[i],
-  kanji: places[i].kanji,
+  far: places.filter(({ stop }) => stop === i),
 }));
 ---
 
@@ -34,12 +34,12 @@ const stops = t.journey.items.map(({ label, text }, i, all) => ({
   <div class="platform">
     <div class="scenery land" aria-hidden="true">
       <i class="hills"></i>
-      {places.map(({ id }, i) => <i class={`place ${id}`} style={`--k:${i}`} />)}
+      {places.map(({ id, stop }) => <i class={`place ${id}`} style={`--k:${stop}`} />)}
       <i class="wires"></i>
     </div>
     <div class="stops" aria-live="polite">
       {
-        stops.map(({ label, text, before, after, far, kanji }, i) => (
+        stops.map(({ label, text, before, after, far }, i) => (
           <div class="stop" style={`--k:${i}`}>
             <div class="sign">
               <h3>{label}</h3>
@@ -65,7 +65,11 @@ const stops = t.journey.items.map(({ label, text }, i, all) => ({
               </div>
             </div>
             <p class="far">
-              {far} <span lang="ja">{kanji}</span>
+              {far.map(({ name, kanji }) => (
+                <span>
+                  {name} <span lang="ja">{kanji}</span>
+                </span>
+              ))}
             </p>
           </div>
         ))

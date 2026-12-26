@@ -96,18 +96,20 @@ test.describe('Japon', () => {
         await gotoStyled(page, path);
         const sign = page.locator('.stop').filter({ visible: true });
         const labels = journey.items.map(({ label }) => label);
+        const places = ['tokyo', 'osaka', 'nachi', 'okinawa'];
+        /** Les lieux que l'on voit derrière chaque gare : la cascade de Nachi tombe au sud d'Osaka. */
+        const behind = [[0], [1, 2], [3]];
         /** Le panneau affiché, son paysage, et ce qu'il annonce de chaque côté. */
         const expectAt = async (i: number) => {
           await expect(sign.locator('h3')).toHaveText([labels[i]]);
-          await expect(sign).toContainText(japan.journey.places[i]);
+          for (const at of behind[i]) await expect(sign.locator('.far')).toContainText(japan.journey.places[at]);
           await expect(sign).toContainText(labels[i - 1] ?? japan.journey.start);
           await expect(sign).toContainText(labels[i + 1] ?? japan.journey.last);
-          const places = ['tokyo', 'osaka', 'okinawa'];
           const inView = await page.evaluate(
             (ids) => ids.filter((id) => Math.abs(document.querySelector(`.place.${id}`)!.getBoundingClientRect().left) < 2),
             places,
           );
-          expect(inView, 'le paysage ne suit pas le panneau').toEqual([places[i]]);
+          expect(inView, 'le paysage ne suit pas le panneau').toEqual(behind[i].map((at) => places[at]));
         };
         /** Au clavier, une flèche suffit : les gares sont un groupe de boutons radio. */
         const go = (way: 'next' | 'previous', from: number) =>
