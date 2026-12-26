@@ -53,7 +53,9 @@ il y a **six feuilles**, une par univers de l'accueil et celle de la veille, et 
 qu'une. Tailwind ne scanne pas `src/worlds/` : la feuille d'un univers ne bouge que si l'on édite son
 CSS, `base.css` ou `switch.css`, ces deux derniers les déplaçant toutes les cinq. Celle de Rayons X
 était `Home.xN9RKOgD.css` (26 904 octets) jusqu'à T71 : elle a gagné le bouton et les étiquettes du
-sac qui mènent aux autres univers. Celle de la veille n'a pas bougé : `BaseLayout.j7lQl9MQ.css`,
+sac qui mènent aux autres univers. Les cinq ont changé de nom en T76, chacune plaçant elle-même son bouton
+du son sur téléphone : `BCiGgXPn` (Rayons X), `_QRMq6S-` (guitare), `RMenLZEj` (Japon), `Eb_fvH28` (sport) et
+`COCsflY-` (jeu) avant. Celle de la veille n'a pas bougé : `BaseLayout.j7lQl9MQ.css`,
 **14 830 octets**. Elle s'appelait `posts.CpJd8AIa.css` (19 439 octets) jusqu'à T69, où elle a perdu les règles de
 l'ancien accueil. Une seule règle s'est ajoutée, morte, `.contents` (27 octets) : elle vient de
 « Declared contents » dans `en.json`, **isolé** en excluant ce seul fichier du scan.
@@ -131,7 +133,7 @@ npm view svgo@latest dependencies.css-select
 ```
 
 **Ce qui décide de la gravité ici** : aucune dépendance ne tourne chez le visiteur. `dist/` ne contient
-aucun `.js`, et la seule balise `<script>`, sur les accueils qui ont du son (T74), n'est faite que de
+aucun `.js`, et la seule balise `<script>`, sur les accueils, pour le son (T74), n'est faite que de
 fichiers de `src/` : `src/plugins/vite-script-text.mjs` arrête le build si un paquet s'y glisse, et
 `invariants/zero-js` compare le script servi, mot pour mot, à ce que donnent nos sources. Le build, lui,
 a un paquet de plus à surveiller, déjà là : Rolldown, celui de Vite. Il ne traite que nos propres fichiers ;

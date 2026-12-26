@@ -10,11 +10,16 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 26.12 (T74), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **2095 tests, 9 projets**. **Ensemble bloquant : 855 sur 855.**
-Les bruitages de la guitare y ajoutent 34 tests bloquants, et 24 dans chacun des deux autres moteurs.
-Lancé ici d'un bloc : 853 passés, et 2 rouges à cause d'un test encore en brouillon (un doigt simulé hors de l'écran) ;
-corrigé, ses 24 tests repassent. Firefox et WebKit sous Linux (`suite=cross-browser`, 1218 tests, 39 min) : 1194 passés, 21 sautés,
+**État de la suite QA au 26.12 (T76), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+Playwright 1.64.0** : **2405 tests, 9 projets**. **Ensemble bloquant : 985 sur 985.**
+Les bruitages des quatre autres univers y ajoutent 130 tests bloquants, et 90 dans chacun des deux autres moteurs.
+Lancés ici d'un bloc, sur la version finale : 985 passés, sortie 0, en 7,6 min. Un passage d'avant, à huit processus au lieu
+de six, en avait passé 984 : « survoler un lien ne pousse rien autour de lui », sur `/`, avait dépassé ses 90 s. Seul, ce test prend
+8 s, contre le site en ligne aussi : la machine était chargée, cause précise inconnue. Dans Firefox, sous Windows,
+`gate/home-sound` a d'abord donné 113 sur 114 : le premier son finissait avant que le deuxième geste n'arrive. L'oreille des
+tests (`helpers/heard`) fige donc un son dès qu'il joue ; les tests touchés repassent dans les deux navigateurs.
+Avant, en T74 : 2095 tests, 855 bloquants. Lancés ici d'un bloc : 853 passés, et 2 rouges à cause d'un test encore en
+brouillon ; corrigé, il passe. Firefox et WebKit sous Linux (`suite=cross-browser`, 1218 tests, 39 min) : 1194 passés, 21 sautés,
 1 instable déjà connu (plus bas) et **2 échecs, corrigés** : dans Firefox, le son de secours ne s'annonçait jamais « coupé ». Reproduit
 ici à l'identique en privant Firefox de sortie audio : l'horloge de Web Audio y reste à zéro. Ce n'est pas le site ; ces deux tests
 se sautent dans ce cas.
@@ -47,7 +52,7 @@ bien animée, 9 à 11 s après la réponse ; la dernière, rien avant la fin de 
 ou plus, sans animation : au-delà de 4 s environ, un navigateur y renonce (mesuré dans Chromium et WebKit : animé à
 3,5 s, plus à 4,5 s). Sans carte graphique, WebKit compose tout l'écran à chaque image du passage : 2 images par
 seconde en 1280 × 800, 10 en 480 × 400 (sous Windows). Le test se fait donc dans une petite fenêtre, et attend 15 s :
-depuis, dix sur dix du premier coup sous Linux (un passage). Pourquoi Linux est si lent, et la vitesse sur un vrai
+depuis, dix-neuf sur vingt du premier coup sous Linux (deux passages). Pourquoi Linux est si lent, et la vitesse sur un vrai
 Safari : inconnus.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires

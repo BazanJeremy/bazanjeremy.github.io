@@ -150,7 +150,8 @@ sa feuille et ses images. `World.astro`, `Switch.astro`, `base.css`, `switch.css
 les textes viennent d'un seul endroit, donc un article ajouté arrive partout. **Un outil ajouté demande
 aussi ses dessins**, sans quoi la construction échoue : sa rosace (`guitar/rosettes.ts`), son blason
 (`japan/crests.ts`), son image et son point d'impact (`game/Tools.astro`), son image, ses notes et leurs
-places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
+places (`xray/Tools.astro`, `xray/notes.ts`). **Et un bruitage** dans le sport et le jeu, qui en ont un par
+outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
 
 **À savoir avant d'y toucher.** Tout ce qui suit a été mesuré ou vu dans un navigateur.
 
@@ -276,14 +277,20 @@ places (`xray/Tools.astro`, `xray/notes.ts`). Le sport ne demande rien.
 
 ## Son des univers
 
-**Où c'est** (T74). `src/worlds/sound/` est commun : `synth.ts` (de quoi calculer un son), `player.ts` (le
-lecteur et le bouton), `Sound.astro` et `sound.css` (l'aspect du bouton). Un univers qui a du son porte un
-`sound.ts` : ses sons, puis sa table « case → son ». Tout est calculé chez le visiteur : ni fichier audio, ni
-requête, ni licence. La guitare a dix sons, dans une page qui passe de 16,4 à 20,1 Ko compressés.
+**Où c'est** (T74, T76). `src/worlds/sound/` est commun : `synth.ts` (de quoi calculer un son), `player.ts` (le
+lecteur et le bouton), `Sound.astro` et `sound.css` (l'aspect du bouton). Chaque univers porte un `sound.ts` :
+ses sons, puis sa table « case → son ». Tout est calculé chez le visiteur : ni fichier audio, ni requête, ni
+licence. Quarante sons en tout, pour 3 à 5 Ko compressés de plus par page.
 
-**Donner du son à un univers** : écrire son `sound.ts` ; l'importer dans son composant avec `?text` et poser
-`<Sound slot="sound" … />`, comme `Guitar.astro` ; ajouter sa liste à `tests/fixtures/sound.ts`, que toutes les
-specs du son parcourent ; regarder le bouton à 320 px, où il pend sous le menu, sur un fond écrit pour la guitare.
+**Donner un bruitage à un geste ou à un outil** : l'ajouter à la table du `sound.ts` de son univers, puis à
+`tests/fixtures/sound.ts`, que toutes les specs du son parcourent. Le sport et le jeu en ont un par outil :
+`strikes` et `weapons`.
+
+**Où va le bouton.** Sur un ordinateur, dans la ligne du menu. Un téléphone n'a plus de place sur cette ligne : la
+feuille de chaque univers dit où il pend, sous les langues (guitare, Japon, jeu) ou à gauche sous la barre (sport).
+Aux Rayons X, la barre suit la page, et un bouton pendu cacherait les titres : l'icône y reste seule, son mot gardé
+pour les lecteurs d'écran. Sous 360 px, ce menu passe à 11 px, sinon ses mots se touchent en anglais. Changé, le
+bouton se regarde à 320, 375, 390, 768 et 1280 px, en 844 × 390 et en contraste élevé.
 
 **Pourquoi le script est écrit dans la page.** Un `<script>` ordinaire d'Astro met trois fichiers `.js` dans
 `dist/` dès que deux univers ont du son (mesuré le 26.12), et l'argument donné aux alertes de sécurité tombe
@@ -302,16 +309,23 @@ specs du son parcourent ; regarder le bouton à 320 px, où il pend sous le menu
   inconnue ; avec un WAV dans un lecteur, il entend. Web Audio ne sert que si le lecteur refuse.
 - **Écouter le `click` de la case, et lui seul.** Souris, doigt, barre d'espace et flèches y finissent tous.
   Celui de l'étiquette arrive juste avant : compter les deux doublerait chaque son.
-- **La clé et le morceau sonnent dès l'appui**, parce que la page bouge pendant qu'on tient. À la souris et à la
-  barre d'espace seulement : un doigt posé va peut-être faire défiler, son bruit attend le clic. Lâché avant
-  300 ms, c'était un clic, et le morceau va au bout ; après, il s'arrête.
-- **Rien ne se calcule tant que le bouton est coupé.** Allumé, les dix sons sont prêts en 0,4 à 0,6 s, à côté de
-  la page (mesuré sur cet ordinateur ; sur un téléphone, inconnu). Un son demandé trop tôt se calcule au geste.
+- **Dès l'appui, ou au clic ?** Dès l'appui quand la page bouge pendant qu'on tient (la clé et le morceau de la
+  guitare, le tapis du scanner, la toile qu'on plonge, l'élan du sport, le feu) ; au clic quand c'est le bruit du
+  résultat. L'appui ne compte qu'à la souris et à la barre d'espace : un doigt posé va peut-être faire défiler, son
+  bruit attend le clic. Le morceau, lâché avant 300 ms, c'était un clic : il va au bout ; après, il s'arrête.
+- **Un bouton radio ne se comporte pas comme une case.** Déjà choisi, il sonne encore à la souris, et se tait à la
+  barre d'espace. Au clavier, une flèche choisit le suivant, et c'est lui qui sonne.
+- **Rien ne se calcule tant que le bouton est coupé.** Allumé, tous les sons sont prêts à côté de la page en 0,4 à
+  0,6 s pour la guitare, en moins de 0,15 s ailleurs (mesuré sur cet ordinateur, dans Chromium et Firefox ; sur un
+  téléphone, inconnu). Un son demandé trop tôt se calcule au geste.
 - **En quittant la page, le son est coupé** : gardée en mémoire par le navigateur, elle pourrait en jouer la fin au
   retour. Déduit de la norme, jamais mesuré : pilotés, ni Chromium ni Firefox ne gardent la page.
 - **Écouter pour de vrai** : le WebKit de Playwright sous Windows ne joue rien, et `page.evaluate` compte comme un
-  geste du visiteur. Le 26.12, chaque geste a été relevé à la sortie de Windows, dans Chromium et Firefox, un
-  navigateur à la fois : deux ensemble donnent de faux « muet ».
+  geste du visiteur. Le 26.12, chaque geste des cinq univers a été relevé à la sortie de Windows, dans Chromium et
+  Firefox, un navigateur à la fois : deux ensemble donnent de faux « muet ».
+- **Les tests se font en silence.** Playwright rend Chromium muet, pas Firefox : `playwright.config.ts` lui met le
+  volume à zéro, sinon la pièce entend chaque bruitage. Pour mesurer la sortie de Windows, lancer le navigateur
+  soi-même, sans ces deux réglages.
 
 ## Feuille de style et DOMContentLoaded
 

@@ -295,6 +295,16 @@ main > * {
 .foot [aria-current] {
   color: var(--amber);
 }
+/* On a phone, the sound button hangs right below the two languages. Its dark back fades
+   out before the letters of the drawing. */
+@media (max-width: 600px) {
+  .menu .sound {
+    position: absolute;
+    top: calc(100% - 4px);
+    right: 10px;
+    background: linear-gradient(#140705d9 34px, #14070500);
+  }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Opening: a neck, and a string out of tune                                  */

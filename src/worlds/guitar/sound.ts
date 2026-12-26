@@ -10,6 +10,7 @@ import {
   breath,
   chance,
   decay,
+  drive,
   fadeOut,
   normalize,
   replay,
@@ -22,7 +23,7 @@ import {
   type Samples,
 } from '../sound/synth';
 
-const { PI, exp, min, pow, round, sin, sqrt, tanh } = Math;
+const { PI, exp, min, pow, round, sin, sqrt } = Math;
 
 /** The strings from the top of the drawing, the thinnest first, and how loud each one is. */
 const strings = [329.63, 246.94, 196, 146.83, 110, 82.41];
@@ -104,7 +105,7 @@ function rapping(): Samples {
   const wood = knock.map(([f, strength, seconds]): Mode => [f, strength * (f > 350 ? 2.1 : 1), seconds]);
   add(sound, normalize(strike(0.32, wood, 3200)));
   add(sound, breath(0.03, 31, 1100, 0.5, decay(0.001, 0.02)), 0, 0.5);
-  normalize(sound).forEach((v, i) => (sound[i] = tanh(2.8 * v) / tanh(2.8)));
+  drive(sound, 2.8);
   for (const f of [...strings].reverse()) add(sound, pluck(f, { ring: 1.6, finger: false }), 0.01, 0.03);
   return fadeOut(sound, 0.35);
 }
