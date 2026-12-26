@@ -99,12 +99,24 @@
     inset -4px 0 var(--frame),
     inset 0 4px var(--frame);
 }
-.worlds a:focus-visible,
-.worlds.low a[aria-current]:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: -3px;
-  box-shadow: inset 0 0 0 6px #0d1117;
+/* The ring is over the name, which can be as large as its swatch. */
+.worlds a:focus-visible {
+  outline: none;
   z-index: 4;
+}
+.worlds a:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 3px solid #fff;
+  outline: 3px solid #0d1117;
+  outline-offset: -6px;
+}
+/* The current one has a light frame already: there, the dark line is outside. */
+.worlds a[aria-current]:focus-visible::after {
+  border-color: #0d1117;
+  outline-color: #fff;
 }
 @media (hover: hover) {
   .worlds a:not([aria-current]):hover {

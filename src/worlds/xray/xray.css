@@ -308,6 +308,9 @@ h2 {
   pointer-events: auto;
   text-decoration: none;
 }
+.finds a:focus-visible {
+  box-shadow: 0 0 0 3px #fff;
+}
 .finds a::before {
   content: "";
   position: absolute;

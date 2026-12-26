@@ -1653,6 +1653,10 @@ main > * {
   .menu ul {
     gap: 0 9px;
   }
+  /* It ends before the raised pick. */
+  .state .after {
+    font-size: 29px;
+  }
 }
 
 /* High contrast: the drawings to act on stay, and the tall titles, which come with a

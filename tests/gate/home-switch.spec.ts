@@ -16,6 +16,33 @@ import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
 /** Un doigt a besoin de place : la taille que WCAG 2.5.5 demande au niveau AAA. */
 const FINGER = 44;
 
+/** Entre deux images, la part du bord, sur six pixels, qui change d'au moins 3 pour 1 (WCAG 2.4.13). */
+const changedRing = async (pngs: string[]) => {
+  const [before, after] = await Promise.all(
+    pngs.map(async (png) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return context.getImageData(0, 0, image.width, image.height);
+    }),
+  );
+  const light = ({ data }: ImageData, i: number) =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, weight, k) => {
+      const c = data[i + k] / 255;
+      return sum + weight * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0.05);
+  let ring = 0;
+  let changed = 0;
+  for (let y = 0; y < before.height; y++)
+    for (let x = 0; x < before.width; x++) {
+      if (Math.min(x, y, before.width - 1 - x, before.height - 1 - y) >= 6) continue;
+      const [a, b] = [before, after].map((image) => light(image, 4 * (y * image.width + x)));
+      ring++;
+      if (Math.max(a, b) / Math.min(a, b) >= 3) changed++;
+    }
+  return changed / ring;
+};
+
 test.describe("Le bouton d'un univers à l'autre", () => {
   for (const { path, lang, world } of homes) {
     const copy = dict[lang].worlds;
@@ -77,6 +104,21 @@ test.describe("Le bouton d'un univers à l'autre", () => {
         await page.getByRole('navigation', { name: copy.switch, exact: true }).getByRole('link', { name: copy.names[world], exact: true }).click();
         await page.waitForURL(({ pathname }) => pathname === path, { waitUntil: 'commit' });
         await expect(page.locator('html'), reducedMotion).toHaveAttribute('data-passage', passage);
+      }
+    });
+
+    // Un nom en deux lignes remplit son échantillon, sur un petit écran : il cachait le cadre.
+    test(`${path} — le cadre du clavier se voit autour de chaque nom`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 640 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await gotoStyled(page, path);
+      for (const link of await page.locator('.worlds:not(.low) a, .worlds.low a[aria-current]').all()) {
+        await link.focus();
+        const focused = await link.screenshot();
+        await link.blur();
+        const share = await page.evaluate(changedRing, [focused, await link.screenshot()].map((png) => png.toString('base64')));
+        // Un trait clair et un trait sombre : l'un des deux au moins tranche sur le dessin.
+        expect(share, `part visible du cadre sur « ${await link.innerText()} »`).toBeGreaterThan(1 / 3);
       }
     });
 

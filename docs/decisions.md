@@ -14,11 +14,12 @@ Un point ouvert existe à deux endroits : une ou deux lignes dans `CLAUDE.md`, l
 ici. **Le fermer, c'est le retirer des deux** et descendre son texte sous « Tranchés ».
 
 **Point ouvert au 25.12 (source : ligne T69 du journal), décision de Jérémy** : **aucun test ne
-surveille le contraste des textes de l'accueil qu'axe refuse de trancher** — 34 à 46 selon l'état,
-posés sur des images, des dégradés ou des formes qui se chevauchent. `a11y/axe` borne cette
-indécision (sections et motifs déclarés) et l'affiche, sans la lever. Mesurés une fois à la main le
-25.12, sur les pixels affichés : tous passent AA, à **un pixel** près d'un titre anglais (méthode
-et limites dans `tests/README.md`). Un changement de couleur ou d'image pourrait donc casser un contraste sans
+surveille le contraste des textes des accueils qu'axe refuse de trancher** — 17 à 102 selon l'univers et
+l'état (26.12), posés sur des images, des dégradés ou des formes qui se chevauchent. `a11y/axe` borne
+cette indécision (sections et motifs déclarés) et l'affiche, sans la lever. Mesurés à la main, sur les
+pixels affichés, le 25.12 pour Rayons X puis le 26.12 pour les dix pages, dans tous leurs états, à 1440 et
+390 px : tous passent AA, à **un pixel** près d'un titre anglais de Rayons X et de trois textes du jeu
+(méthode et limites dans `tests/README.md`). Un changement de couleur ou d'image pourrait donc casser un contraste sans
 rien faire rougir. Le surveiller demanderait le vérificateur maison rejeté par `tests/README.md`.
 **Arbitrage de Jérémy, rien à changer sans lui.** (Il remplace le point du 10.10 sur 10 nœuds de
 l'ancien accueil, qui n'existe plus.)

@@ -138,18 +138,22 @@ test.describe('Animations — les octets servis', () => {
 const readFinalLook = (page: Page) =>
   page.evaluate(async () => {
     const scrolled = new Set<Element | null>();
-    const ended: Promise<unknown>[] = [];
-    for (const animation of document.getAnimations()) {
-      const { effect } = animation;
-      if (animation.timeline !== document.timeline) scrolled.add((effect as KeyframeEffect).target);
-      else if (effect?.getComputedTiming().endTime !== Infinity) {
-        // Accélérée, et non coupée par `finish()` : WebKit garde alors parfois l'opacité
-        // du moment, pour toujours (mesuré le 26.12). Personne d'autre ne l'appelle.
-        animation.playbackRate = 1000;
-        ended.push(animation.finished.catch(() => undefined));
-      }
+    for (const { effect, timeline } of document.getAnimations())
+      if (timeline !== document.timeline) scrolled.add((effect as KeyframeEffect).target);
+    // La liste est relue à chaque image : une transition peut en annuler une autre, ou en
+    // lancer une. Celles qui bouclent sans fin sont laissées à leur rythme.
+    const running = () =>
+      document.getAnimations().filter(
+        ({ effect, timeline, playState }) =>
+          timeline === document.timeline && playState === 'running' && effect?.getComputedTiming().endTime !== Infinity,
+      );
+    while (running().length) {
+      // Accélérées, et non coupées par `finish()` : WebKit garde alors parfois l'opacité du
+      // moment, pour toujours (mesuré le 26.12). Un million de fois : une transition qui
+      // attend 99 999 s, pour ne jamais revenir en arrière, finit elle aussi tout de suite.
+      for (const animation of running()) animation.playbackRate = 1e6;
+      await new Promise(requestAnimationFrame);
     }
-    await Promise.all(ended);
     // Le chronomètre du sport compte la durée d'un mouvement : sans lui, rien à afficher.
     return [...document.querySelectorAll('main :not(.seconds)')].map((el) => {
       const name = `<${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}">`;
