@@ -1,9 +1,9 @@
 ---
-/** An article, in the "video game" world. */
+/** An article, in the "video game" world: a page of the grimoire, and a way down into the dungeon. */
 import './game.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
-import About from '../About.astro';
+import Facts from '../Facts.astro';
 import { blogPath } from '../addresses';
 import type { ArticlePage } from '../articles';
 import { withArrow } from '../content';
@@ -13,7 +13,7 @@ import Posts from './Posts.astro';
 
 type Props = ArticlePage;
 
-const { lang, meta, article, newer, older } = Astro.props;
+const { lang, meta, article, around } = Astro.props;
 const { blog } = useTranslations(lang);
 const { alt, body } = readProse(await Astro.slots.render('default'), 'game', lang);
 const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
@@ -21,31 +21,30 @@ const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
 
 <World lang={lang} world="game" fonts={fonts} meta={meta}>
   <article class="article">
-    <header class="leaf-head">
+    <div class="rail" aria-hidden="true">
+      <i class="well"><i class="halo" /></i><i class="rungs" /><i class="climber" />
+    </div>
+    <div class="leaf">
       <a class="back" href={blogPath('game', lang)} set:html={withArrow(blog.back)} />
+      <img class="drawing" src={`/jeu-video/${article.drawing}.webp`} alt={alt} width="216" height="79" />
       <h1>{article.title}</h1>
-      <About lang={lang} article={article} />
-    </header>
-    <img class="drawing" src={`/jeu-video/${article.drawing}.webp`} alt={alt} width="216" height="79" />
-    <div class="prose" set:html={body} />
-    <nav class="around" aria-label={blog.pages}>
-      {
-        newer && (
-          <a href={newer.href} rel="prev">
-            <small set:html={withArrow(blog.newer)} />{' '}
-            <b>{newer.title}</b>
-          </a>
-        )
-      }
-      {
-        older && (
-          <a href={older.href} rel="next">
-            <small set:html={withArrow(blog.older)} />{' '}
-            <b>{older.title}</b>
-          </a>
-        )
-      }
-    </nav>
+      <Facts lang={lang} article={article} />
+      <div class="prose" set:html={body} />
+    </div>
+    <div class="hearth">
+      <i class="blaze" aria-hidden="true" /><i class="campfire" aria-hidden="true" />
+      <nav class="around window" aria-label={blog.pages}>
+        {
+          around.map(({ href, rel, label, title, drawing }) => (
+            <a href={href} rel={rel}>
+              <img src={`/jeu-video/${drawing}.card.webp`} alt="" width="80" height="29" loading="lazy" />
+              <small set:html={withArrow(label)} />{' '}
+              <b>{title}</b>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </article>
   <Posts lang={lang} except={article.slug} />
 </World>

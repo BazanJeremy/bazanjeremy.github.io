@@ -1,14 +1,374 @@
 /* -------------------------------------------------------------------------- */
 /* Articles and lists, "video game" world: loaded after `game.css`.           */
 /* -------------------------------------------------------------------------- */
-.prose .table-scroll {
-  overflow-x: auto;
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url("/fonts/alegreya-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 800; font-display: swap; src: url("/fonts/alegreya-sans-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); }
+
+.reading {
+  --menu: 60px;
+  --rubric: #7a1217;
+  --read: "Alegreya Sans", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --i-wall: url("./images/blog/wall.webp");
+  --i-ladder: url("./images/blog/ladder.webp");
+  --i-wall-phone: url("./images/blog/wall-phone.webp");
+  --i-ladder-phone: url("./images/blog/ladder-phone.webp");
+  --i-rim: url("./images/blog/rim.webp");
+  --i-paving: url("./images/blog/paving.webp");
+  --i-rock: url("./images/blog/rock.webp");
+  --i-buried: url("./images/blog/buried.webp");
+  --i-lamp: url("./images/blog/lamp.webp");
+  --i-gleam: url("./images/blog/gleam.webp");
+  --i-blaze: url("./images/blog/blaze.webp");
+  --i-lamp-phone: url("./images/blog/lamp-phone.webp");
+  --i-aura: url("./images/blog/aura.webp");
+  --i-climber: url("./images/blog/climber.webp");
+  --i-climber-phone: url("./images/blog/climber-phone.webp");
+  --i-torch: url("./images/blog/torch.webp");
+  --i-torch-phone: url("./images/blog/torch-phone.webp");
+  --i-logs: url("./images/blog/logs.webp");
+  --i-binding: url("./images/blog/binding.webp");
+  --i-book: url("./images/blog/book.webp");
+  --i-book-dim: url("./images/blog/book-dim.webp");
+  --i-fold: url("./images/blog/fold.webp");
+  --i-bricks: url("./images/blog/bricks.webp");
+  --i-diaper: url("./images/blog/diaper.webp");
+  --i-gem: url("./images/blog/gem.webp");
+  --i-fleuron: url("./images/blog/fleuron.webp");
+  --i-stipple: url("./images/blog/stipple.webp");
+  --i-fade: url("./images/blog/fade.webp");
+  --i-out: url("./images/blog/out.webp");
+  --i-flames: url("./images/torch.webp");
+  --i-arrow: url("./images/cursor.webp");
 }
-/* The home page has another `.name`, laid on its drawing. */
-.reading .menu .name {
-  position: static;
-  translate: none;
-  width: auto;
-  height: auto;
-  margin: 0 auto 0 0;
+.reading .menu {
+  position: relative;
+  top: 0;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0 28px;
+  min-height: var(--menu);
+  padding: 8px var(--side);
+  background: var(--night);
+  box-shadow: 0 4px var(--stone), 0 8px var(--night);
 }
+.reading .menu .name { position: static; width: auto; height: auto; margin: 0 auto 0 0; padding: 0; font: 400 48px/44px var(--gothic); white-space: nowrap; }
+
+/* An article -------------------------------------------------------------- */
+.article {
+  --shaft: calc(60 * var(--px));
+  --sky: calc(85 * var(--px));
+  /* The middle of the well, from the edge of the page: the torches hang there. */
+  --mid: calc(50% - 129 * var(--px));
+  /* The traveller always holds a rung: this place falls right on the grid of the ladder. */
+  --rail-top: calc(var(--band) + var(--menu) + var(--sky) - 28 * var(--px));
+  --at: calc(50vh - 29 * var(--px));
+  --cycle: 20;
+  --frames: 10;
+  /* The torch: its height, so that the plate is level with the first line of the title, and the size of the number. */
+  --hook: -25;
+  --digit: 45px;
+  display: grid;
+  grid-template-columns: var(--shaft) minmax(0, calc(248 * var(--px)));
+  column-gap: calc(10 * var(--px));
+  justify-content: center;
+  color: var(--night);
+  /* Above the paving, the night of the home page; below, the rock and what it keeps. The sky is the border. */
+  --night-at: calc(50% - 135 * var(--px)) calc(-15 * var(--px));
+  --tree-at: calc(50% + 86 * var(--px)) calc(-15 * var(--px));
+  --night-size: calc(256 * var(--px)) auto;
+  overflow: visible;
+  overflow-x: clip;
+  border-top: var(--sky) solid #0000;
+  background:
+    var(--i-paving) 50% 0 / calc(48 * var(--px)) auto repeat-x padding-box,
+    var(--i-buried) calc(50% - 169 * var(--px)) calc(48 * var(--px)) / calc(28 * var(--px)) auto repeat-y padding-box,
+    var(--i-buried) calc(50% + 169 * var(--px)) calc(-106 * var(--px)) / calc(28 * var(--px)) auto repeat-y padding-box,
+    var(--i-rock) 50% 0 / calc(128 * var(--px)) auto repeat padding-box,
+    url("./images/night-6.webp") var(--night-at) / var(--night-size) no-repeat border-box,
+    url("./images/night-6.webp") var(--tree-at) / var(--night-size) repeat-x border-box;
+  image-rendering: pixelated;
+}
+@supports (top: round(down, 2px, 1px)) {
+  .article { --at: calc(round(down, 50vh - 29 * var(--px) - var(--rail-top), var(--cycle) / 2 * var(--px)) + var(--rail-top) - 2 * var(--px)); }
+}
+.article i { display: block; image-rendering: pixelated; }
+/* The well: bricks, a ladder, and the traveller that the scroll takes down. The light stays in the well.
+   The traveller goes in front of the glow of the torches, which would erase the outline, and behind their
+   number, which stays whole; on a phone, where everything fits in 30px, in front of everything. */
+.rail { position: relative; grid-area: 1 / 1; display: grid; grid-template-rows: minmax(0, 1fr); align-items: start; margin: calc(-28 * var(--px)) 0 calc(-56 * var(--px)); }
+.well { position: absolute; inset: calc(28 * var(--px)) 0 calc(66 * var(--px)); overflow: clip; background: var(--i-wall) 0 0 / 100% auto; }
+.rungs::before { content: ""; position: absolute; z-index: -1; left: calc(-22 * var(--px)); top: calc(7 * var(--px)); width: calc(68 * var(--px)); height: calc(13 * var(--px)); background: var(--i-rim) 0 0 / 100% 100%; }
+.rungs { position: absolute; inset: calc(8 * var(--px)) auto 0 calc(18 * var(--px)); width: calc(26 * var(--px)); background: var(--i-ladder) 0 0 / 100% auto; }
+.halo,
+.climber { position: sticky; z-index: 1; }
+.halo { top: calc(var(--at) - 19 * var(--px)); height: calc(96 * var(--px)); margin: calc(-39 * var(--px)) 0 calc(-90 * var(--px)); background: var(--i-lamp) 0 0 / 100% 100%; mix-blend-mode: color-dodge; }
+.climber { top: var(--at); z-index: 2; grid-area: 1 / 1; justify-self: center; width: calc(40 * var(--px)); height: calc(58 * var(--px)); margin: calc(8 * var(--px)) 0 calc(-5 * var(--px)); background: var(--i-climber) 0 0 / calc(var(--frames) * 100%) 100%; --to: calc(-400 * var(--px)); }
+
+/* The page of the grimoire. */
+.leaf {
+  grid-area: 1 / 2;
+  margin-top: calc(11 * var(--px) - var(--sky));
+  padding: calc(6 * var(--px)) calc(10 * var(--px)) calc(16 * var(--px));
+  border: calc(14 * var(--px)) solid #0000;
+  border-image: var(--i-binding) 28 / calc(28 * var(--px)) repeat;
+  background: var(--bone);
+  box-shadow: calc(2 * var(--px)) calc(3 * var(--px)) var(--night);
+  font: 500 23px/1.6 var(--read);
+}
+.leaf a { color: var(--rubric); }
+.leaf :focus-visible { outline-color: var(--rubric); }
+.back { position: relative; display: inline-block; margin-left: calc(4 * var(--px)); padding-left: 34px; font: 400 30px/44px var(--console); }
+.back::before { content: ""; position: absolute; left: 0; top: 10px; width: 24px; height: 24px; background: var(--i-arrow) 0 0 / 100% 100%; scale: -1 1; }
+.back:hover, .linkedin:hover { text-decoration: underline 4px var(--flame); text-underline-offset: 4px; }
+.drawing { width: calc(216 * var(--px)); max-width: none; height: calc(79 * var(--px)); margin: 0 calc(50% - 108 * var(--px)); }
+.leaf h1 { margin: 26px 0 14px; font: 400 75px/66px var(--console); text-align: center; text-wrap: balance; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; font: 400 25px/28px var(--text); }
+.facts a { display: inline-flex; align-items: center; min-height: 44px; }
+:is(.back, .linkedin, .around small, .folios a) i { display: none; }
+.leaf .tag { padding: 0 16px; background: var(--night); color: var(--flame); font: 400 30px/36px var(--console); }
+.leaf .tag:hover { background: var(--rubric); color: var(--bone); }
+.linkedin::after { content: ""; width: 14px; height: 14px; margin-left: 10px; background: currentColor; mask: var(--i-out) 0 0 / 100% 100%; }
+
+/* The text. */
+.prose { max-width: 26em; margin: 40px auto 0; overflow-wrap: break-word; counter-reset: part; }
+.prose > * + * { margin-top: 1em; }
+.prose h2 { counter-increment: part; margin-top: 1.7em; font: 400 45px/42px var(--console); color: var(--rubric); text-wrap: balance; scroll-margin-top: max(110px, 28 * var(--px)); }
+.prose :is(p, li) { text-wrap: pretty; }
+.prose h3 { margin-top: 1.5em; font: 400 30px/32px var(--console); }
+.prose strong { font-weight: 800; }
+.prose em { font-style: normal; color: var(--rubric); }
+.prose a { text-decoration: underline 3px var(--ember); text-underline-offset: 4px; }
+.prose a:hover { background: var(--flame); color: var(--night); }
+/* The illuminated initial. Its line is as high as a capital letter: the frame is the same in Firefox,
+   which measures it on the letter, and the tail of a J fits in it. Only a paragraph can sit beside it. */
+.prose > :not(p) { clear: both; }
+.prose > p:first-of-type::first-letter { float: left; margin: 8px 20px 8px 6px; padding: 20px 14px; background: var(--i-diaper) 0 0 / 36px 36px; box-shadow: 0 0 0 3px var(--bone), 0 0 0 6px var(--rubric); color: var(--bone); font: 400 144px/84px var(--gothic); text-shadow: 3px 3px var(--night), -3px 3px var(--night), 3px -3px var(--night), -3px -3px var(--night); }
+.prose ul > li { position: relative; padding-left: 30px; }
+.prose li + li { margin-top: 0.5em; }
+.prose ul > li::before { content: ""; position: absolute; left: 2px; top: 0.5em; width: 14px; height: 14px; background: var(--i-gem) 0 0 / 100% 100%; }
+.prose ol { padding-left: 1.5em; list-style: decimal; }
+.prose ol > li::marker { font: 400 30px/1 var(--console); color: var(--rubric); }
+.prose hr { height: 27px; margin-block: 2em; border: 0; background: var(--i-fleuron) 50% 50% / 69px 27px no-repeat, linear-gradient(var(--bone), var(--bone)) 50% 50% / 93px 100% no-repeat, var(--i-stipple) 50% 50% / 12px 6px repeat-x; }
+.prose :not(pre) > code { padding: 0.08em 0.35em; background: #0d0a1217; font: 0.82em/1.4 var(--mono); }
+.prose pre { overflow: auto; max-height: 70vh; margin-inline: 8px; padding: 20px; background: var(--night) !important; font: 14px/1.6 var(--mono); }
+.prose pre code { font: inherit; }
+.prose pre[data-language="text"] { white-space: pre-wrap; }
+.prose :is(pre, summary, blockquote) { box-shadow: 0 -4px var(--night), 0 4px var(--night), -4px 0 var(--night), 4px 0 var(--night), 0 0 0 8px var(--stone); }
+.prose summary { position: relative; margin: 8px; padding: 6px 16px 6px 52px; background: var(--night); color: var(--bone); font: 400 30px/36px var(--console); cursor: pointer; list-style: none; }
+.prose summary::-webkit-details-marker { display: none; }
+.prose summary::before { content: ""; position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; background: var(--i-arrow) 0 0 / 100% 100%; }
+.prose [open] > summary::before { rotate: 90deg; }
+.prose summary:hover { color: var(--flame); }
+.prose details > pre { margin-top: 24px; }
+.prose blockquote { margin: 1.6em 8px; padding: 18px 22px; background: var(--night); color: var(--bone); }
+.prose blockquote :is(a, strong, em) { color: var(--flame); }
+.prose blockquote a:hover { color: var(--night); }
+/* The box around a table is what scrolls, and the keyboard reaches it. */
+.prose .table-scroll { overflow-x: auto; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.87em; line-height: 1.45; }
+.prose :is(th, td) { padding: 9px 18px 9px 0; border-bottom: 3px solid var(--stone); text-align: left; vertical-align: top; }
+.prose th { border-color: var(--rubric); font: 400 25px/28px var(--text); color: var(--rubric); }
+
+/* Each part starts under a torch, with its number. */
+.prose h2::before,
+.prose h2::after { position: absolute; left: var(--mid); image-rendering: pixelated; pointer-events: none; }
+.prose h2::before {
+  content: counter(part);
+  content: counter(part) / "";
+  z-index: 3;
+  translate: calc(16 * var(--px)) calc(var(--hook) * var(--px));
+  display: grid;
+  place-items: center;
+  width: calc(13 * var(--px));
+  height: calc(37 * var(--px));
+  padding-top: calc(24 * var(--px));
+  border-image: var(--i-torch) 0 39 0 0 fill / 0 / 0 stretch;
+  color: var(--flame);
+  font: 400 var(--digit)/1 var(--console);
+}
+.prose h2::after { content: ""; z-index: 1; translate: -50% calc((var(--hook) - 31) * var(--px)); width: var(--shaft); height: calc(104 * var(--px)); border-image: var(--i-gleam) 0 fill / 0 / 0 stretch; mix-blend-mode: color-dodge; }
+
+/* At the bottom, the hall, the campfire, and what comes next. */
+/* It goes past both sides: the picture falls on the ladder, whatever the width. */
+.hearth {
+  --out: calc(552 * var(--px));
+  position: relative;
+  z-index: -1;
+  grid-area: 2 / 1 / 3 / 3;
+  min-height: calc(122 * var(--px));
+  margin: calc(-10 * var(--px)) calc(-1 * var(--out)) 0;
+  padding: calc(56 * var(--px)) var(--out) calc(18 * var(--px)) calc(var(--out) + 136 * var(--px));
+  background:
+    var(--i-fade) 0 100% / calc(4 * var(--px)) calc(24 * var(--px)) repeat-x,
+    var(--i-fade) 0 calc(133 * var(--px)) / calc(4 * var(--px)) calc(24 * var(--px)) repeat-x,
+    url("./images/hall-0.webp") 0 calc(-84 * var(--px)) / calc(512 * var(--px)) auto repeat-x,
+    var(--night);
+  box-shadow: 0 calc(-1 * var(--px)) var(--ash), 0 calc(-3 * var(--px)) var(--slate), 0 calc(-4 * var(--px)) var(--night);
+}
+.blaze { position: absolute; left: calc(var(--out) + 88 * var(--px)); top: 0; translate: -50%; width: calc(240 * var(--px)); height: calc(120 * var(--px)); background: var(--i-blaze) 0 0 / 100% 100%; mix-blend-mode: color-dodge; }
+.campfire { position: absolute; left: calc(var(--out) + 64 * var(--px)); top: calc(68 * var(--px)); width: calc(48 * var(--px)); height: calc(18 * var(--px)); background: var(--i-logs) 0 0 / 100% 100%; }
+.campfire::before { content: ""; position: absolute; left: calc(-6 * var(--px)); bottom: calc(7 * var(--px)); width: calc(60 * var(--px)); height: calc(76 * var(--px)); background: var(--i-flames) 0 0 / 400% 100%; --to: calc(-240 * var(--px)); }
+.around { position: relative; }
+.around a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 26px; align-items: center; color: var(--bone); }
+.around img { grid-row: 1 / 3; width: 240px; height: 87px; object-fit: cover; object-position: 0 0; box-shadow: 0 0 0 3px var(--slate); image-rendering: pixelated; }
+.around small { display: flex; align-items: center; gap: 12px; align-self: end; font: 400 30px/32px var(--console); color: var(--flame); }
+.around small::after { content: ""; width: 24px; height: 24px; background: var(--i-arrow) 0 0 / 100% 100%; image-rendering: pixelated; }
+.around b { align-self: start; font: 400 30px/30px var(--console); text-wrap: balance; }
+.around a + a { margin-top: 26px; }
+.around [rel="prev"] small { justify-content: flex-end; flex-direction: row-reverse; }
+.around [rel="prev"] small::after { scale: -1 1; }
+.around a:hover img, .around a:focus-visible img { object-position: 0 100%; box-shadow: 0 0 0 3px var(--flame); }
+.around a:hover b { color: var(--flame); }
+
+/* The scroll of the reader brings everything to life: the traveller goes down, the flames dance. */
+@supports (animation-timeline: scroll()) {
+  .climber, .campfire::before, .brazier, .prose h2::before {
+    animation-name: scrolled;
+    animation-duration: auto;
+    animation-timing-function: steps(4);
+    animation-iteration-count: 800;
+    animation-timeline: scroll(root);
+    animation-range: 0px 96000px;
+  }
+  .climber { animation-timing-function: steps(var(--frames)); animation-range: -2px calc(800 * var(--cycle) * var(--px) - 2px); }
+  .prose h2::before { animation-name: flare; animation-timing-function: step-end; }
+}
+@keyframes scrolled { from { background-position-x: 0; } to { background-position-x: var(--to); } }
+@keyframes flare { 0% { border-image-slice: 0 39 0 0 fill; } 25% { border-image-slice: 0 26 0 13 fill; } 50% { border-image-slice: 0 13 0 26 fill; } 75%, 100% { border-image-slice: 0 0 0 39 fill; } }
+@keyframes flare-phone { 0% { border-image-slice: 0 45 0 0 fill; } 25% { border-image-slice: 0 30 0 15 fill; } 50% { border-image-slice: 0 15 0 30 fill; } 75%, 100% { border-image-slice: 0 0 0 45 fill; } }
+
+/* A list: the hall, then the pages of the grimoire ------------------------ */
+.catalog { padding-bottom: 110px; background: var(--i-bricks) 50% 0 / calc(48 * var(--px)) auto; image-rendering: pixelated; }
+.catalog-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: 0 40px;
+  padding: calc(17 * var(--px)) max(36px, 50% - 600px) calc(12 * var(--px));
+  background: url("./images/hall-3.webp") 50% calc(-24 * var(--px)) / calc(512 * var(--px)) auto repeat-x, var(--night);
+  box-shadow: 0 var(--px) var(--slate), 0 calc(2 * var(--px)) var(--night);
+}
+.brazier { position: absolute; top: calc(-29 * var(--px)); left: calc(50% - 174 * var(--px)); width: calc(60 * var(--px)); height: calc(76 * var(--px)); background: var(--i-flames) 0 0 / 400% 100%; --to: calc(-240 * var(--px)); }
+.brazier + .brazier { left: calc(50% + 114 * var(--px)); }
+.tome::before { content: attr(data-title); }
+.tome { --k: var(--px); position: relative; grid-column: 1 / -1; margin-bottom: calc(14 * var(--px)); font: 400 clamp(84px, 16.7vw, 60 * var(--px))/0.92 var(--gothic); text-align: center; white-space: nowrap; text-shadow: var(--k) 0 var(--night), calc(-1 * var(--k)) 0 var(--night), 0 calc(-1 * var(--k)) var(--night), 0 var(--k) var(--blood), 0 calc(2 * var(--k)) var(--blood), var(--k) calc(3 * var(--k)) var(--night), calc(-1 * var(--k)) calc(3 * var(--k)) var(--night), 0 calc(3 * var(--k)) var(--night); }
+.catalog h1 { font: 400 60px/54px var(--console); white-space: nowrap; }
+.intro { position: relative; display: grid; align-content: center; gap: 8px; }
+.intro p { text-wrap: pretty; }
+.picks { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); align-content: center; gap: 0 16px; }
+.picks [aria-current] { color: var(--flame); }
+.picks [aria-current]::before { opacity: 1; }
+.picks:has(a:hover, a:focus-visible) [aria-current]:not(:hover, :focus-visible)::before { opacity: 0; }
+
+/* The text is as wide as the drawing, and the drawing three pixels for each dot. */
+.books { --pic: 240px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 30px; max-width: 1560px; margin: 64px auto 0; padding-inline: 36px; }
+.books li a {
+  --paper: var(--stone);
+  --ink: #5c0b10;
+  --label: var(--bone);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2px max(6px, 50% - 28px - var(--pic) / 2) 12px;
+  border: 28px solid #0000;
+  border-image: var(--i-book-dim) 28 / 56px repeat;
+  background: var(--paper);
+  color: var(--night);
+}
+/* Two states, one above the other in the picture: dark at the top, lit at the bottom. */
+.books img { position: relative; flex: none; width: 100%; height: auto; aspect-ratio: 80 / 29; object-fit: cover; object-position: 0 0; }
+/* The category hangs from the drawing and goes on with its black: it hides nothing. */
+.books .kind { align-self: flex-start; justify-self: start; padding: 0 12px 2px; background: var(--night); color: var(--label); font: 400 20px/24px "Jersey 10", monospace; }
+.books .day { margin-top: 10px; font: 400 25px/26px var(--text); color: var(--ink); }
+.books b { margin-top: 4px; font: 400 30px/28px var(--console); text-wrap: balance; }
+.books .excerpt { margin-top: 10px; font: 500 18px/1.4 var(--read); }
+/* A page lights up: the paper, the drawing, the binding, and the stone around it. */
+.books li a::after { content: ""; position: absolute; inset: -76px; border: 48px solid #0000; border-image: var(--i-aura) 16 / 48px repeat; mix-blend-mode: color-dodge; opacity: 0; pointer-events: none; }
+.books li:first-child a, .books li a:hover, .books li a:focus-visible { --paper: var(--bone); --ink: var(--rubric); --label: var(--flame); border-image-source: var(--i-book); }
+.books li:first-child a::after, .books li a:hover::after, .books li a:focus-visible::after { opacity: 1; }
+.books li a:hover img, .books li a:focus-visible img { object-position: 0 100%; }
+.books li:first-child img { aspect-ratio: 216 / 79; object-position: 50%; }
+.fold { display: none; }
+/* The first one is open on two pages, and its drawing goes across them. */
+@media (min-width: 1300px), (min-width: 660px) and (max-width: 989px) {
+  .books li:first-child { grid-column: span 2; }
+  .books li:first-child a { display: grid; grid-template: "art art" auto "kind text" auto "day text" auto "title text" 1fr / 1fr 1fr; column-gap: 52px; padding-inline: 8px; }
+  .fold { display: block; position: absolute; left: calc(50% - 24px); top: -12px; bottom: -12px; width: 48px; background: var(--stone); mask: var(--i-fold) 0 0 / 48px 12px; }
+  .books li:first-child img { grid-area: art; min-height: 237px; }
+  .books li:first-child .kind { grid-area: kind; padding: 0 15px 3px; font: 400 30px/33px var(--console); }
+  .books li:first-child .day { grid-area: day; }
+  .books li:first-child b { grid-area: title; margin-top: 8px; font-size: 45px; line-height: 40px; }
+  .books li:first-child .excerpt { grid-area: text; margin-top: 16px; font-size: 22px; }
+}
+.reading .foot { padding-bottom: 14px; }
+
+/* The screens ------------------------------------------------------------- */
+@media (min-width: 1800px) { .article { --px: 5px; --hook: -26; --digit: 60px; } .leaf { font-size: 24px; } .leaf h1 { font-size: 90px; line-height: 80px; } }
+@media (min-width: 1700px) and (max-width: 1799px) { .article { --px: 4px; } }
+@media (max-width: 1339px), (min-width: 990px) and (max-height: 760px) { .article, .catalog { --px: 3px; } .article { --hook: -24; --digit: 30px; } .leaf { font-size: 21px; } .leaf h1 { font-size: 60px; line-height: 54px; } .around img { width: 160px; height: 58px; } .prose > p:first-of-type::first-letter { padding: 18px 14px; font-size: 120px; line-height: 70px; } }
+@media (max-width: 1299px) { .books { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1152px; } }
+@media (max-width: 989px) {
+  .article { --px: 2px; --hook: -20; --digit: 22px; --mid: 76px; grid-template-columns: var(--shaft) minmax(0, 1fr); padding-inline: 16px; }
+  .drawing { width: 100%; height: auto; margin: 0; }
+  .reading .menu { gap: 0 16px; }
+  .reading .menu .name { font-size: 40px; }
+  .leaf { padding-inline: calc(15 * var(--px)); font-size: 20px; }
+  .hearth { padding-left: calc(var(--out) + 120 * var(--px)); }
+  .catalog h1 { font-size: 45px; line-height: 42px; }
+  .catalog { --px: 2px; }
+  .books { --pic: 320px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; padding-inline: 24px; }
+}
+/* Nothing hovers under a finger: everything is lit. */
+@media (hover: none) { .books li a { --paper: var(--bone); --ink: var(--rubric); --label: var(--flame); border-image-source: var(--i-book); } .books img, .around img { object-position: 0 100%; } .books li:first-child img { object-position: 50%; } }
+@media (max-width: 759px) {
+  .reading { --menu: 96px; }
+  .reading .menu { flex-wrap: wrap; gap: 0; padding: 4px 14px; font: 400 25px/44px var(--console); }
+  .reading .menu nav { order: 1; flex-basis: 100%; }
+  .reading .menu ul { justify-content: space-between; }
+  .article { --shaft: 30px; --mid: 15px; --sky: 150px; --cycle: 16; --frames: 4; --at: calc(50vh - 28px); --night-at: calc(50% - 10px) -50px; --tree-at: var(--night-at); --night-size: 512px auto; padding: 0 6px 0 0; column-gap: 4px; }
+  .well { background: var(--i-wall-phone) 0 0 / 30px auto; }
+  .rungs::before { display: none; }
+  .prose table { font-size: 16px; line-height: 1.4; }
+  .prose :is(th, td) { padding: 8px 10px 8px 0; }
+  .prose th { font-size: 20px; line-height: 1.1; }
+  .rungs { left: 4px; width: 22px; background: var(--i-ladder-phone) 0 0 / 22px auto; }
+  .halo { top: calc(var(--at) - 32px); height: 120px; margin: -72px 0 -174px; background-image: var(--i-lamp-phone); }
+  .climber { z-index: 4; width: 30px; height: 56px; background-image: var(--i-climber-phone); --to: -120px; }
+  .leaf { margin-top: calc(104px - var(--sky)); padding: 0 6px 26px; border-width: 12px; border-image: var(--i-book) 28 / 24px repeat; font-size: 19px; }
+  .leaf h1 { margin: 18px 0 8px; font-size: clamp(38px, 11.6vw, 45px); line-height: 0.9; text-align: left; }
+  .facts { justify-content: flex-start; gap: 0 12px; font-size: 21px; }
+  .prose { margin-top: 24px; }
+  .prose h2 { font-size: 38px; line-height: 35px; }
+  .prose > p:first-of-type::first-letter { margin: 7px 16px 5px 6px; padding: 17px 10px; font-size: 72px; line-height: 42px; }
+  .prose summary { padding: 7px 12px 7px 46px; font-size: 25px; line-height: 30px; }
+  .prose summary::before { left: 12px; top: 10px; }
+  .prose h2::before { translate: -50% -26px; width: 30px; height: 56px; padding-top: 30px; border-image: var(--i-torch-phone) 0 45 0 0 fill / 0 / 0 stretch; animation-name: flare-phone; }
+  .prose h2::after { translate: -50% -62px; height: 120px; border-image-source: var(--i-lamp-phone); }
+  .hearth { padding: calc(102 * var(--px)) calc(var(--out) + 8px) 40px calc(var(--out) + 44px); }
+  .campfire { left: calc(var(--out) + 56 * var(--px)); }
+  .around a { grid-template-columns: 1fr; gap: 8px; }
+  .around img { grid-row: auto; }
+  .catalog-head { --title: min(22vw, 96px); grid-template-columns: 1fr; gap: 26px; padding: 34px 18px 30px; background-position-x: 50%; overflow-x: clip; }
+  /* The two flames rise behind the window, on each side of the title. */
+  .brazier { top: calc(0.92 * var(--title) - 56px); left: -20px; }
+  .brazier + .brazier { left: auto; right: -20px; }
+  .tome { margin-bottom: 40px; font-size: var(--title); --k: 3px; }
+  .books { margin-top: 44px; padding-inline: 14px; }
+}
+@media (max-width: 349px) { .reading .menu { font-size: 20px; } }
+@media (max-width: 659px) { .books { --pic: 100%; grid-template-columns: minmax(0, 1fr); } }
+@media print { .rail, .hearth > i, .brazier, .prose h2::before, .prose h2::after { display: none; } }
+
+/* The pages: a menu window, in place of the next book. */
+.books > ol { display: contents; }
+.folios.window { align-self: center; display: grid; gap: 6px; margin: 8px; }
+.folios p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.folios .choice { min-width: 44px; padding-right: 0; }
+.folios [aria-current] { color: var(--flame); }
+.folios [aria-current]::before { opacity: 1; }
+.folios:has(a:hover, a:focus-visible) [aria-current]:not(:hover, :focus-visible)::before { opacity: 0; }
+@media (min-width: 990px) and (max-width: 1299px) { .folios.window { grid-column: 1 / -1; justify-self: center; display: flex; gap: 34px; } }
+@media (max-width: 659px) { .folios.window { display: flex; flex-wrap: wrap; justify-content: space-between; } }

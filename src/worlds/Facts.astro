@@ -16,7 +16,7 @@ const { tag, tagHref, date, day, minutes, linkedin } = article;
 const { blog } = useTranslations(lang);
 ---
 
-<p class="about">
+<p class="facts">
   <a class:list={['tag', link]} href={tagHref}>{tag}</a>{' '}
   <time datetime={date}>{day}</time>{' '}
   <span>{minutes} {blog.reading_time}</span>{' '}

@@ -28,7 +28,9 @@ export function getContent(lang: Locale) {
 export async function getCards(world: WorldId, lang: Locale) {
   const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
 
-  return (await getPosts(lang)).map(({ data, drawing }) => ({
+  return (await getPosts(lang)).map(({ data, drawing }, rank) => ({
+    /** Its place among all of them, the newest being 0. */
+    rank,
     slug: data.slug,
     href: articlePath(world, lang, data.slug),
     title: typeset(data.title),

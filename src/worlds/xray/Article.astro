@@ -1,51 +1,97 @@
 ---
-/** An article, in the "X-ray" world. */
+/** An article, in the "X-ray" world: it is read on the screen of the scanner, while the luggage goes by on the belt. */
 import './xray.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
-import About from '../About.astro';
+import Facts from '../Facts.astro';
 import { blogPath } from '../addresses';
 import type { ArticlePage } from '../articles';
-import { withArrow } from '../content';
+import { getCards, withArrow } from '../content';
 import { readProse } from '../prose';
 import World from '../World.astro';
 import Posts from './Posts.astro';
+import Scan from './Scan.astro';
 
 type Props = ArticlePage;
 
-const { lang, meta, article, newer, older } = Astro.props;
-const { blog } = useTranslations(lang);
+const { lang, meta, article, around } = Astro.props;
+const { blog, xray } = useTranslations(lang);
 const { alt, body } = readProse(await Astro.slots.render('default'), 'xray', lang);
 const fonts = ['gasoek-one-latin-400-normal', 'martian-mono-latin-wdth-wght-normal'];
+
+// Every article is on the belt, over and over, down to the end of the page: the longer it
+// is to read, the more there are. This one is the fourth, under the scanner at first.
+const posts = await getCards('xray', lang);
+const first = posts.findIndex(({ slug }) => slug === article.slug) + posts.length * 3 - 3;
+const bags = Array.from({ length: 12 + 9 * article.minutes }, (_, i) => posts[(first + i) % posts.length]);
 ---
 
 <World lang={lang} world="xray" fonts={fonts} meta={meta}>
   <article class="article">
-    <header class="leaf-head">
-      <a class="back" href={blogPath('xray', lang)} set:html={withArrow(blog.back)} />
-      <h1>{article.title}</h1>
-      <About lang={lang} article={article} />
-    </header>
-    <img class="drawing" src={`/rayons-x/${article.drawing}.svg`} alt={alt} width="1200" height="440" />
-    <div class="prose" set:html={body} />
-    <nav class="around" aria-label={blog.pages}>
-      {
-        newer && (
-          <a href={newer.href} rel="prev">
-            <small set:html={withArrow(blog.newer)} />{' '}
-            <b>{newer.title}</b>
-          </a>
-        )
-      }
-      {
-        older && (
-          <a href={older.href} rel="next">
-            <small set:html={withArrow(blog.older)} />{' '}
-            <b>{older.title}</b>
-          </a>
-        )
-      }
-    </nav>
+    <div class="rail" aria-hidden="true">
+      <ol class="bags">
+        {
+          bags.map(({ href, drawing, title }) => (
+            <li>
+              <a href={href} tabindex="-1">
+                <img src={`/rayons-x/${drawing}.svg`} alt="" loading="lazy" />
+                <b>{title}</b>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <i class="gate" />
+    </div>
+    <div class="leaf">
+      <header class="leaf-head">
+        <a class="back" href={blogPath('xray', lang)} set:html={withArrow(blog.back)} />
+        <h1>{article.title}</h1>
+        <Facts lang={lang} article={article} />
+        <i class="bars" aria-hidden="true" />
+      </header>
+      <div class="scan xr"><Scan drawing={article.drawing} alt={alt} /></div>
+      <div class="desk">
+        {
+          article.sections.length > 0 && (
+            <nav class="slip" aria-labelledby="declared">
+              <p id="declared">{xray.journey.declared}</p>
+              <ol>
+                {article.sections.map(({ id, title }, i) => (
+                  <li>
+                    <a href={`#${id}`}>
+                      <span>{i + 1}</span>
+                      <b>{title}</b>
+                      <i class="seal" aria-hidden="true">
+                        {xray.journey.stamps[0]}
+                      </i>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <i class="bars" aria-hidden="true" />
+            </nav>
+          )
+        }
+        <div class="prose" set:html={body} />
+      </div>
+      <nav class="around" aria-label={blog.pages}>
+        {
+          around.map(({ href, rel, label, title, drawing }) => (
+            <a href={href} rel={rel}>
+              <span class="xr">
+                <Scan drawing={drawing} loading="lazy" />
+              </span>
+              <span class="label">
+                <i class="eyelet" aria-hidden="true" />
+                <small set:html={withArrow(label)} />{' '}
+                <b>{title}</b>
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </article>
   <Posts lang={lang} except={article.slug} />
 </World>

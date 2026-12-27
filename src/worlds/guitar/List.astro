@@ -1,5 +1,5 @@
 ---
-/** A page that lists articles, in the "guitar" world. */
+/** A page that lists articles, in the "guitar" world: record sleeves, laid on the table. */
 import './guitar.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
@@ -29,7 +29,7 @@ const fonts = ['six-caps-latin-400-normal', 'league-gothic-latin-400-normal'];
         }
       </nav>
     </header>
-    <ol>
+    <ol class="sleeves">
       {
         posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (
           <li>

@@ -1,5 +1,5 @@
 ---
-/** A page that lists articles, in the "japan" world. */
+/** A page that lists articles, in the "japan" world: lanterns, hung in rows across the alley. */
 import './japan.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
@@ -16,25 +16,33 @@ const fonts = ['sirin-stencil-latin-400-normal', 'shippori-mincho-b1-latin-800-n
 
 <World lang={lang} world="japan" fonts={fonts} meta={meta}>
   <section class="catalog">
+    <i class="evening" aria-hidden="true" />
     <header class="catalog-head">
       <h1>{blog.heading}</h1>
       <p>{blog.lead}</p>
-      <nav class="picks" aria-label={blog.tag_choice}>
+    </header>
+    <nav class="picks" aria-label={blog.tag_choice}>
+      <span class="rod" aria-hidden="true" />
+      <ul>
         {
           choices.map(({ label, count, href, current }) => (
-            <a href={href} aria-current={current ? 'true' : undefined}>
-              <b>{label}</b> <span>{count}</span>
-            </a>
+            <li>
+              <a href={href} aria-current={current ? 'true' : undefined}>
+                <b>{label}</b> <span>{count}</span>
+              </a>
+            </li>
           ))
         }
-      </nav>
-    </header>
-    <ol>
+      </ul>
+    </nav>
+    <ol class="lamps">
       {
         posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (
           <li>
             <a href={href}>
-              <img src={`/japon/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+              <span class="lit">
+                <img src={`/japon/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+              </span>
               <span class="day">
                 <i>{tag}</i> <time datetime={date}>{day}</time>
               </span>{' '}

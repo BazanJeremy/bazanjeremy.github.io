@@ -1,0 +1,15 @@
+---
+/** A drawing in its two states: the closed bag, the X-rays over it, and the beam between them. */
+interface Props {
+  drawing: string;
+  alt?: string;
+  loading?: 'lazy';
+}
+
+const { drawing, alt = '', loading } = Astro.props;
+const src = `/rayons-x/${drawing}.svg`;
+---
+
+<img class="xr-off" src={src} alt="" width="1200" height="440" loading={loading} />
+<img class="xr-on" src={src} alt={alt} width="1200" height="440" loading={loading} />
+<i class="ray" aria-hidden="true" />

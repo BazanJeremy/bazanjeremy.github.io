@@ -4,7 +4,7 @@ import { useTranslations, type AltPaths, type Locale } from '../i18n/utils';
 import { listPath } from '../lists';
 import { getPosts, shareImage } from '../posts';
 import { articlePath, blogPath, inEveryWorld, type WorldId } from './addresses';
-import { getCards, typeset, type Card } from './content';
+import { getCards, typeset } from './content';
 
 /** At 200 words a minute, and never less than one. */
 function readingMinutes(body = '') {
@@ -17,7 +17,7 @@ function readingMinutes(body = '') {
 
 /** Every article of one world and one language, in the shape `getStaticPaths` expects. */
 export async function getArticles(world: WorldId, lang: Locale) {
-  const { nav } = useTranslations(lang);
+  const { nav, blog } = useTranslations(lang);
   const otherLang = lang === 'fr' ? 'en' : 'fr';
   const posts = await getPosts(lang);
   const cards = await getCards(world, lang);
@@ -57,10 +57,11 @@ export async function getArticles(world: WorldId, lang: Locale) {
             .filter(({ depth }) => depth === 2)
             .map(({ slug: id, text }) => ({ id, title: typeset(text) })),
         },
-        newer: cards[i - 1] as Card | undefined,
-        older: cards[i + 1] as Card | undefined,
-        /** Every article, this one included. */
-        posts: cards,
+        /** The articles before and after this one, newest first. */
+        around: [
+          { ...cards[i - 1], rel: 'prev', label: blog.newer },
+          { ...cards[i + 1], rel: 'next', label: blog.older },
+        ].filter(({ slug }) => slug),
       },
     };
   });

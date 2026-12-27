@@ -1,9 +1,9 @@
 ---
-/** An article, in the "japan" world. */
+/** An article, in the "japan" world: it is written on the big lantern, in the alley, at night. */
 import './japan.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
-import About from '../About.astro';
+import Facts from '../Facts.astro';
 import { blogPath } from '../addresses';
 import type { ArticlePage } from '../articles';
 import { withArrow } from '../content';
@@ -13,7 +13,7 @@ import Posts from './Posts.astro';
 
 type Props = ArticlePage;
 
-const { lang, meta, article, newer, older } = Astro.props;
+const { lang, meta, article, around } = Astro.props;
 const { blog } = useTranslations(lang);
 const { alt, body } = readProse(await Astro.slots.render('default'), 'japan', lang);
 const fonts = ['sirin-stencil-latin-400-normal', 'shippori-mincho-b1-latin-800-normal'];
@@ -21,31 +21,36 @@ const fonts = ['sirin-stencil-latin-400-normal', 'shippori-mincho-b1-latin-800-n
 
 <World lang={lang} world="japan" fonts={fonts} meta={meta}>
   <article class="article">
+    {/* The wall, the night over it, what shines by itself, and the lantern of the walker. */}
+    <div class="street" aria-hidden="true">
+      <i class="facade" /><i class="veil" /><i class="glimmer" /><i class="walker" />
+    </div>
     <header class="leaf-head">
-      <a class="back" href={blogPath('japan', lang)} set:html={withArrow(blog.back)} />
+      <a class="link back" href={blogPath('japan', lang)} set:html={withArrow(blog.back)} />
       <h1>{article.title}</h1>
-      <About lang={lang} article={article} link="link" />
+      <Facts lang={lang} article={article} link="link" />
     </header>
-    <img class="drawing" src={`/japon/${article.drawing}.svg`} alt={alt} width="1200" height="440" />
-    <div class="prose" set:html={body} />
+    <div class="leaf">
+      <div class="lit">
+        <img src={`/japon/${article.drawing}.svg`} alt={alt} width="1200" height="440" />
+      </div>
+      <div class="prose" set:html={body} />
+      <p class="hanko" aria-hidden="true">QA</p>
+    </div>
     <nav class="around" aria-label={blog.pages}>
       {
-        newer && (
-          <a href={newer.href} rel="prev">
-            <small set:html={withArrow(blog.newer)} />{' '}
-            <b>{newer.title}</b>
+        around.map(({ href, rel, label, title, drawing }) => (
+          <a href={href} rel={rel}>
+            <img src={`/japon/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+            <span>
+              <small set:html={withArrow(label)} />{' '}
+              <b>{title}</b>
+            </span>
           </a>
-        )
-      }
-      {
-        older && (
-          <a href={older.href} rel="next">
-            <small set:html={withArrow(blog.older)} />{' '}
-            <b>{older.title}</b>
-          </a>
-        )
+        ))
       }
     </nav>
+    <i class="opposite" aria-hidden="true" />
   </article>
   <Posts lang={lang} except={article.slug} />
 </World>

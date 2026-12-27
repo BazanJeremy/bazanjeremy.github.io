@@ -1,5 +1,5 @@
 ---
-/** A page that lists articles, in the "video game" world. */
+/** A page that lists articles, in the "video game" world: the grimoire, one page for each. */
 import './game.css';
 import './reading.css';
 import { useTranslations } from '../../i18n/utils';
@@ -10,41 +10,54 @@ import World from '../World.astro';
 type Props = ListPage;
 
 const { lang, meta, choices, posts, folios } = Astro.props;
-const { blog } = useTranslations(lang);
+const { blog, game } = useTranslations(lang);
 const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
 ---
 
 <World lang={lang} world="game" fonts={fonts} meta={meta}>
   <section class="catalog">
     <header class="catalog-head">
-      <h1>{blog.heading}</h1>
-      <p>{blog.lead}</p>
-      <nav class="picks" aria-label={blog.tag_choice}>
+      <i class="brazier" aria-hidden="true" /><i class="brazier" aria-hidden="true" />
+      <p class="tome" data-title={game.posts.heading} aria-hidden="true" />
+      <div class="intro window">
+        <h1>{blog.heading}</h1>
+        <p>{blog.lead}</p>
+      </div>
+      <nav class="picks window" aria-label={blog.tag_choice}>
         {
           choices.map(({ label, count, href, current }) => (
-            <a href={href} aria-current={current ? 'true' : undefined}>
-              <b>{label}</b> <span>{count}</span>
+            <a class="choice" href={href} aria-current={current ? 'true' : undefined}>
+              {label} {count}
             </a>
           ))
         }
       </nav>
     </header>
-    <ol>
-      {
-        posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (
-          <li>
-            <a href={href}>
-              <img src={`/jeu-video/${drawing}.webp`} alt="" width="216" height="79" loading="lazy" />
-              <span class="day">
-                <i>{tag}</i> <time datetime={date}>{day}</time>
-              </span>{' '}
-              <b>{title}</b>{' '}
-              <span class="excerpt">{excerpt}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
-    <Folios {...folios} class="window" link="choice" />
+    <div class="books">
+      <ol>
+        {
+          posts.map(({ href, drawing, tag, date, day, title, excerpt }, i) => (
+            <li>
+              <a href={href}>
+                {/* The first one is open, and its drawing goes across the two pages. */}
+                {i === 0 ? (
+                  <>
+                    <i class="fold" aria-hidden="true" />
+                    <img src={`/jeu-video/${drawing}.webp`} alt="" width="216" height="79" />
+                  </>
+                ) : (
+                  <img src={`/jeu-video/${drawing}.card.webp`} alt="" width="80" height="29" loading="lazy" />
+                )}
+                <span class="kind">{tag}</span>{' '}
+                <time class="day" datetime={date}>{day}</time>{' '}
+                <b>{title}</b>{' '}
+                <span class="excerpt">{excerpt}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <Folios {...folios} class="window" link="choice" />
+    </div>
   </section>
 </World>
