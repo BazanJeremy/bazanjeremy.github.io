@@ -77,27 +77,14 @@ partager le groupe de déploiement mettrait les tests en file derrière les mise
 
 ## Ce que Tailwind scanne
 
-⚠️ **Relevé en T70** (lu dans `src/styles/global.css` le 25.12) : la liste ci-dessous est à
-corriger sur deux points. Les configs racine exclues sont **deux** (`playwright.config.ts`,
-`allurerc.mjs`), pas trois : `astro.config.mjs` ne l'est pas. Et deux dossiers de `src/` sont
-exclus aussi, `src/plugins/` et `src/worlds/`, donc ce n'est plus « tout `src/` » qui est exposé.
-Enfin **`README.md` est lu** : cinq mots pièges ajoutés là, dans un clone, changent le nom de la
-feuille de la veille ; les mêmes dans `docs/pieges.md` ne changent rien (mesuré le 25.12).
+**Sans objet depuis T78** : le blog a pris les feuilles des univers, écrites sans Tailwind, et plus aucune
+page ne charge une feuille faite par lui. `src/styles/global.css` n'existe plus. Tailwind reste dans
+`package.json` et `astro.config.mjs`, sans rien produire ; le retirer est une décision de Jérémy.
 
-**Le périmètre de scan de Tailwind est plus large que « le contenu ».** Mesuré par élimination
-les 07 et 08.10, sont scannés : `tests/`, les fichiers de config à la racine, `scripts/`,
-`docs/`, `.github/` et **`CLAUDE.md` lui-même**. N'est **pas** scannée : la feuille de style.
-**Depuis T29, `src/styles/global.css` les exclut tous les sept** (`tests/`, les trois configs
-racine, `scripts/`, `docs/`, `.github/`, `CLAUDE.md`), donc **ce fichier et le journal ne
-peuvent plus injecter de règle**, et les mots pièges peuvent y être nommés librement — ce qui
-était interdit avant, les nommer suffisant à injecter leur règle (arrivé trois fois pendant la
-construction de la suite, dont une en rédigeant ce gotcha).
-⚠️ **Ce qui reste exposé, et c'est l'essentiel** : tout `src/`, **la prose des articles
-comprise**. Un mot d'article qui ressemble à un utilitaire injecte toujours sa règle — c'est le
-cas de `.block`, qui vient de « what would block the most people » dans
-`accessible-at-71-percent.md` et non du journal, comme on l'a cru jusqu'au 09.10. La procédure
-tient donc pour tout changement sous `src/` : si le hash bouge, `diff` les deux CSS **par
-règle** (`sed 's/}/}\n/g'`) avant de conclure à une régression.
+S'il revient un jour : il lit tout `src/`, prose des articles comprise, et `README.md`. Un simple mot
+(« block », « ring », « filter ») y ajoutait des règles et changeait le nom de la feuille. Les récits
+datés sont dans `docs/JOURNAL.md` (T29, T54, T63, T70) et `docs/dependances.md`, « Nom des feuilles de
+style ».
 
 ## Cache de contenu et plugins Markdown
 
@@ -152,6 +139,8 @@ aussi ses dessins**, sans quoi la construction échoue : sa rosace (`guitar/rose
 (`japan/crests.ts`), son image et son point d'impact (`game/Tools.astro`), son image, ses notes et leurs
 places (`xray/Tools.astro`, `xray/notes.ts`). **Et un bruitage** dans le sport et le jeu, qui en ont un par
 outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
+
+**Le blog suit la même ossature** (T78) : voir la section suivante.
 
 **À savoir avant d'y toucher.** Tout ce qui suit a été mesuré ou vu dans un navigateur.
 
@@ -274,6 +263,39 @@ outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
   d'un angle différent (26.12, machine chargée). Avec une carte, 48 ms. Un test qui ouvre cette page plus
   de dix fois demande `test.slow()`, ou se coupe en deux. Une couche par écho (`will-change`) divise ce
   temps par deux, mais elle ralentit le geste, de 33 à 27 images par seconde : essayé et retiré.
+
+## Blog des univers
+
+**Les mêmes pages dans chaque univers** (T78) : `/blog/…` pour les Rayons X, `/guitare/blog/…` et ainsi
+de suite. Ce qu'une page dit vient d'un seul endroit : `worlds/articles.ts` et `lists.ts` pour les
+données, `prose.ts` pour le texte, `Facts.astro` et `Folios.astro` pour la ligne sous le titre et les
+numéros de page. Chaque univers n'ajoute que sa mise en page : `Article.astro`, `List.astro` et
+`reading.css`, chargée après la feuille de son accueil. Un article ajouté arrive donc partout, sans rien
+déclarer. `gate/blog-worlds` compare chaque page à celle des Rayons X, au mot et au lien près : c'est ce
+qui permet aux autres contrôles de n'ouvrir que celles-là.
+
+**Un article qui en cite un autre reste dans son univers** : `prose.ts` réécrit le lien. Il pose aussi les
+espaces insécables du français, sauf dans le code et à l'intérieur des balises.
+
+**Mesuré ou vu le 27.12, dans l'ordre où ça a cassé :**
+
+- **Ce qui reste à mi-écran ne tient que par `position: sticky`**, dans une colonne aussi haute que le
+  texte. Un ancêtre en `overflow: hidden` ou une ligne de grille plus courte, et il part avec la page.
+  `gate/blog-reading` le mesure à trois hauteurs du texte et dans trois fenêtres.
+- **Un décor collant passe par-dessus les liens** : dans la guitare, « Plus récents » était sous le manche,
+  donc impossible à cliquer. Le même test suit le parcours entier en cliquant, au téléphone aussi.
+- **Un titre sur une seule ligne peut être coupé sans que la page défile**, parce que l'univers coupe ce qui
+  dépasse. « QA × AI insights », plus long que le titre français, sortait de 24 px à 375 px de large, et
+  « vérificateur ? », au Japon, de 14 px à 320. Chercher le texte hors de l'écran, pas seulement `scrollWidth`. Un
+  titre porte `overflow-wrap: break-word`, jamais `white-space: nowrap` : sans ses polices, il en sortait dans trois
+  univers.
+- **C'est la région du tableau qui défile, pas le tableau** : elle seule reçoit le clavier. Un `overflow` sur
+  le tableau et axe signale `scrollable-region-focusable`.
+- **Dans un conteneur `flex`, l'espace à côté d'un `<i>` disparaît** : « ←Toute la veille ». Écrire `gap`.
+- **Avant l'arrivée des polices, une page est plus large** : le menu du jeu faisait 331 px (338 en anglais)
+  dans un écran de 320.
+- **La bande des Rayons X répète les cartes** le long du texte, pour les yeux seulement : un test qui compte
+  des liens écarte `[aria-hidden="true"]`.
 
 ## Son des univers
 

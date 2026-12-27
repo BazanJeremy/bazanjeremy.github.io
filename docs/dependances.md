@@ -48,8 +48,16 @@ pour octet, SVG compris (106 fichiers sur 106), donc tout écart restant vient d
 **Les noms attendus aujourd'hui sont dans `CLAUDE.md`, section « Vérification », et seulement
 là.** Ci-dessous, l'historique daté.
 
-**Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. Depuis T71
-il y a **six feuilles**, une par univers de l'accueil et celle de la veille, et chaque page n'en charge
+**Depuis T78, dix feuilles** : dans chaque univers, la sienne, que toutes ses pages chargent, et
+`reading.*.css`, que seules ses pages de blog ajoutent. Les cinq `reading` ne se distinguent que par leur suite
+de lettres : lire laquelle est à qui dans une page, par exemple
+`grep -o "_astro/[^\"]*css" dist/guitare/blog/index.html`. Celle du sport s'appelle `ridge`, du nom d'un fichier qu'elle
+accompagne ; ce préfixe ne dit rien du style. Un nom ne bouge que si l'on édite le CSS de l'univers, `base.css` ou
+`switch.css`, ou une image que la feuille contient. Un mot dans un article ou un commentaire n'y peut plus rien : la
+feuille de Tailwind, seule à en dépendre, n'existe plus. Tout ce qui suit raconte la sienne, et l'état de T71 à T77.
+
+**Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. De T71 à T77
+il y avait **six feuilles**, une par univers de l'accueil et celle de la veille, et chaque page n'en charge
 qu'une. Tailwind ne scanne pas `src/worlds/` : la feuille d'un univers ne bouge que si l'on édite son
 CSS, `base.css` ou `switch.css`, ces deux derniers les déplaçant toutes les cinq. Celle de Rayons X
 était `Home.xN9RKOgD.css` (26 904 octets) jusqu'à T71 : elle a gagné le bouton et les étiquettes du

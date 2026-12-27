@@ -1,21 +1,21 @@
 # bazanjeremy.github.io
 
 Personal single-page landing for **Jérémy Bazan** — QA Engineer, AI-augmented testing.
-Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Pages.
+Bilingual (FR default, EN), built with Astro, deployed to GitHub Pages.
 
-The home page comes in five worlds, with a bar to go from one to the other: an airport
+The site comes in five worlds, with a bar to go from one to the other: an airport
 scanner (the one served at `/`), an acoustic guitar, Japan, sport and a video game. They
-all show the same tools, the same articles and the same facts, each with its own gestures.
-Every gesture is CSS only, and can also be heard: see [Sound](#sound).
+all show the same tools, the same articles and the same facts, each with its own gestures
+on the home page and its own scenery along the articles. Every gesture is CSS only, and can
+also be heard: see [Sound](#sound).
 
 ## Stack
 
 - **[Astro 7](https://astro.build)** — static output, no `.js` file. The only script is the one that
   plays the sounds of a home page, written in the page itself.
-- **[Tailwind CSS 4](https://tailwindcss.com)** via the official `@tailwindcss/vite` plugin.
-  CSS-first config: design tokens live in `@theme` inside `src/styles/global.css`
-  (no `tailwind.config.*`). It styles the article pages. Each home page has its own plain
-  stylesheet, in `src/worlds/`, which Tailwind does not scan.
+- **Plain CSS**, two stylesheets per world in `src/worlds/`: one for its home page, and
+  `reading.css` on top of it for the articles and their lists. Tailwind CSS 4 is still
+  installed, but no page uses it any more.
 - **[@astrojs/sitemap](https://docs.astro.build/en/guides/integrations-guide/sitemap/)**
   for `sitemap-index.xml`.
 - Native Astro **i18n** — `fr` served at `/`, `en` at `/en/` (`prefixDefaultLocale: false`).
@@ -24,11 +24,10 @@ Every gesture is CSS only, and can also be heard: see [Sound](#sound).
 
 ```text
 src/
-├── components/     # Head (SEO, OG/Twitter, hreflang), Header, Footer, LangToggle, PostCard (article card), PostList (one page of cards + category and page links)
+├── components/     # Head (SEO, OG/Twitter, hreflang), LangToggle
 ├── content/        # blog/fr/*.md, blog/en/*.md — the veille articles; blog/images/*.svg
 ├── content.config.ts   # blog collection schema (frontmatter contract)
 ├── i18n/           # fr.json (source copy), en.json (English mirror), utils.ts
-├── layouts/        # BaseLayout.astro (article pages)
 ├── pages/
 │   ├── index.astro           # FR (/)
 │   ├── guitare.astro, japon.astro, sport.astro, jeu-video.astro   # FR, the other worlds
@@ -38,16 +37,17 @@ src/
 │   ├── en/guitar.astro, en/japan.astro, en/sport.astro, en/video-game.astro
 │   ├── en/blog/[...list].astro   # EN article lists (/en/blog, …)
 │   ├── en/blog/[slug].astro
+│   ├── guitare/blog/, japon/blog/, sport/blog/, jeu-video/blog/   # the same pages in the other worlds, also under en/
 │   ├── rayons-x/, guitare/, japon/, sport/, jeu-video/   # the article drawings, redrawn at build time for each world
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
 ├── lists.ts        # splits the articles into pages, six at a time, overall and per category
 ├── page-numbers.ts # which page numbers to show (1 2 … 10 … 19 20)
 ├── posts.ts        # article list per language, with the automatic date and the drawing
-├── styles/global.css   # Tailwind import + @theme tokens, for the article pages
-└── worlds/         # the five home pages: xray/, guitar/, japan/, sport/, game/ (components, stylesheet, images),
-                    #   and what they share: paths.json (their addresses), content.ts, World, Switch, base.css, sound/
+└── worlds/         # the five worlds: xray/, guitar/, japan/, sport/, game/ (components, stylesheets, images),
+                    #   and what they share: paths.json (their addresses), content.ts, World, Switch, base.css, sound/,
+                    #   and for the blog articles.ts, prose.ts, Facts, Folios
 public/             # favicon.svg, robots.txt, og-image*.png, og/, fonts/  (see Assets)
-scripts/            # og-image.mjs — regenerates the social cards (run by hand)
+scripts/            # og-image.mjs, with og-cards.mjs and og-image.html — regenerates the social cards (run by hand)
 .github/workflows/  # deploy.yml — GitHub Pages via withastro/action
 ```
 
@@ -69,7 +69,10 @@ no audio file, no request. Without JavaScript there is no button, and the page i
 ## Veille / blog
 
 Articles are Markdown files under `src/content/blog/<lang>/`. Each file becomes a page:
-`/blog/<slug>` (FR) or `/en/blog/<slug>` (EN). The schema is enforced by
+`/blog/<slug>/` (FR) or `/en/blog/<slug>/` (EN), and one more in each of the other worlds,
+`/guitare/blog/<slug>/` and so on. Those say the same thing, so they name the first one as
+canonical and stay out of the sitemap. A link from an article to another one keeps the reader
+in the same world. The schema is enforced by
 `src/content.config.ts` — a build error means the frontmatter is wrong.
 
 ```markdown
@@ -109,16 +112,16 @@ of the body:
 ![What the picture shows, in the language of the article](../images/<french-slug>.svg)
 ```
 
-Draw it at 1200×440 in the palette of `global.css`, with no text inside: the same file
+Draw it at 1200×440 in the nine colors listed in `src/worlds/drawings.ts`, which each world
+replaces with its own, and with no text inside: the same file
 serves both languages, and the vocabulary check cannot read an image. It does read the
-alternative text, which is published copy. The card of the article shows the same drawing,
-and so does its piece of luggage on the home page, in the colors of the scanner: the site
-finds it in the article, so there is nothing else to declare. An article without a drawing
-gets a plain suitcase there.
+alternative text, which is published copy, and must name no color, since each world has its
+own. The cards of the article show the same drawing: the site finds it in the article, so
+there is nothing else to declare. An article without a drawing gets a plain suitcase.
 
-Then run `node scripts/og-image.mjs`: it draws the image shown when the article is shared,
-the illustration above the title. Run it again whenever the title or the drawing changes;
-a test fails as long as the image is out of date.
+Then run `npm run build && node scripts/og-image.mjs`: it draws the image shown when the
+article is shared, the illustration above the title. Run it again whenever the title or the
+drawing changes; a test fails as long as the image is out of date.
 
 Two rules the schema cannot catch on its own:
 
@@ -154,16 +157,17 @@ All assets are self-hosted under `public/` — zero external requests at runtime
 - **`public/og/<slug>.png`** (1200×630) — the same preview for an article with an
   illustration, one per language since it carries the title. `shareImage` in
   `src/posts.ts` serves it when the file exists; the other articles use the card above.
-- Both kinds come from `node scripts/og-image.mjs`, which holds the layout and the copy of
-  the two cards, and reads each article for its title and its drawing. It renders through
-  `sharp` (present via Astro, not a declared dependency) using system fonts, and is run by
-  hand: the build never calls it.
+- Both kinds come from `node scripts/og-image.mjs`: `og-cards.mjs` says what each one shows,
+  `og-image.html` holds the layout. The script opens it in the Chromium of Playwright, with
+  the fonts and the drawings of the built site, and writes the files with `sharp` (present via
+  Astro, not a declared dependency). It is run by hand: the build never calls it.
 - **`public/favicon.svg`** — site icon.
-- **`public/fonts/`** — latin subsets, self-hosted; a page only loads its own, 59 to 94 KB
-  each: Inter + JetBrains Mono for the article pages, Gasoek One + Martian Mono for the
-  scanner, and so on for the other worlds. Every home page also loads the five names of the
-  bar, 12 KB together: 71 to 106 KB in all. Licenses in `NOTICE.txt`.
+- **`public/fonts/`** — latin subsets, self-hosted; a page only loads its own: 71 to 106 KB
+  for a home page, the five names of the bar included (12 KB), and up to 186 KB for an article
+  that shows code. Each world has its fonts, Gasoek One + Martian Mono for the scanner and so
+  on. In the articles, Inter sets the text in the scanner world, and JetBrains Mono the code in
+  the four others. Licenses in `NOTICE.txt`.
 - **`public/robots.txt`** — points crawlers to the sitemap.
 
-Design tokens live in `@theme` inside `src/styles/global.css` for the article pages (palette
-« Ardoise »), and at the top of each stylesheet of `src/worlds/` for the home pages.
+Design tokens live at the top of the stylesheets of each world, in `src/worlds/`. The palette
+« Ardoise » is now only the one the article drawings are made in (`src/worlds/drawings.ts`).
