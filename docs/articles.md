@@ -32,6 +32,10 @@ une nouvelle arrivée. ⚠️ **Tout checkout qui construit le site porte `fetch
 clone tronqué, l'unique commit paraît avoir ajouté tous les fichiers. Le build s'arrête alors avec
 un message explicite, au lieu de dater ces articles du dernier merge.
 
+**Deux articles arrivés le même jour se suivent dans l'ordre alphabétique de leur nom français**, dans
+les deux langues (T80) : sans cette règle, l'anglais rangeait les deux de T80 à l'envers du français
+(mesuré). Pour un autre ordre, écrire un `date` différent dans l'un des deux, en FR et en EN.
+
 ## Prompt WrapIA
 
 **Le prompt WrapIA n'a qu'une source : le bloc `` ```text `` des deux articles** (T56).
@@ -119,7 +123,7 @@ ou `public/og-image-en.png` (EN), que `Head.astro` choisit selon `lang`.
 ⚠️ **Titre ou dessin changé → `npm run build && node scripts/og-image.mjs`**, sinon
 `invariants/og-copy` bloque la PR. Le build d'abord, parce que le dessin est pris dans
 `dist/rayons-x/`. Chaque PNG porte l'empreinte de son texte, de son dessin et de la mise en page :
-toucher à `og-image.html` les périme donc toutes les 32.
+toucher à `og-image.html` les périme donc toutes les 36.
 
 Trois fichiers, dans `scripts/` : `og-cards.mjs` dit ce que montre chaque image et calcule son
 empreinte, `og-image.html` est la mise en page, `og-image.mjs` l'ouvre dans le Chromium de Playwright et
@@ -128,7 +132,8 @@ empreinte, `og-image.html` est la mise en page, `og-image.mjs` l'ouvre dans le C
 **Le texte est incrusté dans l'image** : toute copy qui y figure doit être changée là aussi, et aucun
 `grep` ne la trouvera — c'est ce qui a fait survivre l'ancien sur-titre (mot banni, cité en entier dans
 `docs/JOURNAL.md`, ligne « Cartes de partage Open Graph ») à la purge de T13, jusqu'au 17.09. Ne jamais
-retoucher les PNG à la main.
+retoucher les PNG à la main. **Une livraison peut contenir ses propres images de partage : les refaire quand
+même.** Celles de T80 n'étaient pas, à l'octet près, celles du script (cause inconnue).
 
 Sortie attendue : 1200×630, une palette de 256 couleurs, **sans transparence** (`.flatten()`), 78 à
 113 Ko par article et 264 Ko par carte d'accueil, dont le sac radiographié ne se compresse pas mieux
@@ -138,5 +143,5 @@ Sortie attendue : 1200×630, une palette de 256 couleurs, **sans transparence** 
 dans `package.json` : depuis les dessins (T59), le build le charge mais ne lui fait traiter aucune image
 (mesuré en T64), donc un `dist/` identique ne dit **rien** sur lui. À chaque bump de `sharp` : relancer le
 script **avant** de monter la version, puis après, dans deux dossiers (`--out`), et comparer les octets.
-Sur ce PC, deux passages de suite rendent les 32 images à l'octet près, celles du dépôt (mesuré le 27.12).
+Sur ce PC, deux passages de suite rendent les 36 images à l'octet près, celles du dépôt (mesuré le 27.12).
 Sous Linux : non essayé.

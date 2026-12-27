@@ -10,8 +10,11 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 27.12 (T78), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2606 tests,
-9 projets**. **Ensemble bloquant : 1082 sur 1082**, `npm run test:gate` d'un bloc sur la version finale, en 8,5 min, sans réessai.
+**État de la suite QA au 27.12 (T80), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2700 tests,
+9 projets**. **Ensemble bloquant : 1124 sur 1124**, sur la version finale, sans réessai. Deux articles de plus, donc 260 pages au
+lieu de 230. Lancé en deux parts simultanées de quatre processus, sur un seul serveur : 10,9 min, plus lent que d'un bloc en T78.
+Les contrôles modifiés de `world-sport` et `blog-contract` passent aussi dans Firefox et dans WebKit, ici. Sous Linux : pas lancés à la main.
+Avant, en T78 : **2606 tests**, 1082 bloquants, sur 1082, `npm run test:gate` d'un bloc sur la version finale, en 8,5 min, sans réessai.
 Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais l'ensemble bloquant n'a pris que 97 tests : `gate/blog-worlds` compare
 les 176 nouvelles à celles des Rayons X, et les autres contrôles n'ouvrent que celles-ci (`openedPages`), plus une page
 de chaque forme dans chaque univers (`samplePages`). Sous Windows, les six fichiers qui touchent au blog, dans les deux autres
