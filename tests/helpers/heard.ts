@@ -43,8 +43,11 @@ interface Ear {
 /**
  * Dans la page. Chaque son a son numéro : deux sons à la fois restent deux. Dès qu'il joue, un
  * son est figé : sur une machine lente, il finirait avant qu'un geste ait pu le couper.
+ *
+ * Muet, le lecteur de Firefox se passe de sortie audio. Sinon, sur une machine qui n'en a pas, il
+ * annonce une erreur en plein son, puis une fausse fin.
  */
-const ear = () => {
+const ear = (mute: boolean) => {
   const page = window as unknown as Ear;
   const { tell } = page;
 
@@ -55,6 +58,7 @@ const ear = () => {
       player.addEventListener('play', () => {
         const file = Uint8Array.from(atob(player.src.split(',')[1]), (c) => c.charCodeAt(0));
         player.playbackRate = 1;
+        if (mute) player.volume = 0;
         tell((id = Math.random()), 'demandé', new Int16Array(file.buffer, 44));
       });
       player.addEventListener('playing', () => {
@@ -139,7 +143,8 @@ export async function listen(page: Page, ...homes: readonly SoundHome[]): Promis
 
   const heard: Heard[] = [];
   const byId = new Map<number, Heard>();
-  if (page.context().browser()?.browserType().name() === 'firefox') unsure.add(page);
+  const firefox = page.context().browser()?.browserType().name() === 'firefox';
+  if (firefox) unsure.add(page);
   /** Personne ne l'a entendu. */
   const forget = (id: number) => {
     heard.splice(heard.indexOf(byId.get(id)!), 1);
@@ -164,11 +169,11 @@ export async function listen(page: Page, ...homes: readonly SoundHome[]): Promis
     }
     const sound = byId.get(id);
     if (!sound) return;
-    if (state === 'refusé' && unsure.has(page)) forget(id);
-    // La piste suivante vide aussi un lecteur qui avait fini.
-    else if (sound[1] !== 'fini') sound[1] = state;
+    if (state === 'refusé' && sound[1] === 'demandé' && unsure.has(page)) forget(id);
+    // La piste suivante vide aussi un lecteur qui avait fini, ou qui a cassé en plein son.
+    else if (sound[1] !== 'fini' && sound[1] !== 'refusé') sound[1] = state;
   });
-  await page.addInitScript(ear);
+  await page.addInitScript(ear, firefox);
   return heard;
 }
 
@@ -187,7 +192,7 @@ export const needSpeakers = async (page: Page) =>
 
 /**
  * Sans sortie audio, Firefox laisse l'horloge de Web Audio à zéro : rien n'y finit jamais. Son
- * lecteur avance quand même. Les autres moteurs ne sautent pas : chez eux, ce serait une panne.
+ * lecteur, muet, avance quand même. Les autres moteurs ne sautent pas : ce serait une panne.
  */
 export async function needAudioClock(page: Page, browserName: string): Promise<void> {
   if (browserName !== 'firefox') return;
