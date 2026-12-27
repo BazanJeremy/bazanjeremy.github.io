@@ -104,6 +104,7 @@
   grid-area: 2 / 1 / auto / -1;
   font: italic 900 clamp(48px, min(6.8vw, 14vh), 148px)/0.86 var(--tall);
   text-wrap: balance;
+  overflow-wrap: break-word;
   text-shadow: -0.022em 0.016em 0 var(--coral), -0.044em 0.032em 0 var(--sun);
 }
 .facts { grid-area: 3 / 1 / auto / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: 14px; font-size: 18px; font-weight: 600; }
@@ -153,13 +154,13 @@
 .goal { align-self: end; margin-bottom: calc(var(--end) - 20px); border-color: var(--ember); background: var(--sun); }
 /* The runner stays in the middle of the screen: the mountain goes by below, in the light of the lamp. */
 .me {
-  background: url("./images/blog/runner.svg") 0 0 / 100% 100%;
   position: sticky;
   top: calc(50vh - 2.5 * var(--me));
   z-index: 2;
   width: var(--me);
   height: calc(3.125 * var(--me));
   margin: calc(-2.5 * var(--me)) 0 calc(var(--end) - 0.625 * var(--me));
+  background: url("./images/blog/runner.svg") 0 0 / 100% 100%;
 }
 .lamp {
   position: sticky;
@@ -237,7 +238,6 @@
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .me {
-  background: url("./images/blog/runner.svg") 0 0 / 100% 100%;
       /* At the end, it stops: the second animation starts where the first one took it, and brings it back in line. */
       animation-name: sway, settle;
       animation-duration: auto, auto;

@@ -127,6 +127,7 @@
   font: 400 clamp(45px, 5.5vw, 84px)/0.95 var(--title);
   letter-spacing: 0.002em;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-weight: 800; }
 .facts a { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; }
@@ -245,7 +246,9 @@
   color: var(--ebony);
 }
 .catalog-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 10px clamp(20px, 3vw, 46px); max-width: 1500px; margin: 0 auto clamp(26px, 3.4vw, 48px); }
-.catalog h1 { font: 400 clamp(72px, min(24vw, 108px + 5vw), 196px)/0.86 var(--title); letter-spacing: -0.005em; white-space: nowrap; }
+.catalog h1 { font: 400 clamp(60px, min(var(--fit, 24vw), 108px + 5vw), 196px)/0.86 var(--title); letter-spacing: -0.005em; }
+/* The English title is longer: on a phone, it has to fit on its line too. */
+:lang(en) .catalog h1 { --fit: 21vw; }
 .catalog-head p { max-width: 25em; padding-bottom: 0.7em; font-weight: 800; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.3; }
 .picks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
 /* The categories are picks. */
