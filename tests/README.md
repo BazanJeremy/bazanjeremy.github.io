@@ -1037,6 +1037,8 @@ Mutations exécutées le 26.12, sur les bruitages, une par une, dans `src/` avec
 | Tout passe par Web Audio, muet sur un vrai téléphone, ou le lecteur refuse toutes les pistes | `gate/home-sound` rouge, « …, par Web Audio » (mesuré dans Chromium ; Firefox, qui fait ce détour de lui-même, en est dispensé) ; avant T77, le premier cas ne se voyait pas |
 | Un geste sonne à l'appui, puis encore au clic | `gate/home-sound` rouge, « une seule fois » |
 | L'écoute des tests (`helpers/heard`) compte une piste refusée, ou ne rend pas ses 2,5 s au site | `gate/home-sound` rouge, « le lecteur refuse » ou « le lecteur ne répond pas » |
+| Un son casse en plein milieu, puis le navigateur annonce une fin | `gate/home-sound` rouge, « refusé » |
+| L'écoute ne rend plus muet le lecteur de Firefox | `gate/home-sound` rouge, « refusé », mais seulement sans sortie audio : sous Linux, pas sur un PC |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2

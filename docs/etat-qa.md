@@ -12,9 +12,8 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 **État de la suite QA au 27.12 (T77), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
 Playwright 1.64.0** : **2405 tests, 9 projets**. **Ensemble bloquant : 985 sur 985.**
-Lancés ici d'un bloc, avec le correctif de T77 : 985 passés, sortie 0, en 7,5 min. L'écoute des tests du son a encore changé après ;
-`home-sound` a donc été rejoué en entier : 134 sur 134 dans Chromium, 114 sur 114 dans Firefox. Firefox et WebKit sous Linux : résultat
-dans la PR de T77.
+Lancés ici d'un bloc, sur la version finale : 985 passés, 0 échec, en 8 min. `gate/home-sound` dans Firefox : 114 sur 114 ; sans sortie
+audio, 104 passés et 10 sautés. Firefox et WebKit sous Linux, version finale : résultat dans la PR de T77.
 Avant, en T76 : mêmes nombres, dont 130 tests bloquants pour les bruitages des quatre autres univers, et 90 dans chacun des deux
 autres moteurs. Un passage à huit processus au lieu de six en avait passé 984 : « survoler un lien ne pousse rien autour de lui », sur
 `/`, avait dépassé ses 90 s. Seul, ce test prend 8 s, contre le site en ligne aussi. Une autre suite tournait au même moment, processeur
@@ -36,6 +35,14 @@ rend ses 2,5 s au site : 80 sur 80, dont 2 refus. Ailleurs, un son qui passe par
 (`docs/pieges.md`, « Son des univers »). Le raté de T74, même page et même étape (1 sur 54 essais, puis 0 sur 104 allers-retours en boucle), est
 vraisemblablement un refus, pas démontré : trace perdue. Chaque lancement vide `test-results/` : donner à chacun son dossier
 (`PW_OUTPUT_DIR`). Pourquoi Firefox fait cela : **inconnu**.
+⚠️ **Sans sortie audio, comme sur les machines de GitHub, Firefox annonce une erreur en plein son, puis une fausse fin** : mesuré ici, 72 ms
+au lieu de 922 (`OnMediaSinkAudioError`). Le premier passage de T77 sous Linux (1398 tests, run 52070147231) n'avait aucun échec dans WebKit,
+et **14 dans Firefox**, tous dans `gate/home-sound` : l'écoute, qui note les erreurs depuis T77, effaçait un son bien parti. Celle d'avant
+acceptait la fausse fin, 0 à 0,4 s après le départ au lieu de 0,7 à 2,5. Elle rend maintenant ce lecteur muet : il se passe de sortie, et va à
+sa vraie fin. Un son cassé en route reste « refusé », quoi que le navigateur annonce ensuite.
+**Avant d'envoyer un changement de cette écoute**, jouer `home-sound` dans un Firefox sans sortie audio : 3 min ici, au lieu de 45 en ligne.
+Ajouter `'media.cubeb.force_null_context': true` aux `firefoxUserPrefs` de `playwright.config.ts`, sans le commiter. Les 14 échecs y
+étaient, et 7 autres.
 ⚠️ **Sur ce PC, lancer Firefox avec `--workers=4`.** Huit Firefox neufs à la fois figent l'accueil après le premier geste : 22 pages sur 106
 sans réponse pendant 3 à 19 s (mesuré le 27.12 sur `/`), autant sans le son et sans la trace, et 0 sur 26 sur une page de texte. Un test
 du son en est vraisemblablement tombé ; sa page, elle, n'est pas revenue en 90 s. Avec un seul Firefox, comme chez un visiteur : 0 sur 18,

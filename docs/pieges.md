@@ -330,7 +330,8 @@ bouton se regarde à 320, 375, 390, 768 et 1280 px, en 844 × 390 et en contrast
   Firefox, un navigateur à la fois : deux ensemble donnent de faux « muet ».
 - **Les tests se font en silence.** Playwright rend Chromium muet, pas Firefox : `playwright.config.ts` lui met le
   volume à zéro, sinon la pièce entend chaque bruitage. Pour mesurer la sortie de Windows, lancer le navigateur
-  soi-même, sans ces deux réglages.
+  soi-même, sans ces deux réglages. L'écoute (`helpers/heard`) rend aussi muet le lecteur de Firefox : sans sortie
+  audio, il annonce sinon une erreur en plein son, puis une fausse fin (`docs/etat-qa.md`).
 
 ## Feuille de style et DOMContentLoaded
 
