@@ -1032,6 +1032,11 @@ Mutations exécutées le 26.12, sur les bruitages, une par une, dans `src/` avec
 | La perche du sport sonne dès l'appui, au lieu d'attendre le clic | **passe** : l'appui n'est vérifié que là où il est voulu |
 | Aux Rayons X, sur téléphone, le mot du bouton retiré au lieu d'être masqué | `a11y/axe` rouge à 375 px : le bouton n'a plus de nom |
 | Le bouton du Japon poussé hors de l'écran d'un téléphone | `gate/mobile-375` rouge, en donnant la largeur de la page |
+| Le site ne joue plus de secours quand le lecteur refuse une piste | `gate/home-sound` rouge, « le lecteur refuse » seulement |
+| Le site n'attend plus la réponse du lecteur, ou son secours part deux fois | `gate/home-sound` rouge, « le lecteur ne répond pas » seulement ; avant T77, aucun test ne le voyait |
+| Tout passe par Web Audio, muet sur un vrai téléphone, ou le lecteur refuse toutes les pistes | `gate/home-sound` rouge, « …, par Web Audio » (mesuré dans Chromium ; Firefox, qui fait ce détour de lui-même, en est dispensé) ; avant T77, le premier cas ne se voyait pas |
+| Un geste sonne à l'appui, puis encore au clic | `gate/home-sound` rouge, « une seule fois » |
+| L'écoute des tests (`helpers/heard`) compte une piste refusée, ou ne rend pas ses 2,5 s au site | `gate/home-sound` rouge, « le lecteur refuse » ou « le lecteur ne répond pas » |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2

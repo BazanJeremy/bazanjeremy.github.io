@@ -88,7 +88,8 @@ export function play(gestures: readonly Gesture[]): void {
     const mine = (playing = {});
     const rescue = () => {
       if (playing !== mine || !window.AudioContext) return;
-      clearTimeout(patience);
+      // Only once: to pause a player that gave no answer makes it refuse as well.
+      playing = undefined;
       player.pause();
       context ??= new AudioContext();
       context.resume().catch(() => {});

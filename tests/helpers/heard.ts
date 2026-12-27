@@ -10,7 +10,7 @@ import type { SoundHome } from '../fixtures/sound.ts';
 import { compiledSounds } from './compiled-sounds.ts';
 
 /** « demandé » tant que rien ne sort ; « coupé » s'il s'arrête avant sa fin. */
-export type State = 'demandé' | 'joue' | 'coupé' | 'fini';
+export type State = 'demandé' | 'joue' | 'coupé' | 'fini' | 'refusé';
 export type Heard = [sound: string, state: State];
 
 type Track = { readonly name: string; readonly samples: Int16Array };
@@ -63,6 +63,7 @@ const ear = () => {
       });
       player.addEventListener('pause', () => player.ended || tell(id, 'coupé'));
       player.addEventListener('ended', () => tell(id, 'fini'));
+      player.addEventListener('error', () => tell(id, 'refusé'));
       // Une nouvelle piste chasse l'ancienne, sans que le lecteur annonce de pause.
       player.addEventListener('emptied', () => tell(id, 'coupé'));
       return player;
@@ -89,7 +90,45 @@ const ear = () => {
   };
 };
 
-/** À poser avant d'ouvrir la page. La liste se remplit au fil des sons, d'une page à l'autre. */
+/** Là, et là seulement, un lecteur peut faire défaut sans que ce soit une panne du site. */
+const unsure = new WeakSet<Page>();
+
+/**
+ * Les deux pannes vues dans Firefox, avec de bonnes pistes : le lecteur refuse, ou ne répond
+ * rien. À poser avant l'oreille.
+ */
+export async function breakPlayer(page: Page, how: 'refuse' | 'ne répond pas'): Promise<void> {
+  unsure.add(page);
+  await page.route('**/jamais.wav', () => {});
+  await page.addInitScript((refuses) => {
+    const player = HTMLMediaElement.prototype;
+    if (refuses) {
+      player.play = function () {
+        for (const name of ['play', 'error']) this.dispatchEvent(new Event(name));
+        return Promise.reject(new DOMException('refusé', 'NotSupportedError'));
+      };
+      return;
+    }
+    // Il attend une piste qui n'arrive jamais, et croit tenir la bonne.
+    const { set } = Object.getOwnPropertyDescriptor(player, 'src')!;
+    let track = '';
+    Object.defineProperty(player, 'src', {
+      get: () => track,
+      set(wanted: string) {
+        track = wanted;
+        set!.call(this, '/jamais.wav');
+      },
+    });
+  }, how === 'refuse');
+}
+
+/**
+ * À poser avant d'ouvrir la page. La liste se remplit au fil des sons, d'une page à l'autre.
+ *
+ * Un son doit sortir du lecteur : par Web Audio seul, un vrai téléphone restait muet. Firefox
+ * laisse parfois tomber une bonne piste, et le site la joue alors par Web Audio : là, et quand
+ * le test casse le lecteur, la piste perdue s'oublie. Ailleurs, le nom du son dit le détour.
+ */
 export async function listen(page: Page, ...homes: readonly SoundHome[]): Promise<Heard[]> {
   const tracks = (await Promise.all(homes.map((home) => (known[home.world] ??= tracksOf(home))))).flat();
   // Deux pas sur 32767 : un autre moteur peut arrondir autrement.
@@ -100,15 +139,34 @@ export async function listen(page: Page, ...homes: readonly SoundHome[]): Promis
 
   const heard: Heard[] = [];
   const byId = new Map<number, Heard>();
+  if (page.context().browser()?.browserType().name() === 'firefox') unsure.add(page);
+  /** Personne ne l'a entendu. */
+  const forget = (id: number) => {
+    heard.splice(heard.indexOf(byId.get(id)!), 1);
+    byId.delete(id);
+  };
+  let visit = 0;
+  page.on('framenavigated', (frame) => void (frame === page.mainFrame() && visit++));
   await page.exposeFunction('tell', (id: number, state: State, samples?: Int16Array) => {
     if (samples) {
-      byId.set(id, [nameOf(samples), state]);
+      const detour = state === 'joue' && !unsure.has(page) ? ', par Web Audio' : '';
+      byId.set(id, [nameOf(samples) + detour, state]);
       heard.push(byId.get(id)!);
+      // Le site laisse 2,5 s au lecteur, mais l'horloge de la page est arrêtée : on les lui rend. Un
+      // son dont on a quitté la page ne répondra plus, et compte quand même.
+      const here = visit;
+      setTimeout(() => {
+        if (!unsure.has(page) || visit !== here || byId.get(id)?.[1] !== 'demandé') return;
+        forget(id);
+        page.clock.runFor(3000).catch(() => {});
+      }, 3000).unref();
       return;
     }
     const sound = byId.get(id);
+    if (!sound) return;
+    if (state === 'refusé' && unsure.has(page)) forget(id);
     // La piste suivante vide aussi un lecteur qui avait fini.
-    if (sound && sound[1] !== 'fini') sound[1] = state;
+    else if (sound[1] !== 'fini') sound[1] = state;
   });
   await page.addInitScript(ear);
   return heard;

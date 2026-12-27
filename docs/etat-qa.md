@@ -10,21 +10,34 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 26.12 (T76), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
+**État de la suite QA au 27.12 (T77), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
 Playwright 1.64.0** : **2405 tests, 9 projets**. **Ensemble bloquant : 985 sur 985.**
-Les bruitages des quatre autres univers y ajoutent 130 tests bloquants, et 90 dans chacun des deux autres moteurs.
-Lancés ici d'un bloc, sur la version finale : 985 passés, sortie 0, en 7,6 min. Un passage d'avant, à huit processus au lieu
-de six, en avait passé 984 : « survoler un lien ne pousse rien autour de lui », sur `/`, avait dépassé ses 90 s. Seul, ce test prend
-8 s, contre le site en ligne aussi : la machine était chargée, cause précise inconnue. Dans Firefox, sous Windows,
-`gate/home-sound` a d'abord donné 113 sur 114 : le premier son finissait avant que le deuxième geste n'arrive. L'oreille des
-tests (`helpers/heard`) fige donc un son dès qu'il joue ; les tests touchés repassent dans les deux navigateurs.
+Lancés ici d'un bloc, avec le correctif de T77 : 985 passés, sortie 0, en 7,5 min. L'écoute des tests du son a encore changé après ;
+`home-sound` a donc été rejoué en entier : 134 sur 134 dans Chromium, 114 sur 114 dans Firefox. Firefox et WebKit sous Linux : résultat
+dans la PR de T77.
+Avant, en T76 : mêmes nombres, dont 130 tests bloquants pour les bruitages des quatre autres univers, et 90 dans chacun des deux
+autres moteurs. Un passage à huit processus au lieu de six en avait passé 984 : « survoler un lien ne pousse rien autour de lui », sur
+`/`, avait dépassé ses 90 s. Seul, ce test prend 8 s, contre le site en ligne aussi. Une autre suite tournait au même moment, processeur
+à 100 % : lien vraisemblable, pas prouvé. Dans Firefox, sous Windows, `gate/home-sound` a d'abord donné 113 sur 114 : le premier son
+finissait avant que le deuxième geste n'arrive. L'oreille des tests (`helpers/heard`) fige donc un son dès qu'il joue. **Firefox et
+WebKit sous Linux** (`suite=cross-browser`, 1398 tests, 49 min, run 52061373358) : 1364 passés, 31 sautés, 1 instable déjà connu
+(plus bas) et **2 échecs, corrigés en T77**, au clavier sur la page du sport, dans WebKit : une flèche vers le bas sur le dernier outil n'y
+choisit rien, alors que Chromium et Firefox reviennent au premier. Le site avait raison de se taire ; le test prend maintenant l'autre flèche.
 Avant, en T74 : 2095 tests, 855 bloquants. Lancés ici d'un bloc : 853 passés, et 2 rouges à cause d'un test encore en
 brouillon ; corrigé, il passe. Firefox et WebKit sous Linux (`suite=cross-browser`, 1218 tests, 39 min) : 1194 passés, 21 sautés,
 1 instable déjà connu (plus bas) et **2 échecs, corrigés** : dans Firefox, le son de secours ne s'annonçait jamais « coupé ». Reproduit
 ici à l'identique en privant Firefox de sortie audio : l'horloge de Web Audio y reste à zéro. Ce n'est pas le site ; ces deux tests
-se sautent dans ce cas.
-⚠️ **Un raté non expliqué, dans Firefox sous Windows** : `gate/home-sound`, « le son le reste d'une page à l'autre », à l'étape « au
-retour », sur `/guitare/`, une fois sur quatre essais. Trace perdue, une autre suite l'a écrasée : cause **inconnue**, site ou test.
+se sautent dans ce cas. Relancé avec la version finale des tests : 1194 passés, 23 sautés, 1 instable, 0 échec.
+⚠️ **Firefox laisse parfois tomber une bonne piste** (vu sous Windows, huit navigateurs à la fois) : il la refuse, « could not be decoded » pour
+une piste juste à l'octet près, ou ne répond rien. Le site passe alors par Web Audio : sur 4 959 gestes mesurés à part, aucun sans son. Les
+tests, eux, comptaient la piste refusée comme un son, et leur horloge arrêtée n'atteignait jamais les 2,5 s laissées au lecteur : 2 ratés
+sur 50 essais de « le son le reste d'une page à l'autre », un refus à chaque raté. Dans Firefox, `helpers/heard` oublie maintenant une piste refusée, et
+rend ses 2,5 s au site : 80 sur 80, dont 2 refus. Ailleurs, un son qui passe par Web Audio fait échouer le test. **Un vrai défaut du site était dessous** : sans réponse, le secours partait deux fois
+(`docs/pieges.md`, « Son des univers »). Le raté de T74, même page et même étape (1 sur 54 essais, puis 0 sur 104 allers-retours en boucle), est
+vraisemblablement un refus, pas démontré : trace perdue. Chaque lancement vide `test-results/` : donner à chacun son dossier
+(`PW_OUTPUT_DIR`). Pourquoi Firefox fait cela : **inconnu**. Vu une fois aussi : une page figée au premier geste, trois secondes avant que
+le secours ne parte, et que Firefox n'a pas su refermer. Cause inconnue ; pas revu avec quatre Firefox au lieu de huit
+(`--workers=4`), et la suite du son y prend les mêmes 2 min.
 Avant, en T73 : 2013 tests, 1992 passés, 21 sautés, 0 échec, 0 instable, lancés en
 lots contre un serveur statique et la production, **un navigateur à la fois**. Juste avant, WebKit et Firefox
 ensemble avaient fait dépasser leurs 90 s à deux tests de WebKit (« Sans mouvement », les deux pages du
@@ -35,7 +48,8 @@ l'accueil, dans deux langues, chacun rejoué dans tous ses états.
 ⚠️ **Vert ici ne veut pas dire vert en ligne.** Au premier envoi, le même ensemble (800 tests alors, 800
 passés sous Windows) a rougi 3 fois dans la CI, à raison : le même texte y est plus large, et deux défauts
 du site n'apparaissaient que là (`docs/pieges.md`, « Univers de l'accueil »). Corrigés, l'ensemble y est vert.
-C'est la CI qui engage. Elle demande maintenant **10 min 14 s**, à deux processus, contre 2 à 3 min avant T71.
+C'est la CI qui engage. Elle demandait **10 min 14 s** en T71, à deux processus, contre 2 à 3 min avant ; **13 min 22 s** en T76, et de 8 à
+14 min, pour les mêmes 855 tests, dans les trois PR d'avant.
 ⚠️ **Et la CI d'une PR ne lance que Chromium.** Firefox et WebKit sous Linux ne tournent que la nuit. Lancés à
 la main le 26.12 sur la branche de T71 : 1126 passés, 21 sautés, 1 instable, **2 échecs, dans WebKit**, sur la
 page du Japon, trop lente à redessiner. Corrigée en T72 : **0 échec, 1124 passés, 21 sautés, 5 instables**, sur une
@@ -52,8 +66,9 @@ bien animée, 9 à 11 s après la réponse ; la dernière, rien avant la fin de 
 ou plus, sans animation : au-delà de 4 s environ, un navigateur y renonce (mesuré dans Chromium et WebKit : animé à
 3,5 s, plus à 4,5 s). Sans carte graphique, WebKit compose tout l'écran à chaque image du passage : 2 images par
 seconde en 1280 × 800, 10 en 480 × 400 (sous Windows). Le test se fait donc dans une petite fenêtre, et attend 15 s :
-depuis, dix-neuf sur vingt du premier coup sous Linux (deux passages). Pourquoi Linux est si lent, et la vitesse sur un vrai
-Safari : inconnus.
+depuis, sous Linux, dix sur dix au premier de cinq passages, puis quatre fois de suite le même raté au premier essai : `/`, en
+venant de `/guitare/`, « sans animation ». Il existait avant le son. Pourquoi Linux est si lent, pourquoi cette page, et la vitesse
+sur un vrai Safari : inconnus.
 ⚠️ **Les chiffres précédents
 (472 tests, 204 bloquants, 26 pages) étaient restés sur l'état du 12.10 pendant DEUX paires
 d'articles** — T41 puis T43 —, et le compte a bougé parce que **le site a grandi, pas la
