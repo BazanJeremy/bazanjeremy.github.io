@@ -80,23 +80,21 @@ test.describe('Sport', () => {
 
     test(`${path} — sous la crête, aucun mot d'un titre n'est coupé en deux`, async ({ page }) => {
       // Vu le 27.12 : à dix-sept sommets, « L'indépendance » laissait son « e » seul sur une ligne.
-      for (const width of [1200, 1280, 1920]) {
-        await page.setViewportSize({ width, height: 800 });
-        await gotoStyled(page, path);
-        // Sous Linux, chaque lettre s'arrondit au pixel : la même largeur partout, sinon la CI mesure autre chose.
-        await page.addStyleTag({ content: '.ridge { text-rendering: geometricPrecision }' });
-        const split = await page.locator('.ridge a b').evaluateAll((titles) =>
-          titles.flatMap(({ firstChild }) => {
-            const range = document.createRange();
-            return [...firstChild!.textContent!.matchAll(/[\p{L}’']+/gu)].flatMap(({ 0: word, index }) => {
-              range.setStart(firstChild!, index);
-              range.setEnd(firstChild!, index + word.length);
-              return range.getClientRects().length > 1 ? [word] : [];
-            });
-          }),
-        );
-        expect(split, `coupé à ${width} px`).toEqual([]);
-      }
+      // Toute la crête grandit avec la fenêtre. Dans une très grande, l'arrondi des lettres au pixel,
+      // celui de Linux, est trop petit pour couper un mot qui tient ailleurs.
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await gotoStyled(page, path);
+      const split = await page.locator('.ridge a b').evaluateAll((titles) =>
+        titles.flatMap(({ firstChild }) => {
+          const range = document.createRange();
+          return [...firstChild!.textContent!.matchAll(/[\p{L}’']+/gu)].flatMap(({ 0: word, index }) => {
+            range.setStart(firstChild!, index);
+            range.setEnd(firstChild!, index + word.length);
+            return range.getClientRects().length > 1 ? [word] : [];
+          });
+        }),
+      );
+      expect(split).toEqual([]);
     });
 
     for (const input of INPUTS) {

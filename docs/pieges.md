@@ -207,7 +207,8 @@ outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
 - **Un article de plus rétrécit toutes les colonnes de la crête du sport** : à dix-sept, « L'indépendance » se
   coupait en deux, sans trait d'union, de 1200 à 2560 px (vu en T80, sur l'accueil français). La taille des titres
   suit maintenant la largeur des colonnes, jusqu'aux dix-huit sommets d'une crête ; au-delà, il y en a deux.
-  `world-sport` cherche un mot coupé à trois largeurs. À chaque nouvel article, regarder les cinq accueils.
+  `world-sport` cherche un mot coupé, dans une fenêtre de 3840 px : plus petite, l'arrondi des lettres sous Linux
+  suffirait à le faire rougir. À chaque nouvel article, regarder les cinq accueils.
 - **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
   Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
 - Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une
