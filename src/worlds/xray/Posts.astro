@@ -1,8 +1,8 @@
 ---
-/** Every article is a piece of luggage: the one pointed at goes on the screen. */
+/** The latest articles are pieces of luggage: the one pointed at goes on the screen. */
 import { useTranslations, type Locale } from '../../i18n/utils';
-import { blogPath } from '../addresses';
-import { getCards } from '../content';
+import { getLatest } from '../../lists';
+import Picks from './Picks.astro';
 
 interface Props {
   lang: Locale;
@@ -12,13 +12,12 @@ interface Props {
 
 const { lang, except } = Astro.props;
 const t = useTranslations(lang);
-const posts = (await getCards('xray', lang)).filter(({ slug }) => slug !== except);
+const { posts, choices } = await getLatest('xray', lang, except);
 ---
 
 <section id={t.blog.id} class="posts">
   <div class="screen">
     <h2>{t.xray.posts.heading}</h2>
-    <a href={blogPath('xray', lang)}>{t.blog.all}</a>
   </div>
   <ul class="luggage">
     {
@@ -44,4 +43,5 @@ const posts = (await getCards('xray', lang)).filter(({ slug }) => slug !== excep
       ))
     }
   </ul>
+  <Picks lang={lang} choices={choices} />
 </section>

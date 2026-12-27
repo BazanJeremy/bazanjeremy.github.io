@@ -6,6 +6,7 @@ import { useTranslations } from '../../i18n/utils';
 import type { ListPage } from '../../lists';
 import Folios from '../Folios.astro';
 import World from '../World.astro';
+import Picks from './Picks.astro';
 
 type Props = ListPage;
 
@@ -21,20 +22,7 @@ const fonts = ['sirin-stencil-latin-400-normal', 'shippori-mincho-b1-latin-800-n
       <h1>{blog.heading}</h1>
       <p>{blog.lead}</p>
     </header>
-    <nav class="picks" aria-label={blog.tag_choice}>
-      <span class="rod" aria-hidden="true" />
-      <ul>
-        {
-          choices.map(({ label, count, href, current }) => (
-            <li>
-              <a href={href} aria-current={current ? 'true' : undefined}>
-                <b>{label}</b> <span>{count}</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
+    <Picks lang={lang} choices={choices} />
     <ol class="lamps">
       {
         posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (

@@ -6,6 +6,7 @@ import { useTranslations } from '../../i18n/utils';
 import type { ListPage } from '../../lists';
 import Folios from '../Folios.astro';
 import World from '../World.astro';
+import Picks from './Picks.astro';
 import { peak, wide } from './ridge';
 
 type Props = ListPage;
@@ -24,16 +25,7 @@ const behind = (height: number) => summits.filter((summit) => summit.height > he
     <header class="catalog-head">
       <h1>{blog.heading}</h1>
       <p>{blog.lead}</p>
-      <nav class="picks" aria-label={blog.tag_choice}>
-        <i class="pole" aria-hidden="true" />
-        {
-          choices.map(({ label, count, href, current }) => (
-            <a class="sign" href={href} aria-current={current ? 'true' : undefined}>
-              <b>{label}</b> <span>{count}</span>
-            </a>
-          ))
-        }
-      </nav>
+      <Picks lang={lang} choices={choices} />
     </header>
     <ol class="peaks">
       {

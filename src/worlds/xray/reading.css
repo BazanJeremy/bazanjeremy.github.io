@@ -291,24 +291,6 @@
 .board { display: grid; grid-template-columns: clamp(44px, 5vw, 84px) minmax(220px, 1fr) minmax(0, 3.3fr); gap: 0 clamp(16px, 2vw, 34px); align-items: center; padding: 14px var(--side) 14px 14px; background: #fff; }
 .board .bars { align-self: stretch; background: var(--code-v); }
 .board p { font-size: clamp(14px, 1.1vw, 18px); font-weight: 600; line-height: 1.45; }
-.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-:is(.picks, .folios) a { overflow: clip; display: grid; grid-template: minmax(66px, 1fr) 36px / auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 4px 14px 0; background: var(--ink); color: #fff; }
-:is(.picks, .folios) a:hover { background: var(--signal-ink); }
-.picks span, .folios p > * { font: 400 clamp(36px, 3.1vw, 56px)/0.9 var(--display); }
-.picks b { font-size: 14px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-/* Pointing at a category moves its belt. */
-:is(.picks, .folios) a::before {
-  content: "";
-  grid-area: 2 / 1 / 3 / -1;
-  align-self: stretch;
-  margin-inline: -14px;
-  background:
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='146' height='30' viewBox='0 0 146 30'><g fill='%232b3a66' stroke='%23aab6d6' stroke-width='1.6'><path d='M20 6V2.500h10V6' fill='none'/><rect x='8' y='6' width='34' height='20' rx='4'/><circle cx='66' cy='16' r='9.500'/><path d='M104 6V2.500h12V6' fill='none'/><rect x='88' y='6' width='44' height='20' rx='9'/></g><g fill='none' stroke-width='2.4' stroke-linecap='round'><circle cx='20' cy='16' r='4.500' stroke='%235fa8ff'/><path d='M30 12v8M61.500 16h9M66 11.500v9' stroke='%23ff9f43'/><path d='M98 16l4.500 4.500 8-9' stroke='%2342c987'/><path d='M118 12v8M123 12v8' stroke='%235fa8ff'/></g></svg>") 0 50% / 146px 30px repeat-x,
-    linear-gradient(#6a7696 0 3px, #0000 3px calc(100% - 3px), #6a7696 0),
-    repeating-linear-gradient(90deg, #222a3f 0 34px, #05070d 34px 36.5px);
-  transition: background-position 0.9s linear;
-}
-:is(.picks, .folios) a:hover::before, :is(.picks, .folios) a:focus-visible::before { background-position: 146px 50%, 0 0, 146px 0; }
 /* The current one is under the scanner. */
 :is(.picks, .folios) [aria-current] { background: var(--paper); color: var(--ink); outline: 5px solid var(--signal); outline-offset: -5px; }
 :is(.picks, .folios) [aria-current]:hover { background: #fff; }
@@ -395,9 +377,7 @@
 
 @media (max-width: 1199px) {
   .board { grid-template-columns: 44px minmax(0, 1fr); row-gap: 14px; }
-  .picks { grid-column: 1 / -1; }
-  :is(.picks, .folios) a { column-gap: 9px; padding-inline: 10px; }
-  .picks b { font-size: 13px; }
+  .board .picks { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .reading { --neck: 30px; --gap: 18px; --gate: 66px; --post: 5px 2px; }
@@ -440,11 +420,6 @@
   :lang(en) .banner { font-size: 22.3vw; }
   .board { padding: 12px var(--side) 16px 12px; }
   .board p { font-size: 13.5px; }
-  .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  :is(.picks, .folios) a { grid-template-rows: minmax(54px, 1fr) 32px; }
-  .picks a:first-child { grid-column: 1 / -1; }
-  :is(.picks, .folios) span { font-size: 32px; }
-  .picks b { font-size: 13px; }
   .monitors { row-gap: 28px; }
   .monitors li a { gap: 20px; }
   .monitors .label { margin-inline: 8px; padding: 42px 16px 14px; }

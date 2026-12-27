@@ -291,43 +291,8 @@
 .catalog-head { display: flex; flex-wrap: wrap; align-items: baseline; align-items: last baseline; gap: 6px clamp(24px, 3.4vw, 56px); padding: clamp(14px, min(3vw, 3.6vh), 46px) var(--side) clamp(16px, min(2.4vw, 3vh), 36px); text-shadow: 0 2px 22px var(--ink); }
 .catalog h1 { color: var(--cream); font: 800 clamp(46px, min(8.6vw, 15.5vh), 136px)/1.04 var(--title); }
 .catalog-head p { max-width: 15.5em; text-wrap: balance; font-weight: 700; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; }
-/* The categories: strips of cloth on a bamboo rod. */
-.picks { --fall: clamp(144px, 17vh, 164px); position: relative; padding-top: 11px; }
-.picks .rod { top: 0; }
-.picks ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; padding-inline: var(--side); }
-.picks li:nth-child(3n + 2) { --dye: #234a88; }
-.picks li:nth-child(3n) { --dye: #1b3463; }
-.picks a {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 8px;
-  min-height: var(--fall);
-  padding: 22px 10px 20px;
-  background:
-    url("./images/weave.webp") 0 0 / 240px,
-    url("./images/folds.webp") calc(var(--i, 0) * 25%) 0 / 500% 100%,
-    linear-gradient(90deg, #060c2077, #0000 9%, #0000 91%, #060c2077),
-    linear-gradient(var(--dye, #235a90) 45%, var(--foot, #0c1938));
-  color: #fff;
-  font: 400 clamp(22px, 1.95vw, 30px)/1.05 var(--stencil);
-  letter-spacing: 0.02em;
-  text-align: center;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 1px) 40%, calc(100% - 5px) 100%, 50% calc(100% - 5px), 4px calc(100% - 1px), 1px 40%);
-  transform: perspective(900px) rotateX(0deg);
-  transform-origin: 50% 0;
-  transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.5, 1);
-}
-.picks a:hover { transform: perspective(900px) rotateX(-16deg); }
-.picks a:focus-visible { outline-offset: -9px; }
-.picks b { font-weight: 400; }
-/* The number is in a ring, like a crest. */
-.picks a span { order: -1; width: 64px; height: 64px; display: grid; place-items: center; border: 4px solid var(--cream); border-radius: 50%; font: 800 28px/1 var(--title); letter-spacing: 0; }
-.picks a[aria-current] { --dye: #a92913; --foot: #8d1f0b; min-height: calc(var(--fall) + 26px); }
-.picks li:nth-child(2) { --i: 1; }
-.picks li:nth-child(3) { --i: 2; }
-.picks li:nth-child(4) { --i: 3; }
-.picks li:nth-child(5) { --i: 4; }
+/* The strip of the current list is longer, and red. */
+.picks a[aria-current] { min-height: calc(var(--fall) + 26px); }
 
 .lamps { display: grid; align-items: start; gap: 0 clamp(26px, 3.2vw, 56px); max-width: 1580px; margin-inline: auto; padding: 8px calc(var(--side) + 0.8vw) 0; }
 .lamps li { --drop: 66px; position: relative; padding: var(--drop) 0 22px; view-timeline-name: --lamp; }
@@ -471,28 +436,18 @@
 
   .catalog h1 { font-size: 11.4vw; }
   .evening { height: 100lvh; margin-bottom: -100lvh; }
-  /* Narrow strips: their names read from top to bottom, as on the home page. */
-  .picks { --fall: 258px; }
-  .picks ul { gap: 3px; padding-inline: 8px; }
-  .picks a { align-content: start; padding: 22px 0 18px; font-size: 22px; }
-  .picks b { writing-mode: vertical-rl; }
-  .picks a span { width: 44px; height: 44px; border-width: 3px; font-size: 20px; }
   .lamps { padding-inline: 18px; }
 }
-/* A phone on its side: a lower title, short cloths, and names that read across. */
+/* A phone on its side: a lower title. */
 @media (max-height: 500px) {
   .catalog-head { column-gap: 20px; }
   .catalog h1 { font-size: min(15.5vh, 6vw); }
   .catalog-head p { max-width: 13.6em; }
-  .picks { --fall: 94px; }
-  .picks a { align-content: center; gap: 5px; padding: 17px 6px 12px; font-size: 19px; }
-  .picks b { writing-mode: horizontal-tb; }
-  .picks a span { width: 36px; height: 36px; border-width: 2.5px; font-size: 17px; }
 }
 
 @media print {
   .article { display: block; }
-  .street, .opposite, .evening, .picks, .prose h2::before { display: none; }
+  .street, .opposite, .evening, .prose h2::before { display: none; }
 }
 
 /* The pages: small lanterns and strips of cloth, on the same wire. */

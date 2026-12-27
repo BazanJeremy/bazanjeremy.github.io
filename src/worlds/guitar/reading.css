@@ -252,12 +252,8 @@
 /* The English title is longer: on a phone, it has to fit on its line too. */
 :lang(en) .catalog h1 { --fit: 21vw; }
 .catalog-head p { max-width: 25em; padding-bottom: 0.7em; font-weight: 800; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.3; }
-.picks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
-/* The categories are picks. */
-.picks a { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 26px 9px; background: linear-gradient(160deg, #6b1608, #3b0c05); color: #fff1d6; font-size: 19px; border-radius: 26px 26px 30px 30px / 20px 20px 40px 40px; box-shadow: 0 6px 12px #3a0f0488, inset 0 2px 0 #ff9a5a66; transition: translate 0.18s; }
-.picks a:hover { translate: 0 -4px; background: #9e1f05; }
-.picks [aria-current], .picks [aria-current]:hover { background: linear-gradient(160deg, #ffe08c, #f5a01d); color: var(--ebony); }
-.picks span { font-weight: 800; opacity: 0.86; }
+.catalog-head .picks { grid-column: 1 / -1; }
+.picks [aria-current]:hover { background: linear-gradient(160deg, #ffe08c, #f5a01d); }
 .sleeves { display: grid; gap: clamp(28px, 2.9vw, 44px) clamp(20px, 2.4vw, 36px); max-width: 1500px; margin-inline: auto; }
 .sleeves li { position: relative; transition: rotate 0.25s, translate 0.25s; }
 .sleeves li:nth-child(3n + 1) { rotate: -0.9deg; }
@@ -295,7 +291,7 @@
 @media (min-width: 1140px) {
   .catalog h1 { grid-row: span 2; }
   .catalog-head p { max-width: none; padding: 0; text-wrap: balance; }
-  .picks { grid-column: 2; }
+  .catalog-head .picks { grid-column: 2; }
   .sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sleeves li:first-child { grid-row: span 2; }
 }
@@ -308,7 +304,6 @@
   .reading .menu { padding: 9px 14px 5px; gap: 0; }
   .reading .menu nav { order: 1; flex-basis: 100%; }
   .reading .menu ul { justify-content: space-between; }
-  .picks a { min-height: 46px; padding-inline: 18px; font-size: 17px; }
 }
 @media (max-width: 620px) {
   .reading { --edge: 17px; }

@@ -87,9 +87,9 @@ const measure = (i: number, count: number) => ({
 export const frame = { width: 96, height: 330, box: '-96 0 192 660' } as const;
 const ground = 300;
 
-/** The summits of `count` articles, and the order in which they hide one another. */
-export function ridge(count: number) {
-  const summits = Array.from({ length: count }, (_, i) => measure(i, count));
+/** The summits of the latest articles, `count` in all, and the order in which they hide one another. */
+export function ridge(latest: number, count: number) {
+  const summits = Array.from({ length: latest }, (_, i) => measure(i, count));
   const highestFirst = summits.map((_, i) => i).sort((a, b) => summits[b].height - summits[a].height);
 
   return summits.map(({ height, shift, half }, i) => ({
