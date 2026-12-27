@@ -788,6 +788,8 @@ au lieu de coder un nombre en dur.
   prouve que les autres disent la même chose. Ce qui dépend de l'habillage, lui, se vérifie
   dans chaque univers : sur `samplePages`, une page de chaque forme, ou sur `pages` quand
   c'est rapide.
+- **Un test qui ouvre toutes ces pages à la suite porte `test.slow()`.** Sans lui, 30 s : assez
+  dans Chromium, trop court pour WebKit sous Linux, que la CI d'une PR ne lance pas (T79).
 - **Toujours naviguer vers la forme à slash final** (`/blog/x/`). Sans lui, l'adresse
   donne un **301 en production** mais répond **200 sans redirection** sous
   `astro preview` (mesuré). `links-anchors` refuse un lien du site qui l'oublie ; la

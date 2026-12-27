@@ -46,6 +46,7 @@ test.describe('Liens internes et ancres', () => {
   });
 
   test('aucun lien interne ne pointe une ancre inexistante', async ({ page }) => {
+    test.slow(); // toutes les pages à la suite : plus de 30 s pour WebKit sous Linux
     // Un seul test, un seul parcours des pages : on collecte d'abord tous
     // les `id` de chaque page, puis on valide tous les liens contre cette
     // carte. Valider page par page obligerait à recharger les cibles.
@@ -94,6 +95,7 @@ test.describe('Liens internes et ancres', () => {
   });
 
   test('aucune ancre ni segment d\'URL dans la liste rouge', async ({ page }) => {
+    test.slow(); // toutes les pages à la suite : plus de 30 s pour WebKit sous Linux
     const findings: Finding[] = [];
 
     for (const p of openedPages) {
@@ -115,6 +117,7 @@ test.describe('Liens internes et ancres', () => {
   });
 
   test('l\'ancre #tools n\'existe nulle part', async ({ page }) => {
+    test.slow(); // toutes les pages à la suite : plus de 30 s pour WebKit sous Linux
     // `#tools` n'est pas interdit par la liste rouge du vocabulaire — il est
     // interdit par la décision « les ancres ne sont pas traduites ». La version
     // EN pointe donc la même ancre que la FR. Vérifié sur la locale EN, là où

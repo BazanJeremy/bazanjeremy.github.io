@@ -124,6 +124,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
   }
 
   test('les titres sont uniques sur toutes les pages', async ({ page }) => {
+    test.slow(); // toutes les pages à la suite : plus de 30 s pour WebKit sous Linux
     // Deux pages au même titre, et un moteur en choisit une : l'autre
     // disparaît des résultats sans que rien ne le signale.
     const byTitle = new Map<string, string[]>();
@@ -140,6 +141,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
   });
 
   test('les trois hreflang sont présents et cohérents', async ({ page }) => {
+    test.slow(); // toutes les pages à la suite : plus de 30 s pour WebKit sous Linux
     // Le détail du chaînage est couvert par `i18n-toggle`. Ici on vérifie
     // seulement que les trois balises existent partout : une seule manquante
     // et le signal de langue devient ambigu pour les moteurs. Une page qui donne une

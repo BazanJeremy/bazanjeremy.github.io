@@ -11,12 +11,20 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 ## Dernier état mesuré
 
 **État de la suite QA au 27.12 (T78), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2606 tests,
-9 projets**. **Ensemble bloquant : 1082 sur 1082**, `npm run test:gate` d'un bloc sur la version finale, en 8,8 min, sans réessai.
+9 projets**. **Ensemble bloquant : 1082 sur 1082**, `npm run test:gate` d'un bloc sur la version finale, en 8,5 min, sans réessai.
 Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais l'ensemble bloquant n'a pris que 97 tests : `gate/blog-worlds` compare
 les 176 nouvelles à celles des Rayons X, et les autres contrôles n'ouvrent que celles-ci (`openedPages`), plus une page
 de chaque forme dans chaque univers (`samplePages`). Sous Windows, les six fichiers qui touchent au blog, dans les deux autres
-moteurs : Firefox 147 sur 147, WebKit 132 passés et 15 sautés, voulus. **Firefox et WebKit sous Linux** : résultat dans la PR de T78.
-⚠️ **`prod-http` est rouge jusqu'au déploiement** pour les 176 adresses nouvelles, et c'est attendu. Il vérifie aussi qu'une adresse
+moteurs : Firefox 147 sur 147, WebKit 132 passés et 15 sautés, voulus. **Firefox et WebKit
+sous Linux** (`suite=cross-browser`, 1502 tests, 52 min, run 52140793100) : 1462 passés, 35 sautés, 3 rouges et 2 instables, tous dans WebKit.
+Un des instables, `gate/home-switch`, l'était déjà en T77. Les quatre autres sont des **délais, pas des pages fausses** : ces tests ouvrent 30 ou
+54 pages à la suite en 30 s, et deux s'arrêtaient à la 48e et à la 54e. Une page du blog coûte plus à ouvrir depuis T78 : 130 ms dans
+WebKit, ici, au lieu de 28, contre 230 pour un accueil. **Corrigé en T79 par `test.slow()`** dans les neuf tests de cette sorte. Reproduit
+ici avec une limite de 5 s : les neuf anciennes versions échouent, huit des nouvelles passent, la neuvième demande 16,5 s. Pas encore relancé sous Linux.
+⚠️ **Firefox et WebKit ne se lancent pas ensemble sur la machine de Jérémy** : trois rouges dans WebKit, des délais encore, et 30 sur 30 une
+fois seul (mesuré le 27.12, trois fenêtres chacun).
+**En ligne depuis le 27.12, 18 h 39** : les 519 fichiers du site sont ceux d'un `main` construit en LF, `prod-http` 5 sur 5, `motion` 14 sur 14.
+`prod-http` était rouge jusque-là pour les 176 adresses nouvelles, comme attendu. Il vérifie aussi qu'une adresse
 sans slash final, comme le site les écrivait jusque-là, redirige en une seule fois.
 Avant, en T77 : **2405 tests**, 985 bloquants, sur 985.
 Lancés ici d'un bloc, sur la version finale : 985 passés, 0 échec, en 8 min. `gate/home-sound` dans Firefox : 114 sur 114 ; sans sortie
