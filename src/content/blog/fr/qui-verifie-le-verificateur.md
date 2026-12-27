@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![Une ligne grise continue, et une branche en pointillés verts qui s'en écarte puis la rejoint. La branche porte une petite coche en pointillés. Au point de retour, une grande coche pleine est posée sur la ligne.](../images/qui-verifie-le-verificateur.svg)
+![Une ligne continue, et une branche en pointillés qui s'en écarte puis la rejoint. La branche porte une petite coche en pointillés. Au point de retour, une grande coche pleine est posée sur la ligne.](../images/qui-verifie-le-verificateur.svg)
 
 Un agent de code qui écrit une modification peut-il aussi écrire le test qui la juge ? Techniquement, oui. Et c'est précisément le problème.
 

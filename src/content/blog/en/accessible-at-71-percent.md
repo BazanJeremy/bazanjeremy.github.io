@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![A viaduct with seven arches: five are built, the last two are only dashed lines. A white figure, arms spread, has stopped at the edge of the gap; on the far bank, a green flag.](../images/accessible-a-71-pourcent.svg)
+![A viaduct with seven arches: five are built, the last two are only dashed lines. A figure, arms spread, has stopped at the edge of the gap; on the far bank, a flag.](../images/accessible-a-71-pourcent.svg)
 
 On 4 June 2026, ruling in summary proceedings, the court of first instance in
 Caen ordered a major retailer to make its website and app fully accessible to

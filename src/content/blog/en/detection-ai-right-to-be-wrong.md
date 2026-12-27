@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![A smoke detector sounding on the ceiling. On the left, a toaster giving off a wisp of smoke; on the right, a tall green flame in a frying pan.](../images/droit-a-lerreur-ia-de-detection.svg)
+![A smoke detector sounding on the ceiling. On the left, a toaster giving off a wisp of smoke; on the right, a tall flame in a frying pan.](../images/droit-a-lerreur-ia-de-detection.svg)
 
 anomaly-sentinel was born neither from an incident nor from a client request. It
 came from a question that stayed with me through my reading and my industry

@@ -1,14 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="JB">
-  <rect width="128" height="128" rx="28" fill="#5e9ea0" />
-  <text
-    x="50%"
-    y="50%"
-    dy="0.02em"
-    text-anchor="middle"
-    dominant-baseline="central"
-    font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif"
-    font-size="62"
-    font-weight="700"
-    letter-spacing="-2"
-    fill="#0d0f12">JB</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- J seen through the X-ray, B on the closed bag, and the beam between them. Letters drawn after Gasoek One, tightened. -->
+  <path fill="#f8b13f" d="M8 0H3Q0 0 0 3v10q0 3 3 3h5z"/>
+  <path fill="#0e1b46" d="M8 0h5q3 0 3 3v10q0 3-3 3H8z"/>
+  <path fill="#0e1b46" d="M3 2h4v7.5Q7 14 2.5 14H1v-4h1.2Q3 10 3 9.2z"/>
+  <path fill="#fff" fill-rule="evenodd" d="M9 2h3.2Q15 2 15 5q0 1.9-1.2 2.5Q15 8.2 15 10.3 15 14 11.8 14H9zM11 4v2h1.2Q13 6 13 5t-.8-1zM11 9v2h1.2q.8 0 .8-1t-.8-1z"/>
+  <path fill="#e5106e" d="M7 0h2v16H7z"/>
 </svg>

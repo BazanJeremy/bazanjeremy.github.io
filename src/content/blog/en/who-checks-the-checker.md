@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![A solid grey line, and a dashed green branch that leaves it and comes back. The branch carries a small dashed check mark. Where it returns, a large solid check mark sits on the line.](../images/qui-verifie-le-verificateur.svg)
+![A solid line, and a dashed branch that leaves it and comes back. The branch carries a small dashed check mark. Where it returns, a large solid check mark sits on the line.](../images/qui-verifie-le-verificateur.svg)
 
 Can a coding agent that writes a change also write the test that judges it? Technically, yes. That is precisely the problem.
 
