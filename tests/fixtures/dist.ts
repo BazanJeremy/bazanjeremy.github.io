@@ -36,7 +36,7 @@ export function listFiles(dir: string = distDir): string[] {
   return out;
 }
 
-/** Les 26 fichiers `index.html` construits. */
+/** Tous les fichiers `index.html` construits. */
 export function listHtmlFiles(): string[] {
   return listFiles().filter((f) => f.endsWith('.html'));
 }

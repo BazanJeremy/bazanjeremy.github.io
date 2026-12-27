@@ -36,7 +36,7 @@ import { gotoStyled } from '../fixtures/styled-page.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { homes, homeStates, homesOf, putHomeIn } from '../fixtures/home.ts';
 import { repos } from '../fixtures/i18n.ts';
-import { worldPaths, worlds } from '../fixtures/pages.ts';
+import { pages, worldPaths, worlds } from '../fixtures/pages.ts';
 import { repoRoot } from '../fixtures/paths.ts';
 
 /** Les noms d'animation définis, et ceux que des règles emploient, vus par le moteur. */
@@ -119,13 +119,15 @@ test.describe('Animations — les octets servis', () => {
     expect(mixed, 'le minifieur en perdrait une moitié : écrire deux règles, ou tout dans `transform`').toEqual([]);
   });
 
-  for (const world of worlds) {
-    test(`${worldPaths[world][0]} — le moteur ACCEPTE les animations (CSSOM)`, async ({ page }) => {
+  // L'accueil, puis un article : le blog de chaque univers a une feuille de plus.
+  const articles = worlds.map((world) => pages.find((p) => p.world === world && p.kind === 'article')!.path);
+  for (const path of [...worlds.map((world) => worldPaths[world][0]), ...articles]) {
+    test(`${path} — le moteur ACCEPTE les animations (CSSOM)`, async ({ page }) => {
       // Le CSSOM, pas le rendu : ce projet tourne en `reduce`, où rien ne bouge. Une
       // déclaration rejetée n'y figure pas, et sa keyframe se retrouve orpheline.
-      await gotoStyled(page, worldPaths[world][0]);
+      await gotoStyled(page, path);
       const { defined, used } = await page.evaluate(readAnimations);
-      expect(defined.length, 'aucune keyframe : l\'accueil n\'anime plus rien').toBeGreaterThan(0);
+      expect(defined.length, 'aucune keyframe : la page n\'anime plus rien').toBeGreaterThan(0);
       expect(used, 'une keyframe sans règle, ou une règle sans keyframe').toEqual(defined);
     });
   }

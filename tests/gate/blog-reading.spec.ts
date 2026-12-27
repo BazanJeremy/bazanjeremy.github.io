@@ -1,0 +1,104 @@
+/**
+ * GATE — bloquant.
+ *
+ * Risque : probabilité moyenne × impact moyen.
+ *
+ * Un article se lit le long d'un décor, et une chose y reste à mi-hauteur de l'écran : la
+ * porte du scanner, le doigt sur la corde, la lanterne, le coureur, le grimpeur. Rien ne la
+ * tient que `position: sticky` : un parent rogné, une ligne de grille qui change, et elle
+ * part avec la page sans rien casser.
+ *
+ * Ce décor passe aussi près des liens. Mesuré le 27.12 : dans l'univers guitare, « Plus
+ * récents » était sous le manche. Le lien existait, menait au bon endroit, et personne ne
+ * pouvait cliquer dessus.
+ */
+import { test, expect, type Locator } from '@playwright/test';
+import { dict, spoken } from '../fixtures/i18n.ts';
+import { articlesByLang, inWorld, worldPaths, worlds, type World } from '../fixtures/pages.ts';
+import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
+
+const MARK: Readonly<Record<World, string>> = {
+  xray: '.gate',
+  guitar: '.touch',
+  japan: '.walker',
+  sport: '.me',
+  game: '.climber',
+};
+const { path: longest, tag } = articlesByLang('fr').reduce((a, b) => (b.length > a.length ? b : a));
+const { blog } = dict.fr;
+
+test.describe('Lire le blog', () => {
+  for (const world of worlds) {
+    const path = inWorld(world, longest);
+
+    test(`${path} — le repère reste à mi-écran pendant toute la lecture`, async ({ page }) => {
+      await gotoStyled(page, path);
+      for (const [width, height] of [[1280, 800], [375, 667], [844, 390]] as const) {
+        await page.setViewportSize({ width, height });
+        const seen = await page.evaluate(async (mark) => {
+          const { top, height: length } = document.querySelector('.prose')!.getBoundingClientRect();
+          const start = top + scrollY;
+          const places: { top: number; bottom: number }[] = [];
+          for (const share of [0, 0.5, 0.95]) {
+            scrollTo({ top: start + length * share - innerHeight / 2, behavior: 'instant' });
+            await new Promise(requestAnimationFrame);
+            const box = document.querySelector(mark)!.getBoundingClientRect();
+            places.push({ top: Math.round(box.top), bottom: Math.round(box.bottom) });
+          }
+          return places;
+        }, MARK[world]);
+        expect(seen, `à ${width} × ${height}, il se déplace`).toEqual(seen.map(() => seen[0]));
+        expect(seen[0].top, `à ${width} × ${height}, il est trop bas`).toBeLessThanOrEqual(height / 2 + 1);
+        expect(seen[0].bottom, `à ${width} × ${height}, il est trop haut`).toBeGreaterThanOrEqual(height / 2 - 1);
+      }
+    });
+
+    test(`${path} — chaque partie a son repère numéroté`, async ({ page }) => {
+      await gotoStyled(page, path);
+      const parts = await page.locator('.prose h2').evaluateAll((els) =>
+        els.map((el) => {
+          const { content, display, visibility } = getComputedStyle(el, '::before');
+          return [content.split(' / ')[0], getComputedStyle(el).counterIncrement, display !== 'none' && visibility === 'visible'];
+        }),
+      );
+      expect(parts.length, 'cet article n\'a pas de partie : le test ne mesure rien').toBeGreaterThan(1);
+      expect(parts).toEqual(parts.map(() => ['counter(part)', 'part 1', true]));
+    });
+
+    // Un clic échoue si autre chose est posé sur le lien.
+    for (const width of [1280, 375]) {
+      test(`${worldPaths[world][0]} — de l'accueil à un article et retour, sans changer d'univers, à ${width} px`, async ({ page }) => {
+        test.slow(); // dix pages dans un seul test
+        const follow = async (link: Locator) => {
+          await expect(link).toHaveAttribute('href');
+          const to = await link.getAttribute('href');
+          await link.click({ timeout: 10_000 });
+          await page.waitForURL((url) => url.pathname === to, { timeout: 10_000 });
+          await waitForStyle(page);
+          return to;
+        };
+        const inNav = (name: string, link: string) =>
+          page.getByRole('navigation', { name, exact: true }).getByRole('link', { name: spoken(link) });
+        const home = worldPaths[world][0];
+        const list = inWorld(world, '/blog/');
+        const posts = articlesByLang('fr').map((a) => inWorld(world, a.path));
+
+        await page.setViewportSize({ width, height: width === 375 ? 667 : 800 });
+        await gotoStyled(page, home);
+        expect(await follow(page.locator(`main a[href="${list}"]`))).toBe(list);
+        expect(await follow(inNav(blog.pages, blog.older))).toBe(`${list}page/2/`);
+        expect(await follow(inNav(blog.pages, blog.newer))).toBe(list);
+        expect(await follow(inNav(blog.tag_choice, tag))).toContain(`${list}categorie/`);
+        expect(await follow(inNav(blog.tag_choice, blog.tag_all))).toBe(list);
+
+        const first = await follow(page.locator('main li a:has(img)').first());
+        expect(posts).toContain(first);
+        const second = await follow(inNav(blog.pages, blog.older));
+        expect(posts.filter((path) => path !== first)).toContain(second);
+        expect(await follow(inNav(blog.pages, blog.newer))).toBe(first);
+        expect(await follow(page.locator('.back'))).toBe(list);
+        expect(await follow(page.locator('.menu').getByRole('link', { name: dict.fr.hero.name, exact: true }))).toBe(home);
+      });
+    }
+  }
+});

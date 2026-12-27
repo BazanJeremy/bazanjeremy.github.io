@@ -14,7 +14,7 @@
  * défaut invisible à tout scan de texte.
  */
 import { test, expect } from '@playwright/test';
-import { articles, pages } from '../fixtures/pages.ts';
+import { articles, openedPages } from '../fixtures/pages.ts';
 import { dict } from '../fixtures/i18n.ts';
 
 const SITE = 'https://bazanjeremy.github.io';
@@ -37,7 +37,7 @@ const shareImageByPath = new Map(
 );
 
 test.describe('Métadonnées SEO et Open Graph', () => {
-  for (const p of pages) {
+  for (const p of openedPages) {
     test(`${p.path}`, async ({ page }) => {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
 
@@ -127,7 +127,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
     // Deux pages au même titre, et un moteur en choisit une : l'autre
     // disparaît des résultats sans que rien ne le signale.
     const byTitle = new Map<string, string[]>();
-    for (const p of pages) {
+    for (const p of openedPages) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       const t = await page.title();
       byTitle.set(t, [...(byTitle.get(t) ?? []), p.path]);
@@ -145,7 +145,7 @@ test.describe('Métadonnées SEO et Open Graph', () => {
     // et le signal de langue devient ambigu pour les moteurs. Une page qui donne une
     // autre adresse que la sienne n'en porte aucune : elles la proposeraient à l'index.
     const incomplete: string[] = [];
-    for (const p of pages) {
+    for (const p of openedPages) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       for (const h of ['fr', 'en', 'x-default']) {
         const n = await page.locator(`link[rel="alternate"][hreflang="${h}"]`).count();

@@ -31,6 +31,9 @@ export interface Article {
   readonly drawing?: string;
   /** Mots du corps qu'on lit : ni bloc à copier, ni description d'image. */
   readonly words: number;
+  /** Longueur du fichier, blocs à copier compris. */
+  readonly length: number;
+  readonly hasTable: boolean;
   readonly draft: boolean;
   /** URL servie, slash final compris. */
   readonly path: string;
@@ -41,12 +44,12 @@ export interface Page {
   readonly path: string;
   readonly lang: Locale;
   readonly kind: 'home' | 'blog-index' | 'article';
+  /** L'univers de la page : chacun a son accueil, ses listes et ses articles. */
+  readonly world: World;
   /** Chemin de la page équivalente dans l'autre langue, si connu. */
   readonly altPath?: string;
   /** Pour une page de liste : ce qu'elle doit montrer. */
   readonly list?: ArticleList;
-  /** Pour un accueil : son univers. */
-  readonly world?: World;
   /**
    * L'adresse donnée aux moteurs de recherche, quand ce n'est pas la sienne. Les
    * univers disent tous la même chose : seul le premier est à indexer.
@@ -160,6 +163,8 @@ function readArticles(): Article[] {
         linkedin: fm.linkedin || undefined,
         drawing: drawing && `src/content/blog/images/${drawing}`,
         words: countReadWords(raw),
+        length: raw.length,
+        hasTable: /^\|.*\|\s*$/m.test(raw),
         draft,
         path: `${base}${slug}/`,
       });
@@ -220,6 +225,13 @@ function buildHomes(): Page[] {
   });
 }
 
+/** La même page dans un univers : `/en/blog/` y devient `/en/guitar/blog/`. */
+export function inWorld(world: World, path: string): string {
+  const [fr, en] = worldPaths[world];
+  return path.startsWith('/en/') ? en + path.slice('/en/'.length) : fr + path.slice('/'.length);
+}
+
+/** Les listes des Rayons X. */
 function buildLists(lang: Locale): Page[] {
   const posts = articlesByLang(lang);
   const index = lang === 'fr' ? ['/blog/', '/en/blog/'] : ['/en/blog/', '/blog/'];
@@ -239,6 +251,7 @@ function buildLists(lang: Locale): Page[] {
         path: path + suffix,
         lang,
         kind: 'blog-index',
+        world: 'xray',
         altPath: altPath + suffix,
         list: { tag, number, size: Math.min(left, PER_PAGE) },
       });
@@ -248,25 +261,52 @@ function buildLists(lang: Locale): Page[] {
 }
 
 function buildPages(): Page[] {
-  const out: Page[] = [
-    ...buildHomes(),
-    ...buildLists('fr'),
-    ...buildLists('en'),
-  ];
+  const blog: Page[] = [...buildLists('fr'), ...buildLists('en')];
   for (const a of articles) {
     const otherBase = a.lang === 'fr' ? '/en/blog/' : '/blog/';
-    out.push({
+    blog.push({
       path: a.path,
       lang: a.lang,
       kind: 'article',
+      world: 'xray',
       altPath: a.translationSlug ? `${otherBase}${a.translationSlug}/` : undefined,
     });
   }
-  return out;
+  const variants = worlds
+    .filter((world) => world !== 'xray')
+    .flatMap((world) =>
+      blog.map((p) => ({
+        ...p,
+        world,
+        path: inWorld(world, p.path),
+        altPath: p.altPath && inWorld(world, p.altPath),
+        canonical: p.path,
+      })),
+    );
+  return [...buildHomes(), ...blog, ...variants];
 }
 
 /** Toutes les pages servies, en forme canonique (slash final). */
 export const pages: readonly Page[] = buildPages();
 
-export const pagesByLang = (lang: Locale): readonly Page[] =>
-  pages.filter((p) => p.lang === lang);
+/**
+ * Celles que les contrôles ouvrent une par une dans un navigateur : les accueils, et le
+ * blog des Rayons X. Le blog des quatre autres univers dit la même chose, au mot et au
+ * lien près : c'est `gate/blog-worlds` qui le prouve, sur chacune de ses pages. Tout
+ * ouvrir à chaque contrôle quadruplerait la durée du gate pour relire les mêmes textes.
+ */
+export const openedPages: readonly Page[] = pages.filter((p) => p.kind === 'home' || !p.canonical);
+
+/**
+ * Et dans chacun des cinq univers, une page de chaque forme, pour ce qui dépend de
+ * l'habillage : une liste entre deux autres, une liste d'un seul article, l'article le
+ * plus long (blocs à copier, encadrés à ouvrir) et celui qui a un tableau.
+ */
+const longest = articlesByLang('fr').reduce((a, b) => (b.length > a.length ? b : a));
+const shapes = [
+  pages.find((p) => p.list?.number === 2)?.path,
+  pages.find((p) => p.list?.size === 1)?.path,
+  longest.path,
+  articlesByLang('fr').find((a) => a.hasTable)?.path,
+];
+export const samplePages: readonly Page[] = pages.filter((p) => shapes.includes(p.canonical ?? p.path));

@@ -12,21 +12,19 @@
  * pas en local — et plus généralement, seule la production dit ce que reçoit
  * réellement un visiteur.
  *
- * Elle assère la FORME de la réalité mesurée plutôt que d'échouer dessus : les
- * liens de carte émettent `/blog/<slug>` sans slash, ce qui 301 vers la forme
- * canonique. Ce n'est pas un défaut à faire rougir — un 200 direct serait même
- * mieux. Les défauts, ce sont un 404, une cible de redirection erronée, ou une
- * chaîne de redirections.
+ * Jusqu'au 27.12, les cartes du site écrivaient `/blog/<slug>` sans slash final :
+ * ces adresses circulent, partagées ou gardées en favori. Elles doivent encore
+ * mener à l'article, en une seule redirection.
  *
  * D'où un GARDE-FOU explicite, ajouté après avoir constaté que la spec passait
  * aussi contre le preview local : sans lui, elle acceptait un 200 partout et ne
  * vérifiait donc plus rien de propre à la production. Le garde exige qu'au
- * moins un lien non canonique redirige réellement. S'il devient rouge, c'est
+ * moins une de ces adresses redirige réellement. S'il devient rouge, c'est
  * que GitHub Pages a changé de comportement — une information, pas un défaut
  * du site, et la spec devra être relue plutôt que rafistolée.
  */
 import { test, expect } from '@playwright/test';
-import { pages } from '../fixtures/pages.ts';
+import { openedPages, pages } from '../fixtures/pages.ts';
 
 const SITE = 'https://bazanjeremy.github.io';
 
@@ -57,32 +55,17 @@ test.describe('Production — comportement HTTP réel', () => {
       .toEqual([]);
   });
 
-  test('un lien interne sans slash final redirige en une seule étape vers sa canonique', async ({
+  test('l\'adresse d\'une page sans slash final redirige en une seule étape vers la bonne', async ({
     request,
     baseURL,
   }) => {
-    // On collecte les liens tels que les pages les émettent, sans navigateur :
-    // il n'y a pas de JS, donc le HTML servi EST le DOM.
-    const seen = new Set<string>();
-    for (const p of pages.filter((x) => x.kind !== 'article')) {
-      const html = await (await request.get(new URL(p.path, baseURL).toString())).text();
-      for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
-        if (!m[1].endsWith('/')) seen.add(m[1]);
-      }
-    }
-
-    expect(
-      seen.size,
-      'aucun lien interne sans slash trouvé — le scan ne vérifiait rien, ' +
-        'ou les liens ont été corrigés (auquel cas cette spec doit évoluer)',
-    ).toBeGreaterThan(0);
-
+    const known = openedPages.map((p) => p.path.replace(/\/$/, '')).filter(Boolean);
     const problems: string[] = [];
     let redirected = 0;
-    for (const href of [...seen].sort()) {
+    for (const href of known) {
       const res = await request.get(new URL(href, baseURL).toString(), { maxRedirects: 0 });
 
-      if (res.status() === 200) continue; // déjà canonique, rien à dire
+      if (res.status() === 200) continue; // servie telle quelle, rien à dire
 
       if (res.status() !== 301) {
         problems.push(`${href} → ${res.status()} (attendu 200 ou 301)`);
@@ -113,7 +96,7 @@ test.describe('Production — comportement HTTP réel', () => {
     // rien vérifié de propre à la production.
     expect(
       redirected,
-      'aucun lien non canonique ne redirige : soit cette spec ne tourne pas contre ' +
+      'aucune adresse sans slash ne redirige : soit cette spec ne tourne pas contre ' +
         'la production, soit GitHub Pages a changé de comportement. Dans les deux cas, ' +
         'elle ne vérifie plus ce qu\'elle prétend vérifier.',
     ).toBeGreaterThan(0);

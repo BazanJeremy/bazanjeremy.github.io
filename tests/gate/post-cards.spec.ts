@@ -12,36 +12,36 @@
  */
 import { test, expect } from '@playwright/test';
 import { basename } from 'node:path';
-import { articlesByLang, pages } from '../fixtures/pages.ts';
+import { articlesByLang, inWorld, openedPages } from '../fixtures/pages.ts';
 
 test.describe('Cartes des articles', () => {
-  for (const p of pages.filter((page) => page.kind !== 'article')) {
+  for (const p of openedPages.filter((page) => page.kind !== 'article')) {
     test(`${p.path} — chaque carte montre le dessin de son article`, async ({ page }) => {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
 
       const shown = await page.locator('main li a[href*="/blog/"]').evaluateAll((cards) =>
         cards.map((card) => ({
-          href: `${card.getAttribute('href')}/`,
+          href: card.getAttribute('href'),
           images: [...card.querySelectorAll('img')].map((img) => ({
-            // `/_astro/<nom>.<hash>.svg`, `/rayons-x/<nom>.svg`… : on garde le nom.
+            // `/rayons-x/<nom>.svg`, `/jeu-video/<nom>.card.webp`… : on garde le nom.
             drawing: img.getAttribute('src')?.split('/').pop()?.split('.')[0],
             alt: img.getAttribute('alt'),
           })),
         })),
       );
 
-      const posts = articlesByLang(p.lang);
+      // Une carte ouvre l'article dans l'univers où elle est.
+      const posts = articlesByLang(p.lang).map((a) => ({ ...a, path: inWorld(p.world, a.path) }));
       expect(shown, 'des cartes manquent, ou le sélecteur ne les trouve plus').toHaveLength(
         p.list?.size ?? posts.length,
       );
 
       // `alt` vide : le titre de la carte dit déjà ce que le lien ouvre.
-      const withoutDrawing = p.kind === 'home' ? [{ drawing: 'bagage', alt: '' }] : [];
       const expected = shown.map(({ href }) => {
         const drawing = posts.find((a) => a.path === href)?.drawing;
         return {
           href,
-          images: drawing ? [{ drawing: basename(drawing, '.svg'), alt: '' }] : withoutDrawing,
+          images: [{ drawing: drawing ? basename(drawing, '.svg') : 'bagage', alt: '' }],
         };
       });
       expect(shown).toEqual(expected);

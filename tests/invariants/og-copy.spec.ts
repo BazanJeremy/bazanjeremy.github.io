@@ -10,103 +10,98 @@
  * deux mois, dans une image, visible seulement par quelqu'un qui partageait un
  * lien.
  *
- * Cette spec scanne la COPY DU GÉNÉRATEUR, `scripts/og-image.mjs`, qui porte le
- * texte et la mise en page. C'est le seul endroit lisible par une machine.
+ * Cette spec scanne donc le GÉNÉRATEUR : le texte des deux cartes de l'accueil et
+ * la mise en page. L'image d'un article incruste son titre, que `gate/vocabulary`
+ * lit déjà sur la page.
  *
- * L'image d'un article illustré incruste son titre, que `gate/vocabulary` lit
- * déjà sur la page. Reste à savoir si l'image porte bien le titre actuel : le
- * générateur y écrit l'empreinte du titre et du dessin, recalculée ici.
+ * Reste à savoir si chaque image montre bien l'état actuel. Le générateur, lancé à
+ * la main et jamais par le build, y écrit l'empreinte du texte, du dessin et de la
+ * mise en page ; `og-cards.mjs` la recalcule ici.
  *
- * CE QUE ÇA NE PROUVE PAS, et qui doit rester dit : que les deux cartes
- * commitées correspondent au script. Le générateur est lancé à la main, jamais
- * par le build. Un PNG retouché ou régénéré depuis une version antérieure du
- * script passerait ce test. La seule parade serait de régénérer et comparer, ce
- * qui exige `sharp` — présent via Astro mais non déclaré — et des polices
- * système identiques. Hors périmètre : on ferme le trou par lequel la fuite a
- * eu lieu, pas tous les trous imaginables.
+ * CE QUE ÇA NE PROUVE PAS : que les pixels sont les bons. Un PNG retouché à la main
+ * garderait son empreinte, et une police ou une image du site remplacée n'y change
+ * rien. Régénérer puis comparer demanderait un rendu identique d'une machine à
+ * l'autre, ce que personne ne promet.
  */
 import { test, expect } from '@playwright/test';
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { requireDist } from '../fixtures/dist.ts';
 import { repoRoot } from '../fixtures/paths.ts';
 import { articles } from '../fixtures/pages.ts';
 import { scan, formatFindings, type Finding } from '../helpers/vocabulary.ts';
 
 const GENERATOR = 'scripts/og-image.mjs';
+/** Le générateur, les textes des cartes et leur mise en page. */
+const SOURCES = [GENERATOR, 'scripts/og-cards.mjs', 'scripts/og-image.html'];
 const illustrated = articles.filter((a) => a.drawing);
 
 test.describe('Copy des cartes Open Graph', () => {
   test('le générateur existe toujours à l\'emplacement attendu', () => {
     expect(
-      existsSync(join(repoRoot, GENERATOR)),
-      `${GENERATOR} est absent : les PNG ne seraient plus régénérables, et cette spec ` +
-        `ne vérifierait plus rien`,
-    ).toBe(true);
-  });
-
-  test('aucun mot de la liste rouge dans les chaînes du générateur', () => {
-    const src = readFileSync(join(repoRoot, GENERATOR), 'utf8').replace(/\r\n/g, '\n');
-
-    // On écarte les lignes de commentaire plutôt que d'extraire les littéraux
-    // par expression régulière : un commentaire peut légitimement nommer la
-    // règle (comme le fait l'en-tête de cette spec), et une regex
-    // d'extraction de chaînes JS correcte est plus fragile que ce qu'elle
-    // apporte ici. Ce qui compte est scanné : les lignes de code.
-    const codeLines = src
-      .split('\n')
-      .map((text, i) => ({ text, line: i + 1 }))
-      .filter(({ text }) => {
-        const t = text.trim();
-        return t.length > 0 && !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*');
-      });
-
-    expect(
-      codeLines.length,
-      `aucune ligne de code trouvée dans ${GENERATOR} — le scan ne vérifiait rien`,
-    ).toBeGreaterThan(0);
-
-    const findings: Finding[] = codeLines.flatMap(({ text, line }) =>
-      scan(text, `${GENERATOR}:${line}`),
-    );
-
-    expect(
-      findings,
-      findings.length
-        ? `Vocabulaire interdit dans la copy des cartes Open Graph — ` +
-            `il finira incrusté dans les pixels, où aucun grep ne le trouvera :\n\n` +
-            formatFindings(findings)
-        : '',
+      SOURCES.filter((file) => !existsSync(join(repoRoot, file))),
+      `fichiers absents : les PNG ne seraient plus régénérables, et cette spec ne ` +
+        `vérifierait plus rien`,
     ).toEqual([]);
   });
 
-  test('le générateur produit bien les deux images attendues', () => {
-    // Si le script cessait d'écrire l'une des deux, la locale concernée
-    // retomberait sur une image absente ou périmée.
-    const src = readFileSync(join(repoRoot, GENERATOR), 'utf8');
-    for (const name of ['og-image.png', 'og-image-en.png']) {
-      expect(src, `${GENERATOR} ne mentionne plus ${name}`).toContain(name);
-    }
-  });
+  for (const file of SOURCES) {
+    test(`aucun mot de la liste rouge dans ${file}`, () => {
+      const src = readFileSync(join(repoRoot, file), 'utf8').replace(/\r\n/g, '\n');
+
+      // On écarte les lignes de commentaire plutôt que d'extraire les littéraux
+      // par expression régulière : un commentaire peut légitimement nommer la
+      // règle (comme le fait l'en-tête de cette spec), et une regex
+      // d'extraction de chaînes JS correcte est plus fragile que ce qu'elle
+      // apporte ici. Ce qui compte est scanné : les lignes de code.
+      const codeLines = src
+        .split('\n')
+        .map((text, i) => ({ text, line: i + 1 }))
+        .filter(({ text }) => {
+          const t = text.trim();
+          return t.length > 0 && !t.startsWith('//') && !t.startsWith('*') && !t.startsWith('/*');
+        });
+
+      expect(
+        codeLines.length,
+        `aucune ligne de code trouvée dans ${file} — le scan ne vérifiait rien`,
+      ).toBeGreaterThan(0);
+
+      const findings: Finding[] = codeLines.flatMap(({ text, line }) =>
+        scan(text, `${file}:${line}`),
+      );
+
+      expect(
+        findings,
+        findings.length
+          ? `Vocabulaire interdit dans la copy des cartes Open Graph — ` +
+              `il finira incrusté dans les pixels, où aucun grep ne le trouvera :\n\n` +
+              formatFindings(findings)
+          : '',
+      ).toEqual([]);
+    });
+  }
 
   test('chaque article illustré a son image, et aucune autre ne traîne', () => {
     expect(
       readdirSync(join(repoRoot, 'public', 'og')).sort(),
-      `public/og ne correspond pas aux articles illustrés : relancer \`node ${GENERATOR}\`, ` +
+      `public/og ne correspond pas aux articles illustrés : relancer \`npm run build && node ${GENERATOR}\`, ` +
         `et supprimer l'image d'un article renommé ou sans dessin`,
     ).toEqual(illustrated.map((a) => `${a.slug}.png`).sort());
   });
 
-  for (const a of illustrated) {
-    test(`l'image de ${a.path} porte le titre et le dessin actuels`, () => {
-      const drawing = readFileSync(join(repoRoot, a.drawing!), 'utf8').replace(/\r\n/g, '\n');
-      const expected = createHash('sha256').update(`${a.title}\n${drawing}`).digest('hex');
-      const png = readFileSync(join(repoRoot, 'public', 'og', `${a.slug}.png`), 'latin1');
-      expect(
-        png.includes(expected),
-        `public/og/${a.slug}.png est périmée : le titre ou le dessin de l'article a changé ` +
-          `depuis. Relancer \`node ${GENERATOR}\``,
-      ).toBe(true);
-    });
-  }
+  test('chaque image porte le texte, le dessin et la mise en page actuels', async () => {
+    requireDist(); // les dessins des cartes sont ceux du site construit
+    const { cards } = await import('../../scripts/og-cards.mjs');
+    expect(cards.map(({ file }) => file).sort(), 'une carte par langue, puis une par article illustré').toEqual(
+      ['og-image.png', 'og-image-en.png', ...illustrated.map((a) => `og/${a.slug}.png`)].sort(),
+    );
+    const stale = cards.filter(
+      ({ file, fingerprint }) => !readFileSync(join(repoRoot, 'public', file), 'latin1').includes(fingerprint),
+    );
+    expect(
+      stale.map(({ file }) => file),
+      `images périmées : relancer \`npm run build && node ${GENERATOR}\``,
+    ).toEqual([]);
+  });
 });

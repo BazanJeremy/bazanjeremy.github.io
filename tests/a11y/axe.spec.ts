@@ -9,7 +9,7 @@
  * mesures du 10.10 ont changé la réponse, et dans cet ordre.
  *
  *   1. Le motif attendu du niveau informatif — « axe est un tiers, donc pas
- *      déterministe » — ne tient pas ici : 0 violation sur les 26 pages, trois
+ *      déterministe » — ne tient pas ici : 0 violation sur les 26 pages d'alors, trois
  *      runs verts, aucune dépendance à un tiers au moment du run, et
  *      `@axe-core/playwright` est épinglé EXACT. Un changement de jeu de
  *      règles ne peut donc arriver que dans une PR de dépendance, qui est
@@ -55,7 +55,7 @@
  *    ÉTROIT, et il est écrit ici pour ne pas être relu plus large : elles
  *    attrapent une page où axe n'a mesuré aucun texte du tout — page blanche,
  *    injection ratée, catalogue qui pointe une URL sans contenu —, pas une
- *    page mal stylée. Mesuré sur les 26 pages : 31 à 82 nœuds conformes, et
+ *    page mal stylée. Mesuré sur les 26 pages d'alors : 31 à 82 nœuds conformes, et
  *    `color-contrast` n'est `inapplicable` sur aucune.
  *
  * 3. L'INDÉCISION EST BORNÉE PAR UNE RÈGLE, PAS PAR UNE LISTE. axe classe en
@@ -64,13 +64,13 @@
  *
  *    Les accueils écrivent volontairement sur des images, des dégradés et des formes
  *    qui se chevauchent. Mesuré le 26.12, sous Windows : 17 à 102 textes indécis selon
- *    l'univers et l'état, aucun sur les pages de la veille. La règle tenue ici : un
- *    texte indécis n'est toléré que dans les sections d'un accueil, son menu, son pied
- *    et le bouton d'univers, et seulement pour les motifs relevés dans chacun. Un motif
- *    nouveau, ou un texte indécis ailleurs, passe au rouge en se nommant.
+ *    l'univers et l'état. Le blog aussi depuis T78, le long de son décor. La règle
+ *    tenue ici : un texte indécis n'est toléré que dans les sections nommées plus bas,
+ *    et seulement pour les motifs relevés dans chacune. Un motif nouveau, ou un texte
+ *    indécis ailleurs, passe au rouge en se nommant.
  *
  *    Ce que cette spec NE dit pas : que ces textes sont assez contrastés. Ils ont
- *    été mesurés à la main, les 25 et 26.12, sur les pixels affichés (voir
+ *    été mesurés à la main, du 25 au 27.12, sur les pixels affichés (voir
  *    `tests/README.md`), et rien ne les surveille depuis. Un vérificateur maison
  *    le ferait, mais `tests/README.md` l'écarte : un second vérificateur finirait
  *    par contredire le premier.
@@ -79,7 +79,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
 import { dict } from '../fixtures/i18n.ts';
-import { pages, type World } from '../fixtures/pages.ts';
+import { openedPages, samplePages, type World } from '../fixtures/pages.ts';
 import { homesWithSound } from '../fixtures/sound.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
@@ -92,7 +92,8 @@ import { gotoStyled } from '../fixtures/styled-page.ts';
 const WCAG_AA_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] as const;
 
 /** Par univers, les sections où du texte reste indécis, et les motifs d'axe relevés. */
-const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, readonly string[]>>>> = {
+type Tolerated = Readonly<Record<string, readonly string[]>>;
+const TOLERATED_INCOMPLETE: Readonly<Record<World, Tolerated>> = {
   xray: {
     // Les étiquettes d'abord, plus précises que leur section `.tools`. Leur fond est
     // opaque : ce qui est dessous ne compte pas. L'une d'elles arrive au bord du dessin,
@@ -142,9 +143,40 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Readonly<Record<string, reado
   },
 };
 
+/** Le blog garde le menu, le pied et le bouton de son univers, et ajoute ses propres sections. */
+const ON_THE_BLOG: Readonly<Record<World, Tolerated>> = {
+  xray: {
+    ...TOLERATED_INCOMPLETE.xray,
+    '.leaf': ['bgGradient', 'elmPartiallyObscuring', 'pseudoContent'], // un tableau sur la trame, le titre à côté de la bande, du code dans un titre de partie
+    '.foot': ['bgOverlap'], // le bout de la bande
+  },
+  guitar: {
+    ...TOLERATED_INCOMPLETE.guitar,
+    '.leaf': ['bgGradient', 'pseudoContent'], // le papier, un médiator devant chaque partie
+    '.catalog': ['bgGradient', 'pseudoContent', 'shortTextContent'], // le bois, les pochettes, les nombres
+  },
+  japan: {
+    ...TOLERATED_INCOMPLETE.japan,
+    '.article': ['bgGradient', 'pseudoContent', 'elmPartiallyObscured'], // la nuit, le papier, un tableau qui défile
+    '.catalog': ['bgGradient', 'pseudoContent', 'shortTextContent'], // les lampes, les nombres
+  },
+  sport: {
+    ...TOLERATED_INCOMPLETE.sport,
+    '.article': ['pseudoContent', 'bgOverlap', 'complexTextShadows', 'elmPartiallyObscuring'], // le ciel, la craie, le halo du titre
+    '.catalog': ['complexTextShadows', 'shortTextContent'], // le titre à halo, les nombres
+    '.posts': ['bgGradient', 'bgOverlap', 'elmPartiallyObscuring', 'imgNode'], // les sommets, à côté des titres
+  },
+  game: {
+    ...TOLERATED_INCOMPLETE.game,
+    '.catalog': ['pseudoContent'], // la flèche du menu devant chaque numéro
+  },
+};
+
+/** Une flèche seule : axe n'y voit pas de lettre à mesurer. Elle a la couleur du mot d'à côté, qu'il mesure. */
+const ARROW = 'nonBmp';
+
 /** Analyse la page telle qu'elle est affichée, et juge les trois points de l'en-tête. */
-async function expectAccessible(page: Page, what: string, world?: World): Promise<void> {
-  const tolerated = world ? TOLERATED_INCOMPLETE[world] : {};
+async function expectAccessible(page: Page, what: string, tolerated: Tolerated): Promise<void> {
   const result = await new AxeBuilder({ page }).withTags([...WCAG_AA_TAGS]).analyze();
 
   // --- 1. Aucune violation --------------------------------------------------
@@ -194,7 +226,7 @@ async function expectAccessible(page: Page, what: string, world?: World): Promis
     .map((node, i) => ({ ...node, section: sections[i] }))
     .filter(
       ({ rule, motive, section }) =>
-        rule !== 'color-contrast' || !tolerated[section]?.includes(motive),
+        rule !== 'color-contrast' || ![...(tolerated[section] ?? []), ARROW].includes(motive),
     )
     .map(({ rule, target, motive, section }) => `${rule} (${motive}) : ${target} [${section || 'hors section'}]`);
   expect(
@@ -213,12 +245,21 @@ async function expectAccessible(page: Page, what: string, world?: World): Promis
 }
 
 test.describe('Axe — WCAG 2.1 AA', () => {
-  for (const p of pages) {
-    test(`${p.path} — aucune violation, contraste réellement mesuré`, async ({ page }) => {
+  for (const { path, kind, world } of new Set([...openedPages, ...samplePages])) {
+    test(`${path} — aucune violation, contraste réellement mesuré`, async ({ page }) => {
       // `gotoStyled` et non `domcontentloaded` : cette spec lit du STYLE
       // CALCULÉ. Voir le point 2 de l'en-tête.
-      await gotoStyled(page, p.path);
-      await expectAccessible(page, p.path, p.world);
+      await gotoStyled(page, path);
+      await expectAccessible(page, path, (kind === 'home' ? TOLERATED_INCOMPLETE : ON_THE_BLOG)[world]);
+    });
+  }
+
+  // Sur un téléphone, le blog se range autrement, et ses textes passent sur d'autres fonds.
+  for (const { path, world } of samplePages) {
+    test(`${path} — aucune violation, à 375 px`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
+      await gotoStyled(page, path);
+      await expectAccessible(page, `${path} à 375 px`, ON_THE_BLOG[world]);
     });
   }
 
@@ -230,7 +271,7 @@ test.describe('Axe — WCAG 2.1 AA', () => {
         for (const state of homeStates[world]) {
           await gotoStyled(page, path);
           await putHomeIn(page, state);
-          await expectAccessible(page, `${path} « ${state.name} » à ${width} px`, world);
+          await expectAccessible(page, `${path} « ${state.name} » à ${width} px`, TOLERATED_INCOMPLETE[world]);
         }
       });
     }
@@ -244,7 +285,7 @@ test.describe('Axe — WCAG 2.1 AA', () => {
         const button = page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
         await button.click();
         await expect(button).toHaveAttribute('aria-pressed', 'true');
-        await expectAccessible(page, `${path}, son allumé, à ${width} px`, world);
+        await expectAccessible(page, `${path}, son allumé, à ${width} px`, TOLERATED_INCOMPLETE[world]);
       });
     }
   }

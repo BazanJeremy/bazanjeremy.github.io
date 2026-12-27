@@ -25,10 +25,11 @@
  */
 import { test, expect } from '@playwright/test';
 import { homes } from '../fixtures/home.ts';
+import { inWorld, worlds } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
-/** Chaque univers de l'accueil et la veille ont leur feuille de style, donc leur lien. */
-const ENTRY_POINTS = [...homes.map((p) => p.path), '/blog/'];
+/** L'accueil et le blog de chaque univers ont leurs feuilles de style, donc leur lien. */
+const ENTRY_POINTS = [...homes.map((p) => p.path), ...worlds.map((world) => inWorld(world, '/blog/'))];
 
 test.describe('Lien d\'évitement', () => {
   for (const path of ENTRY_POINTS) {
