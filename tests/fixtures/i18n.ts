@@ -47,6 +47,7 @@ export interface Dictionary {
     readonly table_aria: string;
     /** Nom accessible des catégories, et le lien qui montre tout. */
     readonly tag_choice: string;
+    readonly all: string;
     readonly tag_all: string;
     /** Nom accessible de la pagination, et ses deux liens de sens. */
     readonly pages: string;

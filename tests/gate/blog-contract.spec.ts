@@ -15,7 +15,7 @@
  */
 import { test, expect, type Locator } from '@playwright/test';
 import { dict, spoken } from '../fixtures/i18n.ts';
-import { articles, articlesByLang, type Article } from '../fixtures/pages.ts';
+import { articles, LATEST, newestFirst, pages } from '../fixtures/pages.ts';
 
 test.describe('Contrat des articles', () => {
   for (const a of articles) {
@@ -99,29 +99,26 @@ test.describe('Contrat des articles', () => {
     expect(bad, bad.length ? `Temps de lecture faux :\n  ${bad.join('\n  ')}` : '').toEqual([]);
   });
 
-  test("après le texte : l'article d'avant, celui d'après, et tous les autres", async ({ page }) => {
+  test("après le texte : l'article d'avant, celui d'après, les plus récents et chaque liste", async ({ page }) => {
     test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
-    /** Le nom français d'un article, le même pour ses deux versions. */
-    const name = (x: Article) => (x.lang === 'fr' ? x.slug : (x.translationSlug ?? x.slug));
     for (const a of articles) {
-      const { pages: pagesName, newer, older } = dict[a.lang].blog;
+      const { pages: pagesName, newer, older, tag_choice } = dict[a.lang].blog;
       const linksIn = (where: Locator) => where.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
       await page.goto(a.path, { waitUntil: 'domcontentloaded' });
 
+      const all = newestFirst(a.lang);
       const cards = await linksIn(page.locator('main li a[href*="/blog/"]:has(img):not([aria-hidden="true"] a)'));
-      const others = articlesByLang(a.lang).filter((b) => b !== a);
-      expect([...cards].sort(), `${a.path} : les cartes`).toEqual(others.map((b) => b.path).sort());
+      const others = all.filter((b) => b !== a).map((b) => b.path);
+      expect(cards, `${a.path} : les cartes`).toEqual(others.slice(0, LATEST.wide));
+      const choices = await linksIn(page.getByRole('navigation', { name: tag_choice, exact: true }).getByRole('link'));
+      const lists = pages.filter((p) => p.world === 'xray' && p.lang === a.lang && p.list?.number === 1);
+      expect(choices.sort(), `${a.path} : les listes`).toEqual(lists.map(({ path }) => path).sort());
 
-      // L'ordre des cartes est celui de l'accueil, que `gate/post-cards` vérifie. La date
-      // dit où l'article s'y range ; deux articles du même jour se suivent par leur nom
-      // français, sinon la liste anglaise les mettrait dans l'ordre inverse.
-      const rank = cards.filter((href) => {
-        const other = others.find((b) => b.path === href)!;
-        return other.date > a.date || (other.date === a.date && name(other) < name(a));
-      }).length;
+      const rank = all.indexOf(a);
       const nav = page.getByRole('navigation', { name: pagesName, exact: true });
       const around = await linksIn(nav.getByRole('link'));
-      expect(around, `${a.path} : ses deux voisins`).toEqual([cards[rank - 1], cards[rank]].filter(Boolean));
+      const neighbours = [all[rank - 1], all[rank + 1]].flatMap((b) => (b ? [b.path] : []));
+      expect(around, `${a.path} : ses deux voisins`).toEqual(neighbours);
       await expect(nav.getByRole('link', { name: spoken(newer) })).toHaveCount(rank === 0 ? 0 : 1);
       await expect(nav.getByRole('link', { name: spoken(older) })).toHaveCount(rank === others.length ? 0 : 1);
     }
