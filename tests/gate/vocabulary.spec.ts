@@ -27,13 +27,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homes } from '../fixtures/home.ts';
 import { repos } from '../fixtures/i18n.ts';
-import { pages } from '../fixtures/pages.ts';
+import { openedPages } from '../fixtures/pages.ts';
 import { repoRoot } from '../fixtures/paths.ts';
 import { listFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { scan, formatFindings, extractSurfaces, type Finding } from '../helpers/vocabulary.ts';
 
 test.describe('Vocabulaire public — ligne rouge', () => {
-  for (const p of pages) {
+  for (const p of openedPages) {
     test(`aucun mot banni dans le rendu de ${p.path}`, async ({ page }) => {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
 

@@ -1,20 +1,24 @@
 ---
 /** Every article is a page of the grimoire: the one pointed at is open. */
-import type { Locale } from '../../i18n/utils';
-import { getContent } from '../content';
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { blogPath } from '../addresses';
+import { getCards } from '../content';
 
 interface Props {
   lang: Locale;
+  /** The article above, on its own page: it is not listed again. */
+  except?: string;
 }
 
-const { lang } = Astro.props;
-const { t, blog, posts } = await getContent(lang);
+const { lang, except } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await getCards('game', lang)).filter(({ slug }) => slug !== except);
 ---
 
 <section id={t.blog.id} class="posts">
   <div class="posts-head">
     <h2>{t.game.posts.heading}</h2>
-    <a class="choice" href={blog}>{t.blog.all}</a>
+    <a class="choice" href={blogPath('game', lang)}>{t.blog.all}</a>
   </div>
   <ul>
     {

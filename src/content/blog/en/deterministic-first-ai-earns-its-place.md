@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![Seven grey and green gears, each driving the next. After the last one, a large white four-pointed star and two small green ones.](../images/deterministe-dabord-ia-ou-elle-apporte.svg)
+![Seven gears, each driving the next. After the last one, a large four-pointed star and two smaller ones.](../images/deterministe-dabord-ia-ou-elle-apporte.svg)
 
 I have published seven QA × AI tools. Rereading them, I realised I had taken the same architecture decision seven times over, without ever having stated it: **the LLM is allowed to decide nothing.**
 

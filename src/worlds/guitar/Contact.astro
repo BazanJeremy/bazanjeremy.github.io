@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, email, linkedin, github } = await getContent(lang);
+const { t, email, linkedin, github } = getContent(lang);
 const copy = t.guitar.contact;
 
 /** The same neck from close up, for a wide screen and for a phone. */

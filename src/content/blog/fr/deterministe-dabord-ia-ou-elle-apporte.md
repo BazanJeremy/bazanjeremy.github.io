@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![Sept engrenages gris et verts qui s'entraînent l'un l'autre. Après le dernier, une grande étoile blanche à quatre branches et deux petites étoiles vertes.](../images/deterministe-dabord-ia-ou-elle-apporte.svg)
+![Sept engrenages qui s'entraînent l'un l'autre. Après le dernier, une grande étoile à quatre branches et deux plus petites.](../images/deterministe-dabord-ia-ou-elle-apporte.svg)
 
 J'ai publié sept outils QA × IA. En les relisant, je me suis rendu compte que j'avais pris sept fois la même décision d'architecture, sans jamais l'avoir formulée : **le LLM n'a le droit de décider de rien.**
 

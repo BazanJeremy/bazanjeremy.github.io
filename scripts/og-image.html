@@ -1,0 +1,352 @@
+<!doctype html>
+<!--
+  La mise en page des images de partage, 1200×630. `og-image.mjs` l'ouvre dans Chromium et appelle
+  `show()` pour chacune ; `og-cards.mjs` dit ce que chacune montre.
+
+  Un sac passe au scanner de l'accueil, et sa carte d'embarquement est dessous. Les réseaux rognent
+  jusqu'à 60 px de chaque côté : rien d'utile n'y est écrit.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Gasoek One';
+        src: url('../public/fonts/gasoek-one-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Martian Mono';
+        font-weight: 400 800;
+        font-stretch: 75% 100%;
+        src: url('../public/fonts/martian-mono-latin-wdth-wght-normal.woff2') format('woff2');
+      }
+      :root {
+        --paper: #f3f6f7;
+        --ink: #0e1b46;
+        --cloth: #121c41;
+        --signal: #e5106e;
+        --display: 'Gasoek One';
+        --mono: 'Martian Mono';
+      }
+      *,
+      ::before,
+      ::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        --edge: 60px;
+        --belt: 30px;
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: clip;
+        color: var(--ink);
+        background:
+          linear-gradient(#0b0e18 0 3px, #ffffff1f 3px 5px, #0000 5px) 0 100% / 100% var(--belt) no-repeat,
+          repeating-linear-gradient(90deg, #1c2233 0 70px, #0b0e18 70px 74px);
+      }
+      img,
+      svg {
+        display: block;
+      }
+      template {
+        display: none;
+      }
+
+      /* À gauche du faisceau, le contenu ; à droite, la toile du sac fermé. */
+      .scan {
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--scan);
+        overflow: clip;
+      }
+      .open,
+      .shut {
+        position: absolute;
+        inset: 0;
+      }
+      .open {
+        clip-path: inset(0 calc(100% - var(--beam)) 0 0);
+        background: var(--paper);
+      }
+      .shut {
+        clip-path: inset(0 0 0 var(--beam));
+        background: var(--cloth);
+      }
+      .shut::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          repeating-linear-gradient(45deg, #0003 0 1.5px, #0000 1.5px 4px),
+          repeating-linear-gradient(-45deg, #fff1 0 1px, #0000 1px 4px);
+      }
+      .beam {
+        position: absolute;
+        inset: 0 auto 0 calc(var(--beam) - 4px);
+        width: 8px;
+        background: var(--signal);
+      }
+      .beam::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 100%;
+        width: 84px;
+        background: linear-gradient(90deg, #e5106e8c, #e5106e00);
+      }
+
+      /* La carte d'embarquement, et son talon : la perforation est à l'aplomb du faisceau. */
+      .pass {
+        position: absolute;
+        inset: var(--scan) 0 var(--belt);
+        display: grid;
+        grid-template-columns: var(--beam) 1fr;
+        align-items: center;
+        background: #fff;
+        box-shadow: 0 -8px 0 var(--signal);
+      }
+      .pass::before,
+      .stub::after {
+        --bar: var(--ink);
+        content: '';
+        position: absolute;
+        inset: 16px auto 16px 14px;
+        width: 30px;
+        background: repeating-linear-gradient(
+          180deg,
+          var(--bar) 0 5px, #0000 5px 8px, var(--bar) 8px 10px, #0000 10px 17px, var(--bar) 17px 20px,
+          #0000 20px 22px, var(--bar) 22px 31px, #0000 31px 35px
+        );
+      }
+      .stub {
+        position: relative;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        margin-left: -4px;
+        padding: 0 var(--edge) 0 38px;
+        background: var(--signal);
+        color: #fff;
+        font-family: var(--display);
+        mask: radial-gradient(circle 9px at 0 50%, #0000 96%, #000) 0 0 / 100% 30px;
+      }
+      .stub::after {
+        --bar: #fff;
+        left: auto;
+        right: 14px;
+      }
+
+      /* L'accueil */
+      .home {
+        --scan: 450px;
+        --beam: 640px;
+      }
+      .home .things {
+        position: absolute;
+        left: 0;
+        top: -66px;
+        width: 1200px;
+      }
+      .home .name {
+        position: absolute;
+        left: 60px;
+        top: 60px;
+        width: 815px;
+      }
+      .home .open .things {
+        opacity: 0.74;
+      }
+      .home .open .name {
+        mix-blend-mode: multiply;
+      }
+      .home .open .name + .name {
+        opacity: 0.5;
+      }
+      .home .shut .things {
+        filter: brightness(1.25);
+      }
+      .home .shut .name {
+        filter: brightness(1.45);
+      }
+      .job {
+        padding-left: 64px;
+        font: 700 35px/1.25 var(--mono);
+        font-stretch: 80%;
+      }
+      /* « CDI » a trois lettres, comme un code d'aéroport : haut comme les deux lignes d'à côté. */
+      .place {
+        gap: 14px;
+        font-size: 42px;
+        line-height: 44px;
+      }
+      .place span:first-child {
+        width: min-content;
+      }
+      .place b {
+        font: 400 99px/76px var(--display);
+      }
+      /* « Permanent role » ne les a pas : en anglais, les deux textes sont l'un sous l'autre. */
+      :lang(en) .place {
+        flex-direction: column;
+        align-items: start;
+        justify-content: center;
+        gap: 6px;
+        font-size: 27px;
+        line-height: 30px;
+      }
+      :lang(en) .place span:first-child {
+        width: auto;
+      }
+      :lang(en) .place .dot {
+        display: none;
+      }
+      :lang(en) .place b {
+        font-size: 51px;
+        line-height: 52px;
+      }
+
+      /* Un article */
+      .article {
+        --scan: 390px;
+        --beam: 810px;
+      }
+      .article .scan svg {
+        position: absolute;
+        inset: 0;
+      }
+      .article .drawing {
+        position: absolute;
+        top: -14px;
+      }
+      .article h1 {
+        padding: 0 24px 21px 64px;
+        font: 400 74px/1.04 var(--display);
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+      .article .stub {
+        padding-bottom: 21px;
+        font-size: 38px;
+        line-height: 1.08;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <!-- La toile fermée : ce qui n'est pas du papier dans le dessin devient un relief, éclairé d'en haut à gauche. -->
+        <filter id="cloth" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="440" color-interpolation-filters="sRGB">
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.6 -.6 -.6 0 1.716" />
+          <feGaussianBlur stdDeviation="2.6" result="things" />
+          <feDiffuseLighting in="things" surfaceScale="11.5" diffuseConstant=".8" lighting-color="#2c449f" result="light">
+            <feDistantLight azimuth="238" elevation="25" />
+          </feDiffuseLighting>
+          <feSpecularLighting in="things" surfaceScale="8.5" specularConstant="1.25" specularExponent="18" lighting-color="#657ecf" result="shine">
+            <feDistantLight azimuth="238" elevation="36" />
+          </feSpecularLighting>
+          <feComposite in="shine" in2="light" operator="arithmetic" k2="1" k3="1" />
+        </filter>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="15" /></filter>
+        <path id="fold" d="M700-40C740 120 700 300 610 470M905-30C985 80 1090 110 1240 96M770 480C900 330 1010 262 1240 236M860 500C1000 420 1120 372 1240 360" />
+        <g id="folds" fill="none" stroke-linecap="round" filter="url(#soft)">
+          <use href="#fold" transform="translate(15 19)" stroke="#02061a" stroke-opacity=".62" stroke-width="30" />
+          <use href="#fold" stroke="#5f7fe8" stroke-opacity=".34" stroke-width="20" />
+        </g>
+        <!-- La fermeture à glissière du sac, dans la marge du haut -->
+        <pattern id="teeth" width="16" height="52" patternUnits="userSpaceOnUse">
+          <path d="M1 13h8l-1.5 15h-5zM9 39h8l-1.5-15h-5zM-7 39h8l-1.5-15h-5z" fill="#1c6b54" fill-opacity=".86" />
+        </pattern>
+        <g id="zip" style="mix-blend-mode: multiply">
+          <path d="M-4 3H1204V49H-4z" fill="#f3ce84" fill-opacity=".5" stroke="#eebd68" stroke-width="2.5" />
+          <path d="M0 9H1200M0 43H1200" fill="none" stroke="#ea9f33" stroke-width="1.6" stroke-dasharray="9 6" />
+          <path d="M0 0H1200V52H0z" fill="url(#teeth)" />
+          <g transform="translate(150 26)" fill="#5b98e9" fill-opacity=".7" stroke="#2b66cf" stroke-width="3">
+            <path d="M-27-17H13q11 0 11 11V6q0 11-11 11H-27l9-17z" />
+            <path fill-rule="evenodd" d="M-7-4H9L15 56q1 14-14 14T-13 56zM1 40q-5 0-5 5v7q0 5 5 5t5-5v-7q0-5-5-5z" />
+          </g>
+        </g>
+      </defs>
+    </svg>
+    <main></main>
+
+    <template id="home">
+      <div class="home">
+        <div class="scan">
+          <div class="open">
+            <img class="things" src="../src/worlds/xray/images/objects.webp" alt="" />
+            <img class="name" src="../src/worlds/xray/images/name.webp" alt="" />
+            <img class="name" src="../src/worlds/xray/images/name.webp" alt="" />
+          </div>
+          <div class="shut">
+            <img class="things" src="../src/worlds/xray/images/cloth.webp" alt="" />
+            <img class="name" src="../src/worlds/xray/images/name-cloth.webp" alt="" />
+          </div>
+          <i class="beam"></i>
+        </div>
+        <div class="pass">
+          <p class="job"><span></span><br /><span></span></p>
+          <p class="stub place"><span></span> <span class="dot">·</span> <b></b></p>
+        </div>
+      </div>
+    </template>
+
+    <template id="article">
+      <div class="article">
+        <div class="scan">
+          <div class="open">
+            <img class="drawing" width="1200" height="440" alt="" />
+            <svg width="1200" height="440"><use href="#zip" /></svg>
+          </div>
+          <div class="shut">
+            <svg width="1200" height="440">
+              <g filter="url(#cloth)"><image y="-14" width="1200" height="440" /><use href="#zip" /></g>
+              <use href="#folds" />
+            </svg>
+          </div>
+          <i class="beam"></i>
+        </div>
+        <div class="pass">
+          <h1></h1>
+          <p class="stub"><span>bazanjeremy<wbr />.github.io</span></p>
+        </div>
+      </div>
+    </template>
+
+    <script>
+      const main = document.querySelector('main');
+
+      async function show({ lang, title, drawing, job, place }) {
+        document.documentElement.lang = lang;
+        const model = document.getElementById(title ? 'article' : 'home');
+        main.replaceChildren(model.content.cloneNode(true));
+
+        if (title) {
+          const source = 'data:image/svg+xml,' + encodeURIComponent(drawing);
+          main.querySelector('.drawing').src = source;
+          main.querySelector('image').setAttribute('href', source);
+          main.querySelector('h1').textContent = title;
+        } else {
+          const texts = [...main.querySelectorAll('.job span'), main.querySelector('.place span'), main.querySelector('.place b')];
+          [...job, ...place].forEach((text, i) => (texts[i].textContent = text));
+        }
+
+        await document.fonts.ready;
+        await Promise.all([...main.querySelectorAll('img, image')].map((image) => image.decode()));
+        if (title) fit(main.querySelector('h1'));
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }
+
+      /** La plus grande taille où le titre tient dans la carte, sans couper un mot. */
+      function fit(heading) {
+        for (let size = 74; size >= 44; size--) {
+          heading.style.fontSize = `${size}px`;
+          const { width, height } = heading.getBoundingClientRect();
+          if (height - 21 <= 162 && heading.scrollWidth <= width) return;
+        }
+        throw new Error(`Titre trop long pour l'image : ${heading.textContent}`);
+      }
+    </script>
+  </body>
+</html>

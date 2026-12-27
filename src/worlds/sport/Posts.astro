@@ -1,15 +1,19 @@
 ---
 /** The articles: a ridge at dawn. One article, one summit: point at one, it rises into the sun. */
-import type { Locale } from '../../i18n/utils';
-import { getContent } from '../content';
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { blogPath } from '../addresses';
+import { getCards } from '../content';
 import { crest, frame, ridge } from './ridge';
 
 interface Props {
   lang: Locale;
+  /** The article above, on its own page: it is not listed again. */
+  except?: string;
 }
 
-const { lang } = Astro.props;
-const { t, blog, posts } = await getContent(lang);
+const { lang, except } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await getCards('sport', lang)).filter(({ slug }) => slug !== except);
 
 const summits = ridge(posts.length);
 /** One ridge holds eighteen summits: beyond that, there are two. */
@@ -19,7 +23,7 @@ const across = posts.length > 18 ? Math.ceil(posts.length / 2) : posts.length;
 <section id={t.blog.id} class="posts">
   <div class="head">
     <h2>{t.sport.posts.heading.split(/(?<=:) /).map((part) => <Fragment><span>{part}</span> </Fragment>)}</h2>
-    <a class="link" href={blog}>{t.blog.all}</a>
+    <a class="link" href={blogPath('sport', lang)}>{t.blog.all}</a>
   </div>
   <ol class="ridge" style={`--across:${across};--count:${posts.length}`}>
     {

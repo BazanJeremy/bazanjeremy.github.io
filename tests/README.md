@@ -103,29 +103,31 @@ déterministe et ne dépendre que de nous.
 
 | Spec | Risque | Ce qu'elle verrouille |
 |---|---|---|
-| `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur les 26 pages (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur les 22 articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
-| `gate/links-anchors` | P moy-haute × I haut | Ancres mortes y compris inter-pages ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
+| `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur chaque page (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur tous les articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
+| `gate/links-anchors` | P moy-haute × I haut | Liens et ancres morts, y compris inter-pages, **slash final compris** : sans lui, l'adresse passe par une redirection ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
+| `gate/blog-worlds` | P moyenne × I haut | Le blog des quatre autres univers dit la même chose que celui des Rayons X : même texte au signe près, mêmes dates, mêmes liens, sans changer d'univers, bon univers en cours sur le bouton, canonique vers les Rayons X. **C'est lui qui permet aux autres contrôles de n'ouvrir que le blog des Rayons X** : s'il tombe, ils ne disent plus rien des 176 autres pages. |
+| `gate/blog-reading` | P moyenne × I moyen | Dans chaque univers : ce qui reste à mi-écran y reste pendant toute la lecture, dans trois fenêtres ; chaque partie a son repère numéroté ; le grand titre d'une liste tient dans l'écran à cinq tailles, même dessiné par la feuille de style ; et le parcours complet se fait **en cliquant**, de l'accueil à un article et retour, à 1280 et 375 px. Un lien sous le décor existe, mène au bon endroit, et personne ne peut l'atteindre : c'est arrivé dans la guitare. |
 | `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, avec ce que l'accueil garde masqué jusqu'à un geste, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
-| `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, avec la précondition de largeur qui ferme le piège de mesure documenté. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
+| `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, sur **toutes** les pages des cinq univers, avec la précondition de largeur qui ferme le piège de mesure documenté. La région d'un tableau qui dépasse se fait défiler au clavier. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
-| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, sauf sur les quatre variantes de l'accueil, dont la canonique est l'accueil de leur langue, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
-| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. |
+| `gate/seo-meta` | P moyenne × I moy-haut | Canonical = `og:url`, sauf sur les variantes, dont la canonique est la page des Rayons X, image Open Graph **de l'article illustré, sinon de la locale**, `og:locale`, titres uniques, les trois `hreflang`. |
+| `gate/blog-contract` | P moy-haute × I moyen | Un seul `h1` égal au titre, aucun saut de niveau, date affichée = frontmatter ou, à défaut, arrivée dans git, temps de lecture compté sur le seul texte lu, slug kebab-case et fichier homonyme. Après le texte, l'article d'avant et celui d'après, et tous les autres en cartes, sans celui qu'on lit. |
 | `gate/post-cards` | P moyenne × I moyen | Sur les accueils et les listes, chaque carte montre **le dessin de son article**, retrouvé dans l'article lui-même, et aucune carte ne manque. L'accueil montre **tous** les articles, du plus récent au plus ancien, avec une valise à défaut de dessin. Sans ce test, une recherche qui échoue laisse des cartes sans image et rien ne le signale. |
 | `gate/home-content` | P moyenne × I haut | Rien de ce que tiennent les dictionnaires ne se perd dans la mise en scène des cinq accueils : les huit outils avec leur description et leur dépôt, le parcours, les chiffres, le matériel, les contacts. (Les titres des quatre familles d'outils ne sont affichés que dans Rayons X et la guitare : c'est voulu, et aucun test ne le dit.) Et un seul `h1`, sans saut de niveau. Ni pour certains visiteurs : au clavier l'écran suit, les textes restent visibles en couleurs forcées, et rien n'est coupé ni recouvert quand le visiteur espace le texte, ni dans une fenêtre basse (téléphone couché, portable), comparée au grand écran. Survoler un lien ou une étiquette ne déplace aucun autre texte, à 1280 et à 320 px. En français, aucune ligne ne commence par une ponctuation. |
 | `gate/home-switch` | P moyenne × I haut | Le bouton d'un univers à l'autre : les cinq noms, en haut et en bas de chaque accueil, le bon marqué en cours, chacun atteint à la souris et au clavier dans la bonne langue, assez grand pour un doigt, écrit en entier dans sa police, et entouré d'un cadre visible au clavier (la part qui change d'au moins 3 pour 1 est mesurée sur l'image). Et le changement de page s'anime dès l'arrivée, sauf pour qui refuse le mouvement (sauté dans Firefox, qui n'anime pas les changements de page). |
 | `gate/world-xray`, `world-guitar`, `world-japan`, `world-sport`, `world-game` | P moyenne × I haut | Les gestes propres à chaque univers, **à la souris et au clavier**, dans les deux langues : ce que le geste montre, ce qu'il ne doit pas bouger, et le retour en arrière. Une spec par univers, sur la même trame. Celle de Rayons X vérifie aussi les notes de chaque outil, et que les objets du sac mènent aux autres univers, à huit tailles d'écran, sans que deux étiquettes se touchent ni cachent le bug à trouver, même avec le texte plus large de Linux. |
 | `gate/home-sound` | P moyenne × I haut | Le son des cinq accueils, avec de vrais gestes, à la souris, au clavier et au doigt : silence au départ, au survol et une fois recoupé, un geste un son, dès l'appui quand la page bouge pendant qu'on tient, le morceau coupé au lâcher, et l'état du bouton qui suit d'une page à l'autre, d'une langue et d'un univers à l'autre. Un outil sans bruitage dans le sport et le jeu se voit aussi. Et la page entière sans script. |
 | `gate/post-lists` | P moyenne × I moyen | Pour la liste complète et pour chaque catégorie : en suivant « Plus anciens » de page en page, on voit **chaque article une fois**, du plus récent au plus ancien, et aucun d'une autre catégorie. Les liens de catégorie annoncent le bon nombre d'articles et mènent à la bonne adresse. Les adresses attendues sont écrites en dur dans `fixtures/pages.ts` : elles sont publiques, un changement doit se voir. Plus une règle que le schéma ne voit pas : une catégorie porte **un seul nom par langue**. |
-| `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
-| `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs et sur les deux mises en page. Et « un seul Tab suffit » là où Tab atteint les liens. |
-| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur toutes les pages (`best-practice` exclu : opinion d'outil, pas critère de conformité), et sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px, une fois de plus avec le son allumé. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans les sections des accueils, leur menu, leur pied et le bouton d'univers, pour les motifs relevés dans chacun. |
+| `gate/animation-css` | P moyenne × I faible (écran) à moyen (impression) | Les OCTETS des animations : aucun raccourci `animation` ne transporte de timeline (c'est le minifieur qu'on surveille), et le moteur ACCEPTE chaque animation des accueils et des articles (CSSOM). Sous `reduce`, aucun état ne bouge, et **la fin est la même** qu'avec le mouvement. À l'impression, les huit outils sont décrits et rien ne bouge ; le reste de la page imprimée se regarde à l'œil. |
+| `gate/skip-link` | P basse × I moyen | Hors écran sans focus, visible au focus, mène à `#contenu` — vérifié sur les trois moteurs, sur l'accueil et le blog de chaque univers. Et « un seul Tab suffit » là où Tab atteint les liens. |
+| `a11y/axe` | P moyenne × I haut | Les règles WCAG 2.0 et 2.1 niveaux A et AA d'axe-core sur les accueils et le blog des Rayons X (`best-practice` exclu : opinion d'outil, pas critère de conformité), sur les cinq accueils **dans chacun de leurs états**, à 1280 et 375 px, une fois de plus avec le son allumé, et dans chaque univers sur une page de blog de chaque forme, aux deux largeurs. Plus deux choses que « 0 violation » ne dit pas tout seul : que la règle de contraste a trouvé du texte à mesurer, et que l'indécision d'axe reste **bornée par une règle** — un texte dont il refuse de trancher le contraste n'est toléré que dans des sections nommées, univers par univers, pour les motifs relevés dans chacune. |
 | `invariants/pointed-has` | P moyenne × I moyen | Aucun `:has()` des feuilles servies ne range un survol ou un focus dans un `:is()` : WebKit ne le relit pas toujours, et l'article pointé restait invisible. Sans navigateur, donc vu aussi par la CI d'une PR, qui ne lance que Chromium. |
 | `invariants/page-numbers` | P basse × I moyen | Les numéros de page montrés : les deux premiers, les deux derniers et la page en cours, sept éléments au plus. Avec trois pages, le site ne montre encore aucun cas où il faut en cacher : ce test est seul à le vérifier. |
 | `invariants/zero-js` | P basse × I **maximal** | Un seul script, celui des bruitages, sur les accueils et nulle part ailleurs. Il est mot pour mot celui que donnent les fichiers de `src/`, sans aucun paquet : **aucune dépendance n'est livrée au visiteur**. Aucun fichier `.js`, aucun handler en attribut. Plus un garde-fou : toutes les pages déclarées sont construites. |
 | `invariants/home-sound` | P moyenne × I moyen | Les pistes, calculées sans navigateur par le texte même que la page porte : une par geste, chacune à l'empreinte de celle que Jérémy a choisie, chaque note à sa hauteur (mesurée sur la piste, à 1 % près), aucune de trois secondes ou plus, aucune saturée. |
 | `invariants/zero-external` | P basse-moy × I moy-haut | L'invariant « 0 requête externe », côté fichiers **et** côté navigateur. |
 | `invariants/assets` | P basse × I moyen | Polices présentes, chaque page précharge **les deux siennes** avec `crossorigin`, aucune feuille de style ne pointe un fichier absent, aucun `<use>` un morceau de dessin absent, contrat des PNG Open Graph lu dans l'en-tête IHDR, et aucun fichier local lié n'est absent, **y compris quand le lien porte l'URL absolue du site**. |
-| `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et, pour chaque article illustré, une image à jour : elle porte l'empreinte du titre et du dessin qui ont servi à la faire. |
+| `invariants/og-copy` | P basse × I **haut** | La copy du générateur des cartes Open Graph — seule surface du système lisible par une machine. Et pour chacune des images, qu'elle est à jour : elle porte l'empreinte du texte, du dessin et de la mise en page qui ont servi à la faire. |
 
 Détail important de `vocabulary` : il scanne les **valeurs** des dictionnaires
 i18n, jamais les **clés**. Une clé est de la structure, une valeur est de la
@@ -143,7 +145,7 @@ couvre.
 
 | Spec / projet | Risque | Ce qu'elle verrouille |
 |---|---|---|
-| `nightly/prod-http` | impact faible-moyen | **Production uniquement.** Chaque page et chaque URL du sitemap en 200 ; un lien non canonique redirige en **une seule** étape vers exactement sa canonique ; un chemin inconnu répond 404 ; la feuille de style référencée est bien servie. Avec un garde-fou qui échoue si aucune redirection n'est observée — sinon la spec passerait sans rien vérifier de propre à la production. |
+| `nightly/prod-http` | impact faible-moyen | **Production uniquement.** Chaque page et chaque URL du sitemap en 200 ; l'adresse d'une page **sans slash final**, comme le site les écrivait jusqu'au 27.12, redirige en **une seule** étape vers la bonne ; un chemin inconnu répond 404 ; la feuille de style référencée est bien servie. Avec un garde-fou qui échoue si aucune redirection n'est observée — sinon la spec passerait sans rien vérifier de propre à la production. |
 | `nightly/external-links` | P basse-moy × I moyen | Les dépôts de la cartographie, LinkedIn, GitHub et le champ `linkedin:` des articles. Un statut qu'on ne peut pas interpréter est compté « inconnu », pas « vérifié ». |
 | `nightly/reduced-motion` | P basse × I moyen | La seule spec qui regarde du mouvement : quand le visiteur l'accepte, chaque geste des accueils **bouge puis s'arrête**, ce que le mouvement révèle **finit visible** (vérifié dans Rayons X), et le tapis avance tant qu'on appuie. Le mode de panne grave est du contenu qui reste masqué, pas une animation absente. |
 | `gate-firefox` / `gate-webkit` | assurance de régression | Rejeu du gate sur les deux autres moteurs. Tout ce que montre l'accueil passe par la feuille de style, et ce qu'il fait entendre par le lecteur audio du navigateur : donc par le moteur. Deux défauts du 25.12 ne se voyaient que sur un seul des trois — voir les pièges. |
@@ -156,7 +158,7 @@ couvre.
 
 ## Ce qu'on ne teste pas — et pourquoi
 
-1. **Captures comparées / régression visuelle.** 26 pages × 2 viewports d'un
+1. **Captures comparées / régression visuelle.** 230 pages × 2 viewports d'un
    design réglé à la main : la suite passerait au rouge à chaque changement
    *voulu*, et sur les différences de rastérisation entre Windows (dev) et
    Linux (CI). Le dépôt possède déjà une technique moins chère et plus
@@ -200,11 +202,10 @@ couvre.
    est petite. Le site ne retient qu'une chose, le bouton du son allumé, et
    `gate/home-sound` la suit.
 10. **Les pixels des images Open Graph.** Le texte y est incrusté : aucun scan
-    de texte ne peut le lire. `invariants/og-copy.spec.ts` (PR 2) scannera la
-    copy du *générateur* `scripts/og-image.mjs`, ce qui ferme le trou par lequel
-    la fuite a eu lieu — mais ne prouve pas que le PNG correspond au script.
-    Pour l'image d'un article, une empreinte prouve le titre et le dessin, pas la
-    mise en page.
+    de texte ne peut le lire. `invariants/og-copy` scanne donc la copy du
+    *générateur*, ce qui ferme le trou par lequel la fuite a eu lieu, et compare
+    l'empreinte que chaque PNG porte. Une police ou une image du site remplacée n'y
+    change rien, et une retouche à la main garderait l'empreinte.
 11. **Charge, concurrence, scan de sécurité.** Site statique sur CDN, sans code
     serveur ni entrée utilisateur.
 12. **La beauté d'un son.** Jérémy a choisi chaque bruitage à l'oreille, et lui seul
@@ -540,6 +541,10 @@ suppression de la propriété, pas le changement de sa valeur.
 
 ### Tailwind scanne les tests, les configs racine et la documentation
 
+**Sans objet depuis T78** : plus aucune page ne charge une feuille faite par Tailwind, et
+`src/styles/global.css`, qui portait les exclusions, n'existe plus. Gardé pour le jour où
+il reviendrait.
+
 Tailwind 4 détecte ses sources automatiquement, et le périmètre est plus large
 qu'on ne le croit. **Mesuré les 07 et 08.10, par élimination** : sont scannés
 `tests/` (versionné), les fichiers de config à la racine (comme
@@ -777,11 +782,16 @@ au lieu de coder un nombre en dur.
 - **Le catalogue est dérivé, jamais codé en dur.** `fixtures/pages.ts` lit
   `src/content/blog/**` et les JSON i18n. Un article ajouté entre dans la suite
   sans rien toucher ici.
-- **Toujours naviguer vers la forme à slash final** (`/blog/x/`). Les liens de
-  carte émettent `/blog/x` sans slash, ce qui **301 en production** mais répond
-  **200 sans redirection** sous `astro preview` (mesuré). Le slash final est
-  donc le sujet d'une seule spec, en production uniquement — ailleurs, c'est une
-  source de conclusions fausses.
+- **Ouvrir `openedPages`, pas `pages`.** Le blog existe dans cinq univers : ouvrir ses
+  220 pages dans chaque boucle quadruplerait la durée du gate pour relire les mêmes
+  textes. `openedPages` tient les accueils et le blog des Rayons X, et `gate/blog-worlds`
+  prouve que les autres disent la même chose. Ce qui dépend de l'habillage, lui, se vérifie
+  dans chaque univers : sur `samplePages`, une page de chaque forme, ou sur `pages` quand
+  c'est rapide.
+- **Toujours naviguer vers la forme à slash final** (`/blog/x/`). Sans lui, l'adresse
+  donne un **301 en production** mais répond **200 sans redirection** sous
+  `astro preview` (mesuré). `links-anchors` refuse un lien du site qui l'oublie ; la
+  redirection, elle, n'est vérifiée que par `prod-http`, en production.
 - **`reducedMotion: 'reduce'` partout.** L'accueil révèle son contenu par des
   animations, que cette préférence annule : chaque état est immédiat, et les
   assertions sont déterministes. Le gate ne doit jamais dépendre de l'avancement
@@ -1040,6 +1050,33 @@ Mutations exécutées le 26.12, sur les bruitages, une par une, dans `src/` avec
 | Un son casse en plein milieu, puis le navigateur annonce une fin | `gate/home-sound` rouge, « refusé » |
 | L'écoute ne rend plus muet le lecteur de Firefox | `gate/home-sound` rouge, « refusé », mais seulement sans sortie audio : sous Linux, pas sur un PC |
 
+Mutations exécutées le 27.12 (T78), sur le blog des cinq univers, dans une copie du site construit. Vingt-six
+défauts, tous vus. (Un vingt-septième, un voile posé sur l'article du sport, n'a rien fait rougir, à raison : ce
+voile laisse passer les clics.)
+
+| Mutation | Résultat |
+|---|---|
+| Un mot changé dans un article de la guitare ; une carte du Japon qui mène aux Rayons X ; un article du sport canonique vers lui-même ; l'univers en cours qui n'est plus dit, au jeu | `blog-worlds` rouge quatre fois, en nommant la page |
+| « Plus récents » de nouveau sous le manche de la guitare (le défaut d'origine) | `blog-reading` rouge à 1280 px : le clic n'aboutit pas |
+| Le grand titre anglais des Rayons X et du jeu à sa taille d'avant (le défaut d'origine, que rien ne voyait) | `blog-reading` rouge sur ces deux listes, « coupé à gauche », « coupé à droite » |
+| Le nom, dans le menu du jeu, mène à l'accueil des Rayons X | `blog-reading` rouge, à 1280 et 375 px |
+| La porte des Rayons X ne colle plus à l'écran | `blog-reading` rouge, « il se déplace » |
+| Les parties de la guitare perdent leur numéro | `blog-reading` rouge, « repère numéroté » |
+| Une animation du Japon dont le nom ne répond plus | `animation-css` rouge, sur l'article seulement |
+| Un lien vers `/blog`, sans slash final | `links-anchors` rouge, page et lien nommés |
+| L'article d'avant qui n'est pas le bon | `blog-contract` rouge, « ses deux voisins » |
+| Un titre changé dans l'article, sans reconstruire ni refaire son image | `og-copy` rouge, avec la commande à lancer ; `blog-contract` et `blog-worlds` aussi |
+| Le nombre d'une catégorie, le dessin d'une carte | `post-lists` rouge, `post-cards` rouge |
+| Le lien d'évitement du sport qui mène ailleurs | `skip-link` rouge, sur cette liste seulement |
+| Le lien de langue qui quitte le Japon | `i18n-toggle` rouge, « l'aller-retour ne revient pas » |
+| `og:url` d'une autre catégorie | `seo-meta` rouge |
+| « portfolio » dans une page de catégorie | `vocabulary` rouge, page nommée |
+| Un titre du sport trop grand pour un téléphone | `mobile-375` rouge, mot et largeur nommés, dans les deux langues. **Un vrai cas l'avait déjà fait rougir** : le titre anglais de la guitare, coupé à 375 px |
+| Un tableau que le clavier n'atteint plus | `mobile-375` et `scrollable-tables` rouges |
+| Une image prise sur un autre site | `zero-external` rouge côté fichiers **et** côté navigateur |
+| Une police d'un autre univers préchargée ; une image de partage transparente ; une autre de 399 Ko | `assets` rouge trois fois |
+| Un texte pâle sur le papier du jeu | `axe` rouge, 12 et 14 nœuds, aux deux largeurs |
+
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2
 en annonçant un défaut inexistant ; après, `motion`, `gate-desktop` et
@@ -1291,7 +1328,9 @@ Mesure du 12.10, les deux scenarios qui comptent : historique absent → annonce
   modifient, elle donne le même résultat. Hors mesure : les chiffres 1, 2, 3 de la
   déclaration, pâles et décoratifs (`aria-hidden`). Le bouton du son, ajouté le 26.12
   sur la guitare, est mesuré des deux façons à 7 tailles, coupé et allumé : 7,2 pour 1
-  au pire.
+  au pire. **Le blog, mesuré le 27.12** : dix pages de chaque univers, à 1280 et 375 px,
+  2 976 textes indécis, avec la couleur affichée. Tous conformes ; le plus juste est à
+  4,6 pour 4,5.
   La surveiller demanderait de faire entrer cette mesure dans la suite, donc le
   vérificateur maison rejeté plus haut, point 2. **À arbitrer.**
 - **La jonction d'identite entre FlakySense et ReleaseGuard.** Mesuree cassee

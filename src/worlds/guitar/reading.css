@@ -1,0 +1,362 @@
+/* -------------------------------------------------------------------------- */
+/* Articles and lists, "guitar" world: loaded after `guitar.css`.             */
+/* -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+}
+/* A dot of the neck: 0 is pearl, 1 is the amber of the finger that touched it. */
+@property --struck {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.reading {
+  --page: #1c0a05;
+  --red-ink: #951d04;
+  /* The size of the text sets the sheet: 26em, or 68 characters a line on average. */
+  --body: clamp(19px, 14.6px + 0.55vw, 24px);
+  --edge: clamp(20px, 6.4vw, 96px);
+  --leaf: calc(26 * var(--body) + 2 * var(--edge));
+  --head: clamp(35px, 3.3vw, 50px);
+  --paper: linear-gradient(100deg, #f3e3c1, #fff6e4 30%, #f9ebcd);
+  --gaffer: repeating-linear-gradient(90deg, #26201d 0 3px, #2f2824 3px 5px);
+  /* The table, upright: the grain of the wood follows the strings. */
+  --grain: repeating-linear-gradient(90deg, #7a2c0a1f 0 1px, #0000 1px 7px, #fff2cf14 7px 9px, #0000 9px 17px),
+    repeating-linear-gradient(90deg, #5a12081a 0 2px, #0000 2px 31px, #7a2c0a24 31px 32px, #0000 32px 53px);
+}
+.reading .menu {
+  position: relative;
+  top: 0;
+  gap: 0 26px;
+  justify-content: flex-start;
+  background: var(--ebony);
+}
+.reading .menu::before { display: none; }
+.reading .menu .name { font: 400 30px/1 var(--title); letter-spacing: 0.01em; margin-right: auto; }
+
+/* An article -------------------------------------------------------------- */
+.article {
+  --top: clamp(28px, 5vw, 72px);
+  --bottom: clamp(60px, 9vw, 130px);
+  display: grid;
+  justify-content: center;
+  padding: var(--top) var(--side) var(--bottom);
+  background: var(--grain), linear-gradient(90deg, #6d1c08, #b9541a 7%, #dd8f35 22%, #eeb05a 50%, #dd8f35 78%, #b9541a 93%, #6d1c08);
+  color: var(--page);
+}
+.reading main > .article { overflow: clip; }
+
+/* The neck: rosewood, frets, three wound strings and three plain ones. */
+.article {
+  --neck: clamp(96px, 16vw, 300px);
+  --gap: clamp(30px, 5.5vw, 96px);
+  --dot: calc(var(--neck) * 0.27);
+  --nut: 15px;
+  /* The middle of the neck, from the edge of the page: the dots are laid on it. */
+  --mid: calc((100% - var(--neck) - var(--gap) - min(var(--leaf), 100% - 2 * var(--side) - var(--neck) - var(--gap))) / 2 + var(--neck) / 2);
+  --coil: repeating-linear-gradient(170deg, #e9ae63 0 2.3px, #733a11 2.7px 3.9px);
+  --round: linear-gradient(90deg, #0009, #fff1cfd9 28%, #fff1cf26 54%, #000a);
+  --steel: linear-gradient(90deg, #4b463e, #fff 36%, #c3bcb0 62%, #3b372f);
+  --strings: var(--round) 9.02% 0 / max(1.4px, 3.6%) 100% no-repeat, var(--round) 25.57% 0 / max(1.3px, 3%) 100% no-repeat, var(--round) 41.9% 0 / max(1.2px, 2.4%) 100% no-repeat,
+    var(--steel) 58.02% 0 / max(1px, 1.5%) 100% no-repeat, var(--steel) 73.98% 0 / max(1px, 1.15%) 100% no-repeat, var(--steel) 89.86% 0 / max(1px, 0.9%) 100% no-repeat,
+    var(--coil) 9.02% 0 / max(1.4px, 3.6%) 100% no-repeat, var(--coil) 25.57% 0 / max(1.3px, 3%) 100% no-repeat, var(--coil) 41.9% 0 / max(1.2px, 2.4%) 100% no-repeat,
+    linear-gradient(90deg, #0000 12.3%, #0007 0 13.6%, #0000 15.4% 27.8%, #0007 0 29%, #0000 30.6% 43.3%, #0007 0 44.3%, #0000 45.6% 58.6%, #0007 0 59.4%, #0000 60.4% 74.3%, #0007 0 75%, #0000 75.9% 90%, #0007 0 90.6%, #0000 91.4%);
+  --frets: linear-gradient(#0000 calc(100% - 14px), #0008 calc(100% - 9px), #6b6255 0 calc(100% - 8px), #fffdf6 0 calc(100% - 6px), #d5ccbb 0 calc(100% - 4px), #7a7062 0 calc(100% - 3px), #000a 0);
+  --wood: repeating-linear-gradient(90deg, #0000 0 3px, #0004 3px 4px, #0000 4px 11px, #d88a4a12 11px 13px, #0000 13px 19px),
+    repeating-linear-gradient(90deg, #0000 0 23px, #0004 23px 25px, #0000 25px 41px, #e08a4a14 41px 44px, #0000 44px 67px),
+    linear-gradient(90deg, #160805, #35160b 12%, #2a1008 38%, #3d1b0e 64%, #2b1108 84%, #140604);
+  --pearl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3ClinearGradient id='a' x2='1' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.3' stop-color='%23dfeee8'/%3E%3Cstop offset='.55' stop-color='%23f6e9ee'/%3E%3Cstop offset='.8' stop-color='%23cfe3e4'/%3E%3Cstop offset='1' stop-color='%23a7bdb8'/%3E%3C/linearGradient%3E%3Ccircle cx='30' cy='30' r='30' fill='%230c0403'/%3E%3Ccircle cx='30' cy='30' r='27.5' fill='url(%23a)'/%3E%3Cpath d='M8 38Q24 22 52 26M14 47Q32 30 55 36M12 24Q26 12 46 14' fill='none' stroke='%23fff' stroke-opacity='.65' stroke-width='2.4'/%3E%3C/svg%3E");
+  grid-template-columns: var(--neck) minmax(0, var(--leaf));
+  column-gap: var(--gap);
+}
+/* It starts at the nut, level with the sheet, and runs past the bottom. */
+.rail {
+  grid-row: 1;
+  overflow: clip;
+  margin-block: calc(-1 * var(--top)) calc(-1 * var(--bottom));
+  background: var(--strings),
+    linear-gradient(#fffdf4, #f0deb4 55%, #a98452) 0 calc(var(--top) - var(--nut) / 2) / 100% var(--nut) no-repeat,
+    linear-gradient(#0c0403, #1c0a06) 0 0 / 100% var(--top) no-repeat,
+    linear-gradient(#000a, #0000) 0 var(--top) / 100% 24px no-repeat,
+    var(--frets) 0 var(--top) / 100% 160px,
+    var(--wood);
+  box-shadow: 0 0 0 3px #f3dcae, 0 0 0 5px #4a1a08, 16px 0 34px #3a0f0499, -10px 0 24px #3a0f0466;
+}
+/* The finger stays in the middle of the screen, on a string, in its own light: the neck slides under it. */
+.touch {
+  --tip: calc(var(--neck) * 0.2);
+  position: sticky;
+  z-index: 1;
+  top: calc(50vh - var(--tip) / 2);
+  display: block;
+  height: var(--tip);
+  margin-top: calc(var(--top) + 60px);
+}
+.touch::before, .touch::after { content: ""; position: absolute; left: 73.7%; top: 50%; translate: -50% -50%; }
+.touch::before { width: calc(var(--neck) * 2.4); height: 640px; background: linear-gradient(#fff0 12%, #fff3d6d9 42% 58%, #fff0 88%) 50% / max(1.6px, 0.56%) 100% no-repeat, radial-gradient(closest-side, #ffb03c5c, #ffb03c26 50%, #ffb03c00); }
+.touch::after { width: var(--tip); height: var(--tip); border-radius: 50%; background: radial-gradient(circle at 36% 28%, #ffe9bc, var(--amber) 42%, var(--orange) 88%); box-shadow: 0 14px 20px #000a, 0 0 0 3px #2a0b05; }
+
+/* The sheet. */
+.leaf {
+  grid-row: 1;
+  padding: clamp(24px, 3.4vw, 52px) var(--edge) clamp(40px, 6vw, 84px);
+  background: var(--paper);
+  box-shadow: 0 22px 48px #3a0f0499, 0 2px 0 #fff8 inset;
+}
+.tape {
+  grid-row: 1;
+  z-index: 1;
+  width: 132px;
+  height: 42px;
+  margin-top: -16px;
+  background: var(--gaffer);
+  box-shadow: 0 3px 6px #0006;
+  pointer-events: none;
+}
+.tape.left { justify-self: start; translate: -46px; rotate: -38deg; }
+.tape.right { justify-self: end; translate: 46px; rotate: 37deg; }
+:is(.leaf, .tape) { grid-column: 2; }
+.leaf a { color: var(--red-ink); }
+.back { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; font-weight: 800; }
+.back:hover, .linkedin:hover { text-decoration: underline 3px #e2a33a; text-underline-offset: 5px; }
+.article h1 {
+  margin: 4px calc(var(--edge) / -2) 14px 0;
+  font: 400 clamp(45px, 5.5vw, 84px)/0.95 var(--title);
+  letter-spacing: 0.002em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; font-weight: 800; }
+.facts a { display: inline-flex; align-items: center; gap: 0.3em; min-height: 44px; }
+.leaf .tag { padding: 0 12px 2px; background: linear-gradient(var(--red-ink) 0 0) 0 50% / 100% 32px no-repeat; color: #fff6e4; }
+.leaf .tag:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
+.drawing {
+  --bleed: calc(var(--edge) * 0.55);
+  width: calc(100% + 2 * var(--bleed));
+  max-width: none;
+  height: auto;
+  margin: clamp(18px, 2vw, 28px) calc(-1 * var(--bleed)) clamp(26px, 3vw, 44px);
+  rotate: -0.7deg;
+  background: #43110a;
+  box-shadow: 0 0 0 7px #fffaf0, 0 12px 26px #3a0f0488;
+}
+
+/* The text. */
+.prose { font-size: var(--body); line-height: 1.6; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1em; }
+.prose :is(p, li) { text-wrap: pretty; }
+.prose h2 { margin-top: 1.75em; font-size: var(--head); line-height: 1; color: var(--red-ink); text-wrap: balance; scroll-margin-top: 40px; }
+.prose h3 { margin-top: 1.6em; }
+.prose a { text-decoration: underline 2px #e2a33a; text-underline-offset: 3px; }
+.prose a:hover { background: #ffd98a; }
+.prose ul > li { position: relative; padding-left: 1.5em; }
+.prose li + li { margin-top: 0.45em; }
+/* A bullet is a pick. */
+.prose ul > li::before, .prose summary::before { content: ""; width: 0.68em; height: 0.74em; background: #e06a12; border-radius: 46% 46% 50% 50% / 30% 30% 74% 74%; }
+.prose ul > li::before { position: absolute; left: 0.1em; top: 0.42em; }
+.prose ol { padding-left: 1.4em; list-style: decimal; }
+.prose ol > li::marker { color: var(--red-ink); font-weight: 800; }
+.prose hr { height: 3px; margin-block: 2.2em 1.6em; border: 0; background: linear-gradient(#fff, #b98a4e 60%, #7a4c1c); }
+/* The closing note is all in italics: without an italic font, the browser would slant it. */
+.prose hr + p { font-size: 0.92em; }
+.prose hr + p em { font-style: normal; }
+.prose :not(pre) > code { padding: 0.08em 0.35em; background: #1c0a0514; border-radius: 3px; font: 0.82em/1.4 "JetBrains Mono", ui-monospace, monospace; }
+.prose pre { max-height: 70vh; padding: 20px; background: #1a0a06 !important; font: 14px/1.6 "JetBrains Mono", ui-monospace, monospace; border-radius: 4px; }
+.prose pre code { font: inherit; }
+.prose pre[data-language="text"] { white-space: pre-wrap; }
+.prose summary { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; min-height: 52px; padding: 11px 18px; background: var(--page); color: #fff6e4; font-weight: 800; line-height: 1.3; cursor: pointer; border-radius: 3px; }
+.prose summary::-webkit-details-marker { display: none; }
+.prose summary::before { width: 1em; height: 1.06em; background: var(--amber); rotate: -90deg; transition: rotate 0.2s; }
+.prose summary:hover { background: #6b1608; }
+.prose [open] > summary { margin-bottom: 10px; }
+.prose [open] > summary::before { rotate: 0deg; }
+.prose blockquote { margin-inline: 0; padding-left: 1.2em; border-left: 5px solid #e2a33a; }
+.prose .table-scroll { overflow-x: auto; }
+.prose table { width: 100%; min-width: 24em; border-collapse: collapse; font-size: 0.88em; line-height: 1.4; }
+.prose :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1.5px solid #1c0a0555; text-align: left; vertical-align: top; }
+.prose th { border-bottom: 3px solid var(--page); font-weight: 800; }
+
+/* Each part starts on a dot of the neck, which lights up when the finger touches it. */
+.prose { counter-reset: part; }
+.prose h2 { counter-increment: part; }
+.prose h2::before {
+  --lit: radial-gradient(closest-side, rgb(255 188 62 / var(--struck)) 91%, #0000 93%) center / var(--dot) var(--dot) no-repeat;
+  content: counter(part);
+  content: counter(part) / "";
+  position: absolute;
+  z-index: 2;
+  left: var(--mid);
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc((var(--head) - var(--dot)) / 2) 0 0 calc(var(--dot) / -2);
+  background: var(--lit), var(--pearl) center / var(--dot) var(--dot) no-repeat;
+  color: #2b1108;
+  font: 400 calc(var(--dot) * 0.6)/1 var(--title);
+}
+/* It brings its own piece of neck: the pearl always falls between two frets, under the strings. */
+@media (min-width: 621px) {
+  .prose h2::before {
+    z-index: 0;
+    width: var(--neck);
+    height: 320px;
+    margin: calc(var(--head) / 2 - 160px) 0 0 calc(var(--neck) / -2);
+    background: var(--strings), var(--lit), var(--pearl) center / var(--dot) var(--dot) no-repeat, var(--frets) 0 86px / 100% 160px, var(--wood);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .prose h2 { view-timeline-name: --part; view-timeline-inset: auto 50%; }
+    .prose h2::before {
+      animation-name: struck;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --part;
+      animation-range-start: entry calc(0% - 6px);
+      animation-range-end: entry calc(0% + 44px);
+    }
+  }
+}
+@keyframes struck { from { --struck: 0; } to { --struck: 1; } }
+
+/* The sleeves before and after this one. */
+.around { display: grid; gap: 26px; margin-top: clamp(36px, 5vw, 64px); padding-top: 20px; border-top: 3px solid var(--page); }
+.around a { display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 15vw, 220px); gap: 4px clamp(16px, 2vw, 28px); text-align: right; }
+.around small { align-self: end; font: 800 17px/1.3 var(--text); }
+.around b { align-self: start; font: 400 clamp(26px, 2.3vw, 34px)/1.05 var(--title); color: var(--page); text-wrap: balance; }
+.around img { grid-area: 1 / 2 / 3 / 3; align-self: center; width: 100%; height: auto; rotate: 1.6deg; background: #43110a; box-shadow: 0 0 0 4px #fffaf0, 0 8px 16px #3a0f0466; transition: rotate 0.2s; }
+.around [rel="prev"] { grid-template-columns: clamp(104px, 15vw, 220px) minmax(0, 1fr); text-align: left; }
+.around [rel="prev"] img { grid-column: 1; rotate: -1.6deg; }
+.around a:hover b { color: var(--red-ink); }
+.around a:hover img { rotate: 0deg; }
+
+/* A list: every sleeve, laid on the table --------------------------------- */
+.catalog {
+  --vinyl: radial-gradient(closest-side, #140705 0 3%, #ffe08c 3.4% 5%, #f5a01d 5.4% 15%, #c22f0c 15.4% 32%, #140705 32.4% 35%, #0000 35.4%),
+    conic-gradient(from 24deg, #fff0 0 4%, #fff3 9%, #fff0 15% 50%, #fff2 58%, #fff0 66%),
+    repeating-radial-gradient(closest-side, #0b0605 0 0.9%, #2b201c 1.1% 1.3%, #0b0605 1.5%);
+  padding: clamp(26px, 3.8vw, 56px) var(--side) clamp(70px, 8vw, 120px);
+  /* Lighter at the edges than under an article: the title is written on the bare wood. */
+  background: var(--grain), linear-gradient(90deg, #b9541a, #cf7527 5%, #e29a40 24%, #eeb05a 50%, #e29a40 76%, #cf7527 95%, #b9541a);
+  color: var(--ebony);
+}
+.catalog-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 10px clamp(20px, 3vw, 46px); max-width: 1500px; margin: 0 auto clamp(26px, 3.4vw, 48px); }
+.catalog h1 { font: 400 clamp(60px, min(var(--fit, 24vw), 108px + 5vw), 196px)/0.86 var(--title); letter-spacing: -0.005em; }
+/* The English title is longer: on a phone, it has to fit on its line too. */
+:lang(en) .catalog h1 { --fit: 21vw; }
+.catalog-head p { max-width: 25em; padding-bottom: 0.7em; font-weight: 800; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.3; }
+.picks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
+/* The categories are picks. */
+.picks a { display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 6px 26px 9px; background: linear-gradient(160deg, #6b1608, #3b0c05); color: #fff1d6; font-size: 19px; border-radius: 26px 26px 30px 30px / 20px 20px 40px 40px; box-shadow: 0 6px 12px #3a0f0488, inset 0 2px 0 #ff9a5a66; transition: translate 0.18s; }
+.picks a:hover { translate: 0 -4px; background: #9e1f05; }
+.picks [aria-current], .picks [aria-current]:hover { background: linear-gradient(160deg, #ffe08c, #f5a01d); color: var(--ebony); }
+.picks span { font-weight: 800; opacity: 0.86; }
+.sleeves { display: grid; gap: clamp(28px, 2.9vw, 44px) clamp(20px, 2.4vw, 36px); max-width: 1500px; margin-inline: auto; }
+.sleeves li { position: relative; transition: rotate 0.25s, translate 0.25s; }
+.sleeves li:nth-child(3n + 1) { rotate: -0.9deg; }
+.sleeves li:nth-child(3n + 2) { rotate: 0.6deg; }
+.sleeves li:nth-child(4n) { rotate: 1deg; }
+.sleeves li:hover, .sleeves li:focus-within { z-index: 1; rotate: 0deg; translate: 0 -4px; }
+/* The record slides out of the sleeve that is picked up. */
+.sleeves li::before { content: ""; position: absolute; left: 50%; top: 8px; width: min(86%, 400px); aspect-ratio: 1; border-radius: 50%; background: var(--vinyl); translate: -50%; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.sleeves li:hover::before, .sleeves li:focus-within::before { translate: -50% -50px; }
+.sleeves a { position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; height: 100%; padding-bottom: 26px; background: linear-gradient(#0000 26%, #14070566), linear-gradient(170deg, #4b130a, #2a0b06); color: #fff1d6; box-shadow: 0 14px 30px #3a0f0499, 0 0 0 1px #0006; transition: box-shadow 0.25s; }
+.sleeves a:hover, .sleeves a:focus-visible { box-shadow: 0 26px 44px #3a0f04cc, 0 0 0 4px #ffc04a; }
+.sleeves img { width: 100%; height: auto; border-bottom: 5px solid var(--ebony); }
+.sleeves a > :not(img) { margin-inline: 24px; }
+.sleeves .day { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 18px; color: #ffc04a; font-weight: 800; }
+.sleeves .day i { padding: 2px 11px 4px; background: var(--red-ink); color: #fff6e4; font-style: normal; line-height: 1.25; border-radius: 3px; }
+.sleeves b { margin-top: 10px; font: 400 clamp(31px, 2.5vw, 38px)/1.02 var(--title); text-wrap: balance; }
+.sleeves .excerpt { margin-top: 10px; line-height: 1.42; }
+/* Without hover, the records already stick out. */
+@media (hover: none) {
+  .sleeves { row-gap: 46px; }
+  .sleeves li::before, .sleeves li:hover::before { translate: -50% -30px; }
+}
+@media (min-width: 760px) {
+  .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The first article is the large sleeve, its record half out. */
+  .sleeves li:first-child { grid-column: span 2; rotate: -0.5deg; }
+  .sleeves li:first-child:hover, .sleeves li:first-child:focus-within { rotate: 0deg; }
+  .sleeves li:first-child a > :not(img) { max-width: calc(62% - 40px); margin-inline: 40px 0; }
+  .sleeves li:first-child .day { margin-top: 28px; }
+  .sleeves li:first-child b { margin-top: 14px; font-size: clamp(46px, 6vw, 92px); line-height: 0.95; }
+  .sleeves li:first-child .excerpt { margin-top: 18px; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.45; }
+  .sleeves li:first-child a::after { content: ""; position: absolute; z-index: -1; right: -35.5%; bottom: -5%; width: 71%; aspect-ratio: 1; border-radius: 50%; background: var(--vinyl); box-shadow: 0 0 40px #000c; transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .sleeves li:first-child:hover a::after, .sleeves li:first-child:focus-within a::after { translate: 5%; }
+}
+@media (min-width: 1140px) {
+  .catalog h1 { grid-row: span 2; }
+  .catalog-head p { max-width: none; padding: 0; text-wrap: balance; }
+  .picks { grid-column: 2; }
+  .sleeves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sleeves li:first-child { grid-row: span 2; }
+}
+
+@media (max-width: 900px) {
+  .catalog-head { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  /* The name and the languages, then the menu across the page. */
+  .reading .menu { padding: 9px 14px 5px; gap: 0; }
+  .reading .menu nav { order: 1; flex-basis: 100%; }
+  .reading .menu ul { justify-content: space-between; }
+  .picks a { min-height: 46px; padding-inline: 18px; font-size: 17px; }
+}
+@media (max-width: 620px) {
+  .reading { --edge: 17px; }
+  .article { --top: 22px; --bottom: 56px; padding-inline: 12px; }
+  .article h1 { margin-right: 0; }
+  .article {
+    --neck: 30px;
+    --gap: 8px;
+    --dot: 24px;
+    --nut: 9px;
+    --mid: calc(var(--neck) / 2);
+    --frets: linear-gradient(#0000 calc(100% - 6px), #0009 0 calc(100% - 4.5px), #fffdf6 0 calc(100% - 3px), #b9ae9c 0 calc(100% - 1.5px), #0009 0);
+    justify-content: start;
+    padding-inline: 0 10px;
+  }
+  .rail { box-shadow: 0 0 0 2px #f3dcae, 5px 0 12px #3a0f0499; }
+  .touch { --tip: 24px; }
+  .touch::before, .touch::after { left: 50%; }
+  .touch::before { height: 380px; background: radial-gradient(closest-side, #ffb03c5c, #ffb03c26 50%, #ffb03c00); }
+  .touch::after { box-shadow: 0 5px 9px #000a, 0 0 0 2px #2a0b05; }
+  .tape { width: 96px; height: 32px; margin-top: -12px; }
+  .tape.left { translate: -26px; }
+}
+/* The pages: a neck laid across the table, the current one under the finger. */
+.folios { display: grid; align-items: center; margin: clamp(48px, 5.6vw, 88px) calc(-1 * var(--side)) 0; }
+.folios p { --cell: 128px; --ball: 56px; grid-area: 1 / 1; display: flex; justify-content: center; margin: 0;
+  background: repeating-linear-gradient(#0000 0 9px, #fff1cf 9px 10px, #b08a55 10px 11px, #0007 11px 14px, #0000 14px 21px),
+    linear-gradient(90deg, #7a7062 0 1px, #fffdf6 1px 3px, #6b6255 3px 4px, #0008 4px 9px, #0000 9px) 50% 0 / var(--cell) 100%,
+    repeating-linear-gradient(#0000 0 3px, #0004 3px 4px, #0000 4px 11px, #d88a4a14 11px 13px), linear-gradient(#1b0b07, #34150b 50%, #1b0b07);
+  box-shadow: 0 14px 28px #3a0f04aa, 0 -3px 0 #f6dcae66; }
+.folios p a, .folios p span { width: var(--cell); height: 126px; display: grid; place-items: center; }
+.folios p a { --lit: #fff 0 8%, #e6f0ec 40%, #f3e6ea 66%, #b9ceca; background: radial-gradient(circle closest-side at center, #0000 88%, #0c0403 92% 97%, #0000) center / calc(var(--ball) + 6px) calc(var(--ball) + 6px) no-repeat, radial-gradient(circle closest-side, var(--lit) 100%, #0000 0) center / var(--ball) var(--ball) no-repeat; color: #2b1108; font: 400 34px/1 var(--title); }
+.folios p a:is(:hover, :focus-visible, [aria-current]) { --lit: #fff3cf 0 6%, #ffcf6b 34%, #f5a01d 72%, #c46a08; }
+.folios p a:focus-visible { outline-offset: -8px; }
+.folios > a { z-index: 1; grid-area: 1 / 1; justify-self: end; display: inline-flex; align-items: center; gap: 0.4em; min-height: 56px; margin-inline: var(--side); padding: 6px 28px 9px; background: linear-gradient(160deg, #6b1608, #3b0c05); color: #fff1d6; font-weight: 800; font-size: 20px; border-radius: 28px 28px 32px 32px / 22px 22px 42px 42px; box-shadow: 0 8px 16px #000a, inset 0 2px 0 #ff9a5a66; transition: translate 0.18s; }
+.folios > [rel="prev"] { justify-self: start; }
+.folios i { font-style: normal; }
+.folios > a:hover { translate: 0 -4px; background: #9e1f05; }
+@media (max-width: 760px) {
+  .folios p { --cell: 76px; --ball: 46px; }
+  .folios p a, .folios p span { height: 84px; font-size: 28px; }
+  .folios > a { grid-area: 2 / 1; margin-block: 24px 0; min-height: 50px; font-size: 18px; }
+}
+
+@media (forced-colors: active) {
+  .prose hr { border-top: 3px solid; }
+  .side [aria-current], .picks [aria-current] { outline: 3px solid Highlight; outline-offset: -3px; }
+}
+@media print {
+  .rail, .tape, .side, .around, .reading .posts, .reading .menu { display: none; }
+  .reading .article { display: block; padding: 0; }
+  .prose h2::before, .calm .article::before, .sleeves li::before, .sleeves a::after { content: none !important; }
+}

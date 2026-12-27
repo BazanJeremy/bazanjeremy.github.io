@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, tools } = await getContent(lang);
+const { t, tools } = getContent(lang);
 const copy = t.sport.tools;
 
 /** Who strikes with what: the high guard for ReleaseGuard, the heaviest blow for loadlens. */

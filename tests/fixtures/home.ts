@@ -9,10 +9,8 @@ import { expect, type Page } from '@playwright/test';
 import { repos } from './i18n.ts';
 import { pages, type Page as SitePage, type World } from './pages.ts';
 
-export type Home = SitePage & { readonly world: World };
-
-export const homes = pages.filter((p): p is Home => p.world !== undefined);
-export const homesOf = (world: World): readonly Home[] => homes.filter((p) => p.world === world);
+export const homes: readonly SitePage[] = pages.filter((p) => p.kind === 'home');
+export const homesOf = (world: World): readonly SitePage[] => homes.filter((p) => p.world === world);
 
 export interface HomeState {
   readonly name: string;

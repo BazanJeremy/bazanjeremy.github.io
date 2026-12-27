@@ -7,8 +7,8 @@
  * calculée le 26.12 sur la planche qu'il a écoutée. Une empreinte ne se met à jour que
  * s'il choisit un autre son.
  */
-import { homes, type Home } from './home.ts';
-import type { World } from './pages.ts';
+import { homes } from './home.ts';
+import type { Page as SitePage, World } from './pages.ts';
 
 export interface Sound {
   /** Le geste, pour les messages. */
@@ -113,7 +113,7 @@ export const sounds: Partial<Record<World, readonly Sound[]>> = {
   ],
 };
 
-export type SoundHome = Home & { readonly sounds: readonly Sound[] };
+export type SoundHome = SitePage & { readonly sounds: readonly Sound[] };
 
 export const homesWithSound: readonly SoundHome[] = homes.flatMap((home) => {
   const own = sounds[home.world];

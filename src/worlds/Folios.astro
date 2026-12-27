@@ -1,0 +1,42 @@
+---
+/** The page numbers of a list, between its newer and its older pages. */
+import { useTranslations } from '../i18n/utils';
+import { listPath, type ListPage } from '../lists';
+import { pageNumbers } from '../page-numbers';
+import { withArrow } from './content';
+
+type Props = ListPage['folios'] & {
+  /** Classes of the world, for the whole and for each link. */
+  class?: string;
+  link?: string;
+};
+
+const { world, lang, tag, page, pageCount, class: frame, link } = Astro.props;
+const { blog } = useTranslations(lang);
+const href = (n: number) => listPath(world, lang, tag, n);
+---
+
+{
+  pageCount > 1 && (
+    <nav class:list={['folios', frame]} aria-label={blog.pages}>
+      {page > 1 && <a class={link} href={href(page - 1)} rel="prev" set:html={withArrow(blog.newer)} />}
+      <p>
+        {pageNumbers(page, pageCount).map((n) =>
+          n === null ? (
+            <span>…</span>
+          ) : (
+            <a
+              class={link}
+              href={href(n)}
+              aria-label={`Page ${n}`}
+              aria-current={n === page ? 'page' : undefined}
+            >
+              {n}
+            </a>
+          )
+        )}
+      </p>
+      {page < pageCount && <a class={link} href={href(page + 1)} rel="next" set:html={withArrow(blog.older)} />}
+    </nav>
+  )
+}

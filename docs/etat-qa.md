@@ -10,8 +10,15 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 27.12 (T77), sous Astro 7.5.1, sharp 0.35.5, Tailwind 4.3.3 et
-Playwright 1.64.0** : **2405 tests, 9 projets**. **Ensemble bloquant : 985 sur 985.**
+**État de la suite QA au 27.12 (T78), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2606 tests,
+9 projets**. **Ensemble bloquant : 1082 sur 1082**, `npm run test:gate` d'un bloc sur la version finale, en 8,8 min, sans réessai.
+Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais l'ensemble bloquant n'a pris que 97 tests : `gate/blog-worlds` compare
+les 176 nouvelles à celles des Rayons X, et les autres contrôles n'ouvrent que celles-ci (`openedPages`), plus une page
+de chaque forme dans chaque univers (`samplePages`). Sous Windows, les six fichiers qui touchent au blog, dans les deux autres
+moteurs : Firefox 147 sur 147, WebKit 132 passés et 15 sautés, voulus. **Firefox et WebKit sous Linux** : résultat dans la PR de T78.
+⚠️ **`prod-http` est rouge jusqu'au déploiement** pour les 176 adresses nouvelles, et c'est attendu. Il vérifie aussi qu'une adresse
+sans slash final, comme le site les écrivait jusque-là, redirige en une seule fois.
+Avant, en T77 : **2405 tests**, 985 bloquants, sur 985.
 Lancés ici d'un bloc, sur la version finale : 985 passés, 0 échec, en 8 min. `gate/home-sound` dans Firefox : 114 sur 114 ; sans sortie
 audio, 104 passés et 10 sautés. Firefox et WebKit sous Linux, version finale : résultat dans la PR de T77.
 Avant, en T76 : mêmes nombres, dont 130 tests bloquants pour les bruitages des quatre autres univers, et 90 dans chacun des deux
@@ -96,8 +103,8 @@ d'isolation et leur conduite à tenir** — `prod-http` juste en dessous, `gate-
 gotcha `astro preview`. **Ne pas écrire « suite verte » sans avoir relancé**, et ne pas lire ces rouges
 comme une régression du site : `dist/` a été vérifié identique octet pour octet à chaque étape.
 
-**Les 21 tests sautés sont voulus** : dans WebKit seul, où Tab n'atteint pas les liens, « un seul Tab suffit » du lien
-d'évitement, sur les onze pages essayées ; dans Firefox seul, qui n'anime pas les changements de page,
+**Les 25 tests sautés sont voulus** (21 avant T78) : dans WebKit seul, où Tab n'atteint pas les liens, « un seul Tab suffit » du lien
+d'évitement, sur les quinze pages essayées ; dans Firefox seul, qui n'anime pas les changements de page,
 « l'univers se déroule dès l'arrivée », sur les dix accueils. S'y ajoutent les tests qui écoutent la page : tous dans WebKit
 sous Windows, où il ne joue aucun son, et les deux de la voie de secours dans un Firefox sans sortie audio. (Avant T69 : 2 pour cette raison, et 1 sur
 Firefox, qui ne connaît pas `animation-timeline` ; le site ne s'en sert plus.)

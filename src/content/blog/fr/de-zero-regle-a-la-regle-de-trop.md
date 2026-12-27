@@ -10,7 +10,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![Un coffre enchaîné sous sept cadenas : six gris et, au centre, un très gros cadenas vert. De part et d'autre, de jeunes plants de pommes de terre.](../images/de-zero-regle-a-la-regle-de-trop.svg)
+![Un coffre enchaîné sous sept cadenas : six petits et, au centre, un très gros. De part et d'autre, de jeunes plants de pommes de terre.](../images/de-zero-regle-a-la-regle-de-trop.svg)
 
 Le 15 septembre, la société d'évaluation Vals AI a partagé le récit d'une
 expérience : GPT-6 Astra, le dernier modèle d'OpenAI, a joué 141 heures à

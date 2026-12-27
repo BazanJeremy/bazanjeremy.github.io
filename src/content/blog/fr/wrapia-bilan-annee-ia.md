@@ -9,7 +9,7 @@ linkedin: https://www.linkedin.com/in/jeremy-bazan
 draft: false
 ---
 
-![Une boule à facettes vertes, grises et blanches, dans des rayons de lumière. De petits carreaux flottent autour d'elle ; les trois plus grands, verts, portent un point d'interrogation.](../images/wrapia-bilan-annee-ia.svg)
+![Une boule à facettes, dans des rayons de lumière. De petits carreaux flottent autour d'elle ; les trois plus grands portent un point d'interrogation.](../images/wrapia-bilan-annee-ia.svg)
 
 En décembre, j'ai écrit un prompt qui demande à une IA de raconter mon année à partir de nos échanges. Un bilan à la Spotify Wrapped, en quatre actes : ce que je fais avec elle, ce que ça dit de moi, de quoi rire un peu, et la suite. Je l'ai appelé WrapIA.
 

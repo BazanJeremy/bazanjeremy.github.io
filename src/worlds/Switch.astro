@@ -1,17 +1,18 @@
 ---
-/** The switch between the worlds of the home page: a swatch of each one. */
+/** The switch between the worlds: a swatch of each one, which leads to the same page there. */
 import { useTranslations, type Locale } from '../i18n/utils';
-import type { WorldId } from './content';
-import paths from './paths.json';
+import type { WorldId } from './addresses';
 
 interface Props {
   lang: Locale;
   world: WorldId;
+  /** This page in every world. */
+  paths: Record<WorldId, string>;
   /** The second one, at the bottom of the page. */
   low?: boolean;
 }
 
-const { lang, world, low = false } = Astro.props;
+const { lang, world, paths, low = false } = Astro.props;
 const copy = useTranslations(lang).worlds;
 const ids = Object.keys(paths) as WorldId[];
 ---
@@ -24,7 +25,7 @@ const ids = Object.keys(paths) as WorldId[];
     {
       ids.map((id) => (
         <li>
-          <a class={`world-${id}`} href={paths[id][lang]} aria-current={id === world ? 'page' : undefined}>
+          <a class={`world-${id}`} href={paths[id]} aria-current={id === world ? 'page' : undefined}>
             <span>{copy.names[id]}</span>
           </a>
         </li>

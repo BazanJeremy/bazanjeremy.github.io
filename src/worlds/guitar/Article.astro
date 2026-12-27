@@ -1,0 +1,49 @@
+---
+/** An article, in the "guitar" world: its sheet lies on the table, and the page goes down along the neck. */
+import './guitar.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import Facts from '../Facts.astro';
+import { blogPath } from '../addresses';
+import type { ArticlePage } from '../articles';
+import { withArrow } from '../content';
+import { readProse } from '../prose';
+import World from '../World.astro';
+import Posts from './Posts.astro';
+
+type Props = ArticlePage;
+
+const { lang, meta, article, around } = Astro.props;
+const { blog } = useTranslations(lang);
+const { alt, body } = readProse(await Astro.slots.render('default'), 'guitar', lang);
+const fonts = ['six-caps-latin-400-normal', 'league-gothic-latin-400-normal'];
+---
+
+<World lang={lang} world="guitar" fonts={fonts} meta={meta}>
+  <article class="article">
+    <div class="rail" aria-hidden="true"><i class="touch" /></div>
+    <div class="leaf">
+      <header class="leaf-head">
+        <a class="back" href={blogPath('guitar', lang)} set:html={withArrow(blog.back)} />
+        <h1>{article.title}</h1>
+        <Facts lang={lang} article={article} />
+      </header>
+      <img class="drawing" src={`/guitare/${article.drawing}.svg`} alt={alt} width="1200" height="440" />
+      <div class="prose" set:html={body} />
+      <nav class="around" aria-label={blog.pages}>
+        {
+          around.map(({ href, rel, label, title, drawing }) => (
+            <a href={href} rel={rel}>
+              <small set:html={withArrow(label)} />{' '}
+              <b>{title}</b>
+              <img src={`/guitare/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <i class="tape left" aria-hidden="true" />
+    <i class="tape right" aria-hidden="true" />
+  </article>
+  <Posts lang={lang} except={article.slug} />
+</World>

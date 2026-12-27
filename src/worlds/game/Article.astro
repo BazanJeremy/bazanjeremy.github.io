@@ -1,0 +1,50 @@
+---
+/** An article, in the "video game" world: a page of the grimoire, and a way down into the dungeon. */
+import './game.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import Facts from '../Facts.astro';
+import { blogPath } from '../addresses';
+import type { ArticlePage } from '../articles';
+import { withArrow } from '../content';
+import { readProse } from '../prose';
+import World from '../World.astro';
+import Posts from './Posts.astro';
+
+type Props = ArticlePage;
+
+const { lang, meta, article, around } = Astro.props;
+const { blog } = useTranslations(lang);
+const { alt, body } = readProse(await Astro.slots.render('default'), 'game', lang);
+const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
+---
+
+<World lang={lang} world="game" fonts={fonts} meta={meta}>
+  <article class="article">
+    <div class="rail" aria-hidden="true">
+      <i class="well"><i class="halo" /></i><i class="rungs" /><i class="climber" />
+    </div>
+    <div class="leaf">
+      <a class="back" href={blogPath('game', lang)} set:html={withArrow(blog.back)} />
+      <img class="drawing" src={`/jeu-video/${article.drawing}.webp`} alt={alt} width="216" height="79" />
+      <h1>{article.title}</h1>
+      <Facts lang={lang} article={article} />
+      <div class="prose" set:html={body} />
+    </div>
+    <div class="hearth">
+      <i class="blaze" aria-hidden="true" /><i class="campfire" aria-hidden="true" />
+      <nav class="around window" aria-label={blog.pages}>
+        {
+          around.map(({ href, rel, label, title, drawing }) => (
+            <a href={href} rel={rel}>
+              <img src={`/jeu-video/${drawing}.card.webp`} alt="" width="80" height="29" loading="lazy" />
+              <small set:html={withArrow(label)} />{' '}
+              <b>{title}</b>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </article>
+  <Posts lang={lang} except={article.slug} />
+</World>

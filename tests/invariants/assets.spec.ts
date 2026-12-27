@@ -8,10 +8,10 @@
  * police système, ce qui change tout le rendu sans rien casser.
  *
  * Les images Open Graph ont un contrat documenté : 1200×630, sans canal alpha
- * (le générateur applique `.flatten()`), ~70 Ko. Il est lu directement dans
- * l'en-tête IHDR du PNG — quatre champs à des positions fixes, donc aucune
- * bibliothèque image n'est nécessaire. Mesuré le 07.10 : les deux fichiers
- * sont en 1200×630, 8 bits, type couleur 2, 67 et 69 Ko.
+ * (le générateur applique `.flatten()`). Il est lu directement dans l'en-tête
+ * IHDR du PNG — quatre champs à des positions fixes, donc aucune bibliothèque
+ * image n'est nécessaire. Mesuré le 27.12 : 1200×630, 8 bits, type couleur 3
+ * (une palette de 256 couleurs), 78 à 113 Ko par article, 264 pour les accueils.
  */
 import { test, expect } from '@playwright/test';
 import { readFileSync, existsSync } from 'node:fs';
@@ -24,24 +24,24 @@ const OG_IMAGES = [
   'og-image-en.png',
   ...articles.filter((a) => a.drawing).map((a) => `og/${a.slug}.png`),
 ];
-/** La veille et chaque univers préchargent leurs deux polices, et pas celles des autres. */
+/** Chaque univers précharge ses deux polices, et pas celles des autres : les mêmes sur son blog. */
 const FONTS = {
   xray: ['fonts/gasoek-one-latin-400-normal.woff2', 'fonts/martian-mono-latin-wdth-wght-normal.woff2'],
   guitar: ['fonts/six-caps-latin-400-normal.woff2', 'fonts/league-gothic-latin-400-normal.woff2'],
   japan: ['fonts/sirin-stencil-latin-400-normal.woff2', 'fonts/shippori-mincho-b1-latin-800-normal.woff2'],
   sport: ['fonts/sofia-sans-extra-condensed-latin-900-italic.woff2', 'fonts/sofia-sans-latin-600-normal.woff2'],
   game: ['fonts/jersey-15-latin-400-normal.woff2', 'fonts/jersey-25-latin-400-normal.woff2'],
-  blog: ['fonts/inter-latin-wght-normal.woff2', 'fonts/jetbrains-mono-latin-wght-normal.woff2'],
 } as const;
 
-/** Type couleur PNG 2 = couleur vraie sans canal alpha. */
-const PNG_TRUECOLOR_NO_ALPHA = 2;
+/** Type couleur PNG 3 = une palette. Elle n'est opaque que sans morceau `tRNS`. */
+const PNG_PALETTE = 3;
 
 interface PngHeader {
   readonly width: number;
   readonly height: number;
   readonly bitDepth: number;
   readonly colorType: number;
+  readonly transparent: boolean;
   readonly bytes: number;
 }
 
@@ -54,6 +54,7 @@ function readPngHeader(relPath: string): PngHeader {
     height: b.readUInt32BE(20),
     bitDepth: b[24],
     colorType: b[25],
+    transparent: b.includes('tRNS', 0, 'latin1'),
     bytes: b.length,
   };
 }
@@ -86,7 +87,7 @@ test.describe('Assets', () => {
         .map((m) => m[0])
         .filter((tag) => /as="font"/i.test(tag));
       const found = tags.map((tag) => /href="\/([^"]+)"/i.exec(tag)?.[1] ?? tag).sort();
-      const wanted = [...FONTS[p.world ?? 'blog']].sort();
+      const wanted = [...FONTS[p.world]].sort();
       if (found.join() !== wanted.join()) problems.push(`${p.path} précharge ${found.join(', ') || 'rien'}`);
       for (const tag of tags) {
         if (!/crossorigin/i.test(tag)) problems.push(`${p.path} : sans crossorigin, ${tag}`);
@@ -103,7 +104,8 @@ test.describe('Assets', () => {
     const urls = listFiles()
       .filter((f) => f.endsWith('.css'))
       .flatMap((f) =>
-        [...readDistText(f).matchAll(/url\(\s*["']?([^"')]+)/g)].map((m) => ({ sheet: f, url: m[1] })),
+        // Entière, guillemets compris : un dessin écrit dans la feuille a ses propres `url(…)`.
+        [...readDistText(f).matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')]*))/g)].map((m) => ({ sheet: f, url: m[1] ?? m[2] ?? m[3] })),
       )
       .filter(({ url }) => !url.startsWith('data:'));
     expect(urls.length, 'aucun `url()` lu : le contrôle serait vide').toBeGreaterThan(0);
@@ -127,14 +129,13 @@ test.describe('Assets', () => {
         height: 630,
       });
       expect(
-        h.colorType,
-        `${img} : type couleur ${h.colorType} — le générateur doit appliquer .flatten() ` +
-          `pour retirer le canal alpha (type attendu ${PNG_TRUECOLOR_NO_ALPHA})`,
-      ).toBe(PNG_TRUECOLOR_NO_ALPHA);
+        { colorType: h.colorType, transparent: h.transparent },
+        `${img} : le générateur doit appliquer .flatten(), pour qu'il ne reste aucune transparence`,
+      ).toEqual({ colorType: PNG_PALETTE, transparent: false });
       expect(h.bitDepth).toBe(8);
       // Borne large : on surveille un dérapage d'ordre de grandeur, pas
       // quelques kilo-octets de compression.
-      expect(h.bytes, `${img} fait ${Math.round(h.bytes / 1024)} Ko`).toBeLessThan(200 * 1024);
+      expect(h.bytes, `${img} fait ${Math.round(h.bytes / 1024)} Ko`).toBeLessThan(300 * 1024);
     });
   }
 

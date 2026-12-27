@@ -22,7 +22,7 @@
  * tous les liens entrants — c'est exactement ce que cette assertion empêche.
  */
 import { test, expect } from '@playwright/test';
-import { pages } from '../fixtures/pages.ts';
+import { openedPages, pages } from '../fixtures/pages.ts';
 import { sectionIds } from '../fixtures/i18n.ts';
 import { scan, formatFindings, type Finding } from '../helpers/vocabulary.ts';
 
@@ -46,12 +46,12 @@ test.describe('Liens internes et ancres', () => {
   });
 
   test('aucun lien interne ne pointe une ancre inexistante', async ({ page }) => {
-    // Un seul test, un seul parcours des 26 pages : on collecte d'abord tous
+    // Un seul test, un seul parcours des pages : on collecte d'abord tous
     // les `id` de chaque page, puis on valide tous les liens contre cette
     // carte. Valider page par page obligerait à recharger les cibles.
     const facts: PageFacts[] = [];
 
-    for (const p of pages) {
+    for (const p of openedPages) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       const collected = await page.evaluate(() => ({
         ids: [...document.querySelectorAll('[id]')].map((el) => el.id),
@@ -71,11 +71,10 @@ test.describe('Liens internes et ancres', () => {
     for (const f of facts) {
       for (const href of f.internalHrefs) {
         const url = new URL(href, ORIGIN + f.path);
-        // Les liens de carte émettent `/blog/<slug>` sans slash final, ce qui
-        // 301 en production : on compare donc sur la forme canonique.
-        const targetPath = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+        const targetPath = url.pathname;
         const fragment = decodeURIComponent(url.hash.replace(/^#/, ''));
 
+        // Slash final compris : sans lui, l'adresse passe par une redirection.
         if (!knownPaths.has(targetPath)) {
           broken.push(`${f.path} → « ${href} » : la page ${targetPath} n'existe pas`);
           continue;
@@ -97,7 +96,7 @@ test.describe('Liens internes et ancres', () => {
   test('aucune ancre ni segment d\'URL dans la liste rouge', async ({ page }) => {
     const findings: Finding[] = [];
 
-    for (const p of pages) {
+    for (const p of openedPages) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       const hrefs = await page.evaluate(() =>
         [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? ''),
@@ -121,7 +120,7 @@ test.describe('Liens internes et ancres', () => {
     // EN pointe donc la même ancre que la FR. Vérifié sur la locale EN, là où
     // la tentation de traduire est maximale.
     const forbidden = '#tools';
-    for (const p of pages.filter((x) => x.lang === 'en')) {
+    for (const p of openedPages.filter((x) => x.lang === 'en')) {
       await page.goto(p.path, { waitUntil: 'domcontentloaded' });
       const hrefs = await page.evaluate(() =>
         [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href') ?? ''),

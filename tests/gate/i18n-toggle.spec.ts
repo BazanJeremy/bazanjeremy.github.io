@@ -20,7 +20,7 @@
  * les mêmes `altPaths` aux deux.
  */
 import { test, expect } from '@playwright/test';
-import { pages, articles, type Locale } from '../fixtures/pages.ts';
+import { articles, openedPages, type Locale } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const other = (lang: Locale): Locale => (lang === 'fr' ? 'en' : 'fr');
@@ -29,7 +29,7 @@ const other = (lang: Locale): Locale => (lang === 'fr' ? 'en' : 'fr');
 const toPath = (href: string): string => new URL(href, 'http://localhost:4321').pathname;
 
 test.describe('Toggle de langue et chaînage des traductions', () => {
-  for (const p of pages) {
+  for (const p of openedPages) {
     test(`${p.path} — aller-retour vers ${other(p.lang).toUpperCase()}`, async ({ page }) => {
       expect(
         p.altPath,

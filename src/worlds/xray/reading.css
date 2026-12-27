@@ -1,0 +1,475 @@
+/* -------------------------------------------------------------------------- */
+/* Articles and lists, "X-ray" world: loaded after `xray.css`.                */
+/* -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
+}
+/* Where the beam is: --beam follows the scroll, --pull the mouse, and the farthest of the two wins. */
+@property --beam { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+@property --pull { syntax: "<percentage>"; inherits: true; initial-value: 0%; }
+
+.reading {
+  --neck: clamp(140px, 17vw, 300px);
+  --gap: clamp(36px, 6vw, 116px);
+  --mid: calc(var(--neck) / 2);
+  --pitch: clamp(148px, 13.6vw, 240px);
+  --gate: min(clamp(172px, 16vw, 280px), 58vh);
+  --post: 14px 12px;
+  --sans: "Inter", system-ui, sans-serif;
+  --link: #1b50b8;
+  --rim: #66739a;
+  --steel: #aab6d6;
+  --night: #0b0e18;
+  --weave: repeating-linear-gradient(45deg, #0003 0 1.5px, #0000 1.5px 4px), repeating-linear-gradient(-45deg, #fff1 0 1px, #0000 1px 4px);
+  --code-h: repeating-linear-gradient(90deg, var(--ink) 0 3px, #0000 3px 6px, var(--ink) 6px 7.5px, #0000 7.5px 11px, var(--ink) 11px 16px, #0000 16px 18px, var(--ink) 18px 20px, #0000 20px 25px, var(--ink) 25px 26px, #0000 26px 29px);
+  --code-v: repeating-linear-gradient(var(--ink) 0 5px, #0000 5px 8px, var(--ink) 8px 10px, #0000 10px 17px, var(--ink) 17px 20px, #0000 20px 22px, var(--ink) 22px 31px, #0000 31px 35px);
+}
+.reading ::selection { background: var(--signal); color: #fff; }
+.reading .menu { justify-content: flex-start; }
+.reading .menu .name { position: static; translate: none; width: auto; margin-right: auto; font: 400 23px/1 var(--display); letter-spacing: -0.01em; }
+:is(.rail, .banner, .xr, .tv, .label, .picks) i, .bars { pointer-events: none; }
+
+/* A drawing in its two states: the closed bag below, the X-rays above, cut at the beam. */
+.xr, .banner { --at: max(var(--beam), var(--pull)); position: relative; display: block; overflow: clip; isolation: isolate; transition: --pull 0.7s linear; }
+.xr { background: url("./images/cloth.webp") center / cover #101b48; }
+.xr img { width: 100%; height: 100%; object-fit: cover; }
+.xr .xr-off { position: absolute; inset: 0; filter: invert(1) hue-rotate(180deg) saturate(1.6) contrast(1.15); mix-blend-mode: screen; }
+.xr .xr-on { position: relative; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.ray { position: absolute; inset: 0 auto 0 var(--at); width: 96px; border-left: 6px solid var(--signal); background: linear-gradient(90deg, #e5106e99, #e5106e00); }
+
+/* An article -------------------------------------------------------------- */
+.article { display: grid; grid-template-columns: var(--neck) minmax(0, 1fr); background: var(--paper); }
+.reading main > .article { overflow: clip; isolation: isolate; }
+
+/* The belt, seen from above: its plates, its two metal edges and their screws. */
+.rail { grid-area: 1 / 1; position: relative; }
+/* Its colours are written in reverse: the glass of the scanner turns them over, and outside, the veil only keeps how light they are. */
+.bags {
+  --night: #040100;
+  --steel: #c9bc98;
+  --rim: #807246;
+  --ink: #1e1000;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  padding-inline: 23px;
+  background:
+    radial-gradient(circle, var(--night) 0 1.6px, var(--steel) 2px 3.2px, #0000 3.8px) 0 0 / 12px 73px repeat-y,
+    radial-gradient(circle, var(--night) 0 1.6px, var(--steel) 2px 3.2px, #0000 3.8px) 100% 0 / 12px 73px repeat-y,
+    linear-gradient(90deg, #827450, #463b1f 12px, #000000 12px, #0000 28px calc(100% - 28px), #000000 calc(100% - 12px), #463b1f calc(100% - 12px), #827450),
+    repeating-linear-gradient(#231b06, #140d00 70px, #000000 70px 73px);
+}
+.bags li { height: var(--pitch); display: grid; align-items: center; }
+/* When the page opens, the fourth bag is in the middle of the screen: it is the article itself. */
+.bags li:first-child { margin-top: calc(50vh - var(--band, 48px) - var(--menu) - 3.5 * var(--pitch)); }
+.bags a {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: var(--w, 100%);
+  aspect-ratio: var(--ratio, 1.42);
+  margin-inline: auto;
+  border: 3px solid var(--rim);
+  border-radius: var(--round, 17px);
+  background: var(--shell, repeating-linear-gradient(90deg, #322913 0 18px, #564b27 18px 21px, #1f1804 21px 24px));
+  box-shadow: 0 15px 16px -3px #000000dd, inset 0 0 0 4px #0e080066, inset 0 3px 0 #ffffff40;
+  rotate: var(--turn, 0deg);
+  transition: scale 0.18s;
+}
+.bags img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; opacity: 0.88; filter: invert(1) contrast(1.12); mix-blend-mode: screen; }
+/* The handle, then the wheels. */
+.bags a::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 30%; height: 13px; translate: -50% 0; border: 5px solid var(--steel); border-bottom: 0; border-radius: 9px 9px 0 0; }
+.bags a::after { content: ""; position: absolute; inset: 100% 13% auto; height: 8px; background: linear-gradient(90deg, var(--steel) 0 17px, #0000 0 calc(100% - 17px), var(--steel) 0); }
+/* A hat box. */
+.bags li:nth-child(5n) { --w: 74%; --ratio: 1; --round: 50%; --turn: 12deg; --shell: radial-gradient(circle, #282314 0 58%, #584e33 60% 63%, #1e190a 65%); }
+.bags li:nth-child(5n) a::after { inset: 0 calc(50% - 8px); height: auto; background: #c9bc9838; border-inline: 2px solid #c9bc9899; }
+/* A suitcase on its side. */
+.bags li:nth-child(5n + 1) { --ratio: 1.32; --round: 12px; --turn: 2.5deg; --shell: repeating-linear-gradient(#4a2b2c 0 15px, #784d50 15px 18px, #2f1818 18px 21px); }
+.bags li:nth-child(5n + 1) a::before { left: 100%; bottom: auto; top: 50%; width: 13px; height: 34%; translate: 0 -50%; border: 5px solid var(--steel); border-left: 0; border-radius: 0 9px 9px 0; }
+.bags li:nth-child(5n + 1) a::after { inset: 14% 100% 14% auto; width: 8px; height: auto; background: linear-gradient(var(--steel) 0 17px, #0000 0 calc(100% - 17px), var(--steel) 0); }
+/* A sports bag and its two straps. */
+.bags li:nth-child(5n + 2) { --ratio: 1.7; --round: 34px / 50%; --turn: -3deg; --shell: linear-gradient(#2b425a, #1a2b3d 45%, #0c1823); }
+.bags li:nth-child(5n + 2) a::before { bottom: calc(100% - 4px); width: 44%; height: 15px; border-width: 4px; border-radius: 50% 50% 0 0; }
+.bags li:nth-child(5n + 2) a::after { inset: 0 22%; height: auto; background: none; border-inline: 9px solid #c9bc985c; }
+/* A metal trunk and its corners. */
+.bags li:nth-child(5n + 3) { --w: 90%; --ratio: 1.22; --round: 5px; --turn: -1.5deg; --rim: #a5966c; --shell: linear-gradient(135deg, #483d1d, #2b230a 48%, #3e3416 52%, #221c05); }
+.bags li:nth-child(5n + 3) a::after { inset: -4px; height: auto; background: linear-gradient(var(--steel) 0 0) 0 0, linear-gradient(var(--steel) 0 0) 100% 0, linear-gradient(var(--steel) 0 0) 0 100%, linear-gradient(var(--steel) 0 0) 100% 100%; background-size: 19px 19px; background-repeat: no-repeat; border-radius: 7px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 7px, 7px 7px, 7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px), calc(100% - 7px) 7px, 0 7px); }
+.bags li:nth-child(5n + 4) { --turn: -1deg; }
+/* Pointing at a bag says its name. */
+.bags b { position: absolute; inset: auto -3px -3px; z-index: 1; padding: 8px 10px 9px; background: #fff; border-top: 5px solid var(--ink); color: var(--ink); font-size: 12px; font-weight: 600; line-height: 1.32; rotate: calc(-1 * var(--turn, 0deg)); visibility: hidden; }
+.bags a:hover { scale: 1.07; border-color: #fff; }
+.bags a:hover b { visibility: visible; }
+
+/* The scanner stays in the middle of the screen: the belt slides under it. Three layers in the same place: around, a veil turns the whole belt to a single colour; in the window, a white glass inverts what goes by, and the true colours of the drawing come out. Blend modes only: backdrop-filter stayed black outside Chrome. */
+.rail::before, .gate, .rail::after { position: sticky; top: calc(50vh - var(--gate) / 2); display: block; height: var(--gate); pointer-events: none; }
+.gate, .rail::after { margin-top: calc(-1 * var(--gate)); }
+.rail::before { content: ""; z-index: 2; background: #fff; clip-path: inset(var(--post)); mix-blend-mode: difference; }
+.rail::after { content: ""; box-shadow: 0 0 0 200vmax #55628f; clip-path: inset(-200vmax 0); mix-blend-mode: color; }
+.gate {
+  z-index: 2;
+  width: calc(100% + 8px);
+  border: solid var(--signal);
+  border-width: 14px 20px 14px 12px;
+  background: linear-gradient(112deg, #ffffff73 0 15%, #fff0 15.4% 27%, #ffffff4d 27.4% 33%, #fff0 33.4%);
+  box-shadow: 0 0 0 3px var(--night), 0 0 calc(var(--gap) * 0.55) calc(var(--gap) * 0.08) #e5106e80, inset 0 0 0 2px #fff, inset 0 0 26px #2563d938;
+}
+/* The strips, on the way in and on the way out. */
+.gate::before, .gate::after {
+  content: "";
+  position: absolute;
+  inset: auto -12px calc(100% + 17px);
+  height: 25px;
+  background: repeating-linear-gradient(90deg, #05070d 0 1.5px, #4a5574 1.5px 3px, #232b40 3px 14px, #05070d 14px 15.5px);
+  box-shadow: 0 -7px 10px #000a;
+}
+.gate::after { inset-block: calc(100% + 17px) auto; box-shadow: 0 7px 10px #000a; }
+
+/* The reading screen: above the belt, for the strings; below the scanner. */
+.leaf { grid-area: 1 / 2; z-index: 1; display: flex; flex-direction: column; }
+.scan { order: -1; --beam: 56%; height: clamp(200px, min(56vh, 56vw), 660px); }
+.scan:hover { --pull: 100%; }
+.leaf-head {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 clamp(20px, 3vw, 46px);
+  max-width: min(74vw, 1300px);
+  margin: calc(-1 * clamp(40px, 17vh, 180px)) var(--side) 0 var(--gap);
+  padding: clamp(10px, 1.2vw, 20px) clamp(18px, 2.4vw, 40px) clamp(18px, 2vw, 32px);
+  background: #fff;
+  border-top: 12px solid var(--signal);
+  box-shadow: 0 26px 50px -12px #0e1b4659;
+}
+.leaf-head > :not(.bars) { grid-column: 1; }
+.leaf-head .bars { grid-area: 1 / 2 / span 3; width: clamp(40px, 4.4vw, 74px); margin-block: 8px 0; background: var(--code-v); }
+.back { justify-self: start; display: inline-flex; align-items: center; gap: 0.4em; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 5px; }
+.back:hover, .linkedin:hover { background: var(--ink); color: #fff; }
+.article h1 { margin: 6px 0 18px; font: 400 clamp(31px, min(5.5vw, 9.6vh), 104px)/0.98 var(--display); letter-spacing: -0.018em; text-wrap: balance; overflow-wrap: break-word; }
+.facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; font-size: clamp(14px, 1vw, 18px); font-weight: 600; }
+.facts a { position: relative; display: inline-flex; align-items: center; gap: 0.4em; min-height: 36px; }
+.facts a::after { content: ""; position: absolute; inset: -4px 0; }
+.facts .tag { padding: 0 14px; background: var(--ink); color: #fff; font-weight: 700; }
+.facts .tag:hover { background: var(--metal); }
+.linkedin { text-decoration: underline; text-underline-offset: 5px; }
+
+/* The text, and the slip beside it. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 33.5em);
+  column-gap: clamp(44px, 6.4vw, 150px);
+  margin: clamp(38px, 4.6vw, 76px) var(--side) 0 var(--gap);
+  font: 400 clamp(17.5px, 1.33vw, 21px)/1.62 var(--sans);
+  font-stretch: 100%;
+}
+.prose { grid-area: 1 / 1; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1.05em; }
+.prose h2 {
+  --size: clamp(29px, 3.3vw, 58px);
+  --thread: calc(var(--mid) + var(--gap) - 34px);
+  --knot: 14px;
+  margin-top: 1.85em;
+  font: 400 var(--size)/1.04 var(--display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  scroll-margin-top: 34px;
+  /* The string, from the eyelet of the tag to the title: the whole image fits in the top left corner. */
+  border-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='48' viewBox='0 0 160 48' preserveAspectRatio='none'><path d='M1 24C40 47 98 45 158 24' fill='none' stroke='%23e5106e' stroke-width='3' stroke-linecap='round'/></svg>") 48 0 0 160 / 1.04em 0 0 calc(var(--thread) - var(--knot)) / 0 0 0 var(--thread);
+}
+.prose h3 { margin-top: 1.7em; font: 700 1.12em/1.35 var(--mono); font-stretch: 80%; }
+.prose a { color: var(--link); text-decoration: underline 2px var(--signal); text-underline-offset: 4px; }
+.prose a:hover { background: var(--ink); color: #fff; }
+.prose strong { font-weight: 700; }
+.prose li { position: relative; padding-left: 1.7em; }
+.prose li + li { margin-top: 0.62em; }
+/* A bullet is a recognised object: blue, orange or green, as on the screen. */
+.prose ul > li { --edge: #2b66cf; --fill: #5b98e9a8; }
+.prose ul > li:nth-child(3n + 2) { --edge: #d97b12; --fill: #f1a433cc; }
+.prose ul > li:nth-child(3n) { --edge: #1f8551; --fill: #39ad73c7; }
+.prose ul > li::before { content: ""; position: absolute; left: 0.1em; top: 0.46em; width: 0.72em; height: 0.72em; background: var(--fill); border: 2px solid var(--edge); border-radius: 0.2em; }
+.prose ol { counter-reset: step; }
+.prose ol > li { counter-increment: step; padding-left: 2.5em; }
+.prose ol > li::before { content: counter(step); position: absolute; left: 0; top: 0.02em; font: 400 1.75em/0.92 var(--display); color: var(--metal); }
+.prose hr { height: 0; margin-block: 2.6em; border: 0; border-top: 2px dashed #0e1b4680; }
+.prose hr + p em { font-style: normal; }
+.prose hr + p { font-size: 0.9em; }
+.prose :not(pre) > code { padding: 0.12em 0.4em; background: #dde6f3; font: 500 0.83em/1.4 var(--mono); font-stretch: 80%; }
+.prose pre { max-height: 70vh; margin: 0; padding: 22px; background: var(--night) !important; border-top: 8px solid var(--metal); font: 400 13px/1.7 var(--mono); font-stretch: 80%; }
+.prose pre[data-language="text"] { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prose summary { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 12px 20px; background: var(--signal); color: #fff; font: 700 15px/1.35 var(--mono); font-stretch: 80%; cursor: pointer; }
+.prose summary::before { content: ""; flex: none; width: 13px; height: 15px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); transition: rotate 0.18s; }
+.prose summary::-webkit-details-marker { display: none; }
+.prose summary:hover, .prose [open] summary { background: var(--ink); }
+.prose [open] summary::before { rotate: 90deg; }
+.prose blockquote { margin-inline: 0; padding: 1em 1.3em; background: #fff; border-left: 10px solid var(--signal); }
+.prose blockquote > * + * { margin-top: 0.7em; }
+/* The box around a table is what scrolls, and the keyboard reaches it. */
+.prose .table-scroll { overflow-x: auto; }
+.prose table { border-collapse: collapse; border-top: 8px solid var(--ink); font-size: 0.92em; line-height: 1.45; }
+.prose :is(th, td) { padding: 11px 18px 11px 0; border-bottom: 1.5px solid var(--ink); text-align: left; vertical-align: top; }
+.prose th { font: 700 0.86em/1.4 var(--mono); font-stretch: 80%; }
+
+/* Each part is a numbered tag, laid on the belt. */
+.prose { counter-reset: part; }
+.prose h2 { counter-increment: part; }
+.prose h2::before {
+  content: counter(part);
+  position: absolute;
+  left: var(--mid);
+  translate: -50% calc(var(--size) * 0.52 - 50%);
+  width: 96px;
+  height: 60px;
+  padding: 0 24px 0 25px;
+  display: grid;
+  place-items: center;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 60'><path fill-rule='evenodd' d='M5 1H74L95 20V40L74 59H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4zM82 25a5 5 0 1 0 .01 0z' fill='%23fff'/><circle cx='82' cy='30' r='7' fill='none' stroke='%23e5106e' stroke-width='3.4'/><path d='M7 8h4v44H7zM13 8h1.5v44H13zM17 8h3v44h-3zM22 8h1.5v44H22z' fill='%230e1b46'/></svg>") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 9px 8px #000c);
+  color: var(--ink);
+  font: 400 37px/1 var(--display);
+}
+
+/* The customs slip: the parts of the article, stamped as they go through the scanner. */
+.slip { display: none; }
+.slip p { padding: 3px 0 9px; font-size: 13px; font-weight: 700; }
+.slip a { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: baseline; gap: 10px; min-height: 48px; padding: 12px 4px 13px 8px; border-top: 1.5px solid var(--ink); }
+.slip a:hover { background: var(--ink); color: #fff; }
+.slip span { font: 400 30px/0.8 var(--display); color: #6f7a9c; }
+.slip b { font: 700 clamp(14px, 1.02vw, 17px)/1.38 var(--mono); font-stretch: 80%; }
+.slip .seal { position: absolute; left: -52px; top: 50%; translate: 0 -50%; rotate: -11deg; padding: 4px 7px 5px; border: 4px double; border-radius: 4px; color: #b80a55; font: 400 19px/1 var(--display); text-transform: uppercase; opacity: 0; }
+.slip .bars { display: block; height: 30px; margin-top: 4px; background: var(--code-h); }
+
+/* The tag of a bag, its eyelet and its string. */
+.label { position: relative; display: flex; flex-direction: column; background: #fff; color: var(--ink); clip-path: polygon(0 26px, 26px 0, calc(50% - 5px) 0, calc(50% - 5px) -60px, calc(50% + 5px) -60px, calc(50% + 5px) 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+.eyelet { position: absolute; left: calc(50% - 12px); top: 11px; width: 24px; height: 24px; background: #161c2b; border: 5px solid var(--signal); border-radius: 50%; }
+.eyelet::before { content: ""; position: absolute; left: 50%; bottom: 50%; width: 3px; height: 50px; translate: -50% 0; background: var(--signal); }
+
+/* The belt turns, and brings the bags before and after this one. */
+.around { margin-top: clamp(56px, 7vw, 120px); background: linear-gradient(#6a7696, #39435c 12px, #03050a 12px, #0000 28px calc(100% - 28px), #03050a calc(100% - 12px), #39435c calc(100% - 12px), #6a7696), repeating-linear-gradient(90deg, #181e2d 0 70px, #05070d 70px 73px); }
+.around a { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 46px; max-width: 1240px; padding: 46px var(--side) 46px var(--gap); }
+.around .xr { aspect-ratio: 1200 / 440; border: 4px solid var(--rim); border-radius: 16px; box-shadow: 0 18px 24px #000c; }
+.around .label { padding: 24px 26px 28px 56px; clip-path: polygon(-60px calc(50% - 5px), 0 calc(50% - 5px), 0 26px, 26px 0, 100% 0, 100% 100%, 26px 100%, 0 calc(100% - 26px), 0 calc(50% + 5px), -60px calc(50% + 5px)); }
+.around .eyelet { left: 14px; top: calc(50% - 12px); }
+.around .eyelet::before { left: auto; right: 50%; bottom: 50%; width: 80px; height: 3px; translate: 0 50%; }
+.around small { font-size: 14px; font-weight: 700; }
+.around b { margin-top: 8px; font: 400 clamp(22px, 2.1vw, 36px)/1.08 var(--display); text-wrap: balance; overflow-wrap: break-word; }
+.around a + a { padding-top: 0; }
+.around a:hover .xr, .around a:focus-visible .xr { --pull: 100%; border-color: var(--signal); }
+/* Below 1000px, long words no longer fit beside the drawing: the tag hangs below, as in the list. */
+@media (max-width: 999px) {
+  .around a { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .around .label { margin-inline: 8px; padding: 46px 26px 26px; clip-path: polygon(0 26px, 26px 0, calc(50% - 5px) 0, calc(50% - 5px) -60px, calc(50% + 5px) -60px, calc(50% + 5px) 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 0 100%); }
+  .around .eyelet { left: calc(50% - 12px); top: 11px; }
+  .around .eyelet::before { left: 50%; right: auto; width: 3px; height: 48px; translate: -50% 0; }
+  .around b { font-size: clamp(22px, 3.4vw, 30px); }
+}
+
+/* A list ------------------------------------------------------------------ */
+.hall { background: repeating-linear-gradient(90deg, #1c2233 0 70px, #0f1320 70px 73px); }
+.banner { --beam: 47%; height: clamp(170px, min(23.5vw, 37vh), 520px); font: 400 min(13.2vw, 27vh)/0.94 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+/* The English title is longer: it has to fit on the same line. */
+:lang(en) .banner { font-size: min(11.1vw, 27vh); }
+.banner:hover { --pull: 100%; }
+.banner .ray { width: 60px; background: linear-gradient(90deg, #e5106e59, #e5106e00); }
+.cloth, .glass { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; isolation: isolate; }
+:is(.cloth, .glass)::before, .cloth::after { content: attr(data-title); grid-area: 1 / 1; }
+:is(.cloth, .glass) > i { position: absolute; inset: 0; z-index: -1; background: url("./images/cloth.webp") 50% 46% / cover; }
+/* Letters embossed under the cloth, like the name on the home page. */
+.cloth { background: #101b48; }
+.cloth > i::after { content: ""; position: absolute; inset: 0; background: var(--weave); }
+.cloth::before { color: #5a72d2; text-shadow: -0.009em -0.013em 0.008em #d5deff, 0.011em 0.017em 0.01em #050a24, 0 0.06em 0.1em #03081ff0; }
+.cloth::after { background: var(--weave), linear-gradient(170deg, #bccaff 8%, #879df2 46%, #6c84e2 88%); -webkit-background-clip: text; background-clip: text; color: #0000; }
+.glass { background: var(--paper); clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.glass > i { background-image: url("./images/objects.webp"); opacity: 0.48; }
+.glass::before { color: #3a74dc; -webkit-text-stroke: 0.02em #14337f; paint-order: stroke fill; mix-blend-mode: multiply; }
+
+/* The boarding pass under the belt, and a belt for each category. */
+.board { display: grid; grid-template-columns: clamp(44px, 5vw, 84px) minmax(220px, 1fr) minmax(0, 3.3fr); gap: 0 clamp(16px, 2vw, 34px); align-items: center; padding: 14px var(--side) 14px 14px; background: #fff; }
+.board .bars { align-self: stretch; background: var(--code-v); }
+.board p { font-size: clamp(14px, 1.1vw, 18px); font-weight: 600; line-height: 1.45; }
+.picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+:is(.picks, .folios) a { overflow: clip; display: grid; grid-template: minmax(66px, 1fr) 36px / auto minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 4px 14px 0; background: var(--ink); color: #fff; }
+:is(.picks, .folios) a:hover { background: var(--signal-ink); }
+.picks span, .folios p > * { font: 400 clamp(36px, 3.1vw, 56px)/0.9 var(--display); }
+.picks b { font-size: 14px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+/* Pointing at a category moves its belt. */
+:is(.picks, .folios) a::before {
+  content: "";
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: stretch;
+  margin-inline: -14px;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='146' height='30' viewBox='0 0 146 30'><g fill='%232b3a66' stroke='%23aab6d6' stroke-width='1.6'><path d='M20 6V2.500h10V6' fill='none'/><rect x='8' y='6' width='34' height='20' rx='4'/><circle cx='66' cy='16' r='9.500'/><path d='M104 6V2.500h12V6' fill='none'/><rect x='88' y='6' width='44' height='20' rx='9'/></g><g fill='none' stroke-width='2.4' stroke-linecap='round'><circle cx='20' cy='16' r='4.500' stroke='%235fa8ff'/><path d='M30 12v8M61.500 16h9M66 11.500v9' stroke='%23ff9f43'/><path d='M98 16l4.500 4.500 8-9' stroke='%2342c987'/><path d='M118 12v8M123 12v8' stroke='%235fa8ff'/></g></svg>") 0 50% / 146px 30px repeat-x,
+    linear-gradient(#6a7696 0 3px, #0000 3px calc(100% - 3px), #6a7696 0),
+    repeating-linear-gradient(90deg, #222a3f 0 34px, #05070d 34px 36.5px);
+  transition: background-position 0.9s linear;
+}
+:is(.picks, .folios) a:hover::before, :is(.picks, .folios) a:focus-visible::before { background-position: 146px 50%, 0 0, 146px 0; }
+/* The current one is under the scanner. */
+:is(.picks, .folios) [aria-current] { background: var(--paper); color: var(--ink); outline: 5px solid var(--signal); outline-offset: -5px; }
+:is(.picks, .folios) [aria-current]:hover { background: #fff; }
+:is(.picks, .folios) [aria-current]:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+:is(.picks, .folios) [aria-current]::before { filter: invert(1) hue-rotate(180deg); }
+
+/* The control screens, the first article on the largest one. */
+.monitors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(370px, 30%)), 1fr)); gap: clamp(34px, 3.6vw, 56px) clamp(20px, 2.2vw, 36px); padding: clamp(40px, 4vw, 64px) max(var(--side), 50vw - 840px) clamp(60px, 7vw, 110px); background: linear-gradient(#6a7696, #39435c 12px, #03050a 12px, #0000 30px calc(100% - 30px), #03050a calc(100% - 12px), #39435c calc(100% - 12px), #6a7696); }
+.monitors li a { display: flex; flex-direction: column; gap: 24px; height: 100%; transition: translate 0.2s; }
+.tv { position: relative; isolation: isolate; display: block; overflow: clip; background: var(--paper); border: 4px solid var(--rim); border-top-width: 11px; border-radius: 7px; box-shadow: 0 18px 24px #000b, 0 0 70px #cfe0ff4d; }
+.tv img { width: 100%; height: auto; }
+/* The beam goes by: under it, the bag closes for a moment, in a single colour as on the belt. */
+.slit, .tv::before, .tv::after { position: absolute; z-index: 1; inset: 0 auto 0 0; width: 30%; translate: -103% 0; visibility: hidden; transition: translate 0.8s linear, visibility 0s 0.8s; }
+.slit { background: #fff; mix-blend-mode: difference; }
+.tv::before { content: ""; z-index: 2; background: #55628f; mix-blend-mode: color; }
+.tv::after { content: ""; z-index: 3; border-right: 6px solid var(--signal); }
+.monitors .label { flex: 1; margin-inline: 14px; padding: 46px 22px 18px; }
+.monitors small { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; font-weight: 700; color: var(--signal-ink); }
+.kind { padding: 3px 9px 4px; background: var(--ink); color: #fff; }
+.monitors li b { margin-top: 10px; font: 400 clamp(21px, 1.62vw, 27px)/1.1 var(--display); text-wrap: balance; }
+.excerpt { margin: 10px 0 18px; font: 400 15.5px/1.5 var(--sans); font-stretch: 100%; }
+.monitors .bars { height: 24px; margin-top: auto; background: var(--code-h); }
+.monitors li a:hover, .monitors li a:focus-visible { translate: 0 -6px; }
+.monitors li a:hover .tv, .monitors li a:focus-visible .tv { border-color: var(--signal); }
+.monitors li a:is(:hover, :focus-visible) .slit,
+.monitors li a:is(:hover, :focus-visible) .tv::before,
+.monitors li a:is(:hover, :focus-visible) .tv::after { translate: 340% 0; visibility: visible; transition: translate 0.8s linear, visibility 0s; }
+
+@media (min-width: 900px) {
+  .monitors li:first-child { grid-column: 1 / -1; }
+  .monitors li:first-child a { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; gap: 34px; }
+  .monitors li:first-child .label { margin: 0; padding: 24px 28px 24px 58px; clip-path: polygon(-60px calc(50% - 6px), 0 calc(50% - 6px), 0 26px, 26px 0, 100% 0, 100% 100%, 26px 100%, 0 calc(100% - 26px), 0 calc(50% + 6px), -60px calc(50% + 6px)); }
+  .monitors li:first-child .eyelet { left: 14px; top: calc(50% - 12px); }
+  .monitors li:first-child .eyelet::before { left: auto; right: 50%; width: 65px; height: 3px; translate: 0 50%; }
+  .monitors li:first-child b { font-size: clamp(27px, 2.7vw, 46px); line-height: 1.04; }
+  .monitors li:first-child .excerpt { font-size: clamp(15.5px, 1.15vw, 18px); }
+}
+@media (min-width: 1200px) {
+  .desk { grid-template-columns: minmax(0, 33.5em) minmax(236px, min(21vw, 410px)); }
+  .slip { grid-area: 1 / 2; display: block; align-self: start; position: sticky; top: calc(var(--menu) + 34px); padding: 12px 18px 18px; background: #fbf7ea; border-top: 10px solid var(--ink); box-shadow: 0 16px 30px -10px #0e1b4640; font-family: var(--mono); font-stretch: 80%; line-height: 1.4; }
+}
+
+/* A low screen: the whole slip has to fit under the menu. */
+@media (min-width: 1200px) and (max-height: 780px) {
+  .slip { top: calc(var(--menu) + 20px); padding-bottom: 8px; }
+  .slip a { min-height: 44px; padding-block: 8px 9px; }
+  .slip .bars { display: none; }
+}
+
+/* The scroll moves the beam, then stamps the slip. Without it, everything reads the same. */
+@keyframes advance { to { --beam: 100%; } }
+@keyframes stamp { from { opacity: 0; scale: 1.9; } 60%, to { opacity: 1; scale: 1; } }
+@keyframes sweep { to { translate: 340% 0; } }
+@keyframes inked { to { color: var(--signal); } }
+@supports (animation-timeline: view()) {
+  .scan { animation-name: advance; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0 26vh; }
+  .around .xr { animation-name: advance; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(block); animation-range: cover 30% cover 58%; }
+  .desk { timeline-scope: --p1, --p2, --p3, --p4, --p5, --p6, --p7, --p8; }
+  .prose h2 { view-timeline-axis: block; }
+  .prose h2:nth-of-type(1) { view-timeline-name: --p1; }
+  .prose h2:nth-of-type(2) { view-timeline-name: --p2; }
+  .prose h2:nth-of-type(3) { view-timeline-name: --p3; }
+  .prose h2:nth-of-type(4) { view-timeline-name: --p4; }
+  .prose h2:nth-of-type(5) { view-timeline-name: --p5; }
+  .prose h2:nth-of-type(6) { view-timeline-name: --p6; }
+  .prose h2:nth-of-type(7) { view-timeline-name: --p7; }
+  .prose h2:nth-of-type(8) { view-timeline-name: --p8; }
+  .slip li:nth-child(1) { --passed: --p1; }
+  .slip li:nth-child(2) { --passed: --p2; }
+  .slip li:nth-child(3) { --passed: --p3; }
+  .slip li:nth-child(4) { --passed: --p4; }
+  .slip li:nth-child(5) { --passed: --p5; }
+  .slip li:nth-child(6) { --passed: --p6; }
+  .slip li:nth-child(7) { --passed: --p7; }
+  .slip li:nth-child(8) { --passed: --p8; }
+  .slip :is(.seal, span) { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: var(--passed); animation-range: cover 42% cover 48%; }
+  .slip .seal { animation-name: stamp; }
+  .slip span { animation-name: inked; }
+  /* Without a mouse, the scroll brings each screen under the beam. */
+  @media (hover: none) {
+    .slit, .tv::before, .tv::after { visibility: visible; transition: none; animation-name: sweep; animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(block); animation-range: cover 38% cover 66%; }
+  }
+}
+
+@media (max-width: 1199px) {
+  .board { grid-template-columns: 44px minmax(0, 1fr); row-gap: 14px; }
+  .picks { grid-column: 1 / -1; }
+  :is(.picks, .folios) a { column-gap: 9px; padding-inline: 10px; }
+  .picks b { font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .reading { --neck: 30px; --gap: 18px; --gate: 66px; --post: 5px 2px; }
+  /* The name and the languages, then the menu across the page. */
+  .reading .menu { position: relative; flex-wrap: wrap; height: auto; padding: 0 6px; }
+  .reading .menu :is(nav, ul, li, [role="group"]) { height: auto; }
+  .reading .menu a { height: 44px; padding: 0 10px; }
+  .reading [role="group"] a { min-width: 44px; justify-content: center; text-align: center; }
+  .reading .menu .name { font-size: 21px; }
+  .reading .menu nav { order: 1; flex-basis: 100%; border-top: 1.5px dashed #0e1b4655; }
+  .reading .menu ul { justify-content: space-between; }
+  /* At 30 pixels, a drawing can no longer be read: small drawn suitcases, and what they hold. */
+  .bags li { display: none; }
+  .bags {
+    padding: 0;
+    background:
+      url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='30' height='296'><g fill='%2346320c' stroke='%23ebcc80' stroke-width='1.6'><path d='M11 10V5h8v5' fill='none'/><rect x='4' y='10' width='22' height='42' rx='5'/><circle cx='15' cy='80' r='11.5'/><path d='M11 112v-5h8v5' fill='none'/><rect x='4.5' y='112' width='21' height='56' rx='4'/><rect x='3.5' y='188' width='23' height='34' rx='11'/><path d='M11 246v-5h8v5' fill='none'/><rect x='4' y='246' width='22' height='38' rx='2'/></g><g fill='none' stroke-width='2.6' stroke-linecap='round'><circle cx='15' cy='26' r='5.5' stroke='%23e09d2f'/><path d='M10 42h10' stroke='%23268cf5'/><path d='M9.500 80h11M15 74.500v11' stroke='%23268cf5'/><path d='M15 120v18' stroke='%23ed7fc0'/><circle cx='15' cy='152' r='6' stroke='%23ed7fc0'/><path d='M9 205l4.500 5 8-10' stroke='%23e09d2f'/><path d='M10 270h10v8H10zM12 270v-4a3 3 0 0 1 6 0v4' stroke='%23268cf5'/></g></svg>") 0 0 / 30px 296px repeat-y,
+      linear-gradient(90deg, #6a7696 0 2px, #0000 2px 28px, #6a7696 28px),
+      repeating-linear-gradient(#241b0a, #161005 34px, #000 34px 36px);
+  }
+  .gate { width: calc(100% + 5px); border-width: 5px 7px 5px 2px; box-shadow: 0 0 0 2px var(--night), 0 0 9px 2px #e5106e73, inset 0 0 0 1px #fff; }
+  .gate::before, .gate::after { inset-inline: -2px; inset-block: auto calc(100% + 7px); height: 9px; background: repeating-linear-gradient(90deg, #05070d 0 1px, #4a5574 1px 2px, #232b40 2px 6px); }
+  .gate::after { inset-block: calc(100% + 7px) auto; }
+  .prose h2::before { width: 26px; height: 31px; padding: 5px 0 0; background: radial-gradient(circle at 50% 5px, var(--signal) 0 2.2px, #0000 2.6px), #fff; border-radius: 3px; clip-path: polygon(6px 0, 20px 0, 100% 6px, 100% 100%, 0 100%, 0 6px); filter: none; font-size: 18px; }
+  .leaf-head { grid-template-columns: minmax(0, 1fr); max-width: none; margin: -34px 12px 0 14px; padding: 4px 16px 16px; border-top-width: 9px; }
+  .leaf-head .bars { display: none; }
+  .article h1 { font-size: clamp(26px, 8.4vw, 40px); }
+  .prose h2 { --size: clamp(26px, 7.9vw, 34px); --thread: 21px; --knot: 4px; }
+  .facts { font-size: 12.5px; gap: 4px 18px; }
+  .facts a { min-height: 44px; }
+  .facts .tag { min-height: 34px; }
+  .facts .tag::after { inset-block: -5px; }
+  .desk { margin-right: 16px; }
+  .prose .table-scroll { background: linear-gradient(90deg, #f000, var(--paper) 60%) 100% 0 / 40px 100% no-repeat local, linear-gradient(90deg, #0e1b4600, #0e1b464d) 100% 0 / 18px 100% no-repeat; }
+  .prose table { font-size: 14.5px; line-height: 1.42; }
+  .prose :is(th, td) { padding: 9px 10px 10px 0; }
+  .around a { padding: 34px 14px 36px 16px; }
+  .around .label { padding: 46px 18px 22px; }
+  .banner { --beam: 45%; height: 58vw; font-size: 25vw; white-space: normal; }
+  :lang(en) .banner { font-size: 22.3vw; }
+  .board { padding: 12px var(--side) 16px 12px; }
+  .board p { font-size: 13.5px; }
+  .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  :is(.picks, .folios) a { grid-template-rows: minmax(54px, 1fr) 32px; }
+  .picks a:first-child { grid-column: 1 / -1; }
+  :is(.picks, .folios) span { font-size: 32px; }
+  .picks b { font-size: 13px; }
+  .monitors { row-gap: 28px; }
+  .monitors li a { gap: 20px; }
+  .monitors .label { margin-inline: 8px; padding: 42px 16px 14px; }
+  .monitors .excerpt { margin: 8px 0 14px; font-size: 15px; line-height: 1.46; }
+  .monitors .bars { height: 18px; }
+}
+
+/* The pages: the same belts as the categories, in place of the next bag. */
+.monitors > ol { display: contents; }
+.folios { align-self: center; display: grid; gap: 12px; }
+.folios p { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 12px; }
+.folios p span { place-self: center; color: #fff; }
+.folios a { grid-template-columns: 100%; justify-items: center; }
+.folios a::before { justify-self: stretch; }
+.folios > a { grid-template-columns: auto auto; justify-content: center; column-gap: 0.5em; background: var(--signal-ink); font-size: 17px; font-weight: 700; }
+.folios i { font-style: normal; }
+.folios > a:hover { background: var(--signal); }
+
+@media (forced-colors: active) {
+  .prose h2::before, .slip .seal, .gate { forced-color-adjust: none; }
+  .rail::before, .rail::after { display: none; }
+}
+@media print {
+  .article { display: block; }
+  .rail, .slip, .around, .prose h2::before { display: none; }
+  .prose h2 { border-image: none; }
+  .prose pre { max-height: none; }
+}

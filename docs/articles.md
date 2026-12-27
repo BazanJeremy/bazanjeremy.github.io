@@ -110,29 +110,33 @@ s'il s'agit d'une mesure ou d'une estimation, au lieu de s'arrêter à la concor
 
 ## Images de partage
 
-**Images de partage : un script pour les deux cartes et pour chaque article illustré** (#35,
-19.09 ; articles en T60). Un article qui a un dessin sert `public/og/<slug>.png`, le dessin et le
-titre, donc une image par langue ; `shareImage` (`src/posts.ts`) la déclare dès que le fichier
-existe. ⚠️ **Titre ou dessin changé → relancer `node scripts/og-image.mjs`** sur une machine qui
-a les polices du script (Windows), sinon `invariants/og-copy` bloque la PR : chaque PNG porte
-l'empreinte du titre et du dessin qui ont servi à le faire. Les autres pages prennent la carte
-de leur langue, `public/og-image.png` (FR) ou `public/og-image-en.png` (EN), que
-`Head.astro` choisit selon `lang`. **Le texte est incrusté
-dans l'image** : toute copy qui y figure doit être changée là aussi, et aucun `grep` ne la
-trouvera — c'est ce qui a fait survivre l'ancien sur-titre (mot banni, cité en entier dans `docs/JOURNAL.md`, ligne « Cartes de partage Open Graph ») à la purge de T13, jusqu'au 17.09.
-Les régénérer avec `node scripts/og-image.mjs` (le script porte la copy et la mise en page) ;
-ne jamais retoucher les PNG à la main. Rendu par `sharp`, présent via Astro mais **non déclaré**
-dans `package.json` — le script se lance à la main, jamais pendant le build. Polices
-**système** (Segoe UI / Consolas) : le SVG passe par librsvg, Inter et JetBrains Mono ne sont pas
-utilisables. Sortie attendue : 1200×630, sRGB, **sans canal alpha** (`.flatten()`), ~70 KB.
-La géométrie du texte est calibrée sur l'image de T6 ; le décor (halo, arcs) est une
-reconstruction, le script d'origine n'ayant jamais été versionné.
-**Vérifié en T37, et c'est la bonne façon d'exercer un bump de `sharp`** : après
-`sharp` 0.35.4 → 0.35.5 (donc librsvg 2.63.2), `node scripts/og-image.mjs` régénère les deux
-cartes **identiques octet pour octet** — md5 inchangés, `cmp` silencieux, 1200×630, sRGB,
-3 canaux, sans alpha, 67 et 69 KB. Le rendu ne dépend donc pas de la version de librsvg sur ce
-SVG. (32 images depuis T62 : relancer le script n'en change aucun octet.)
-⚠️ C'est aussi le **seul** contrôle qui exerce vraiment `sharp` : depuis les dessins (T59), le build
-le charge mais ne lui fait traiter aucune image (mesuré en T64), donc un `dist/` identique ne dit
-**rien** sur lui, et une régression de `sharp` ne se verrait qu'à la prochaine régénération. À
-refaire à chaque bump de `sharp`, en comparant les octets et pas l'œil.
+**Un script pour les deux cartes et pour chaque article illustré** (#35, 19.09 ; articles en T60 ; refait
+aux couleurs des Rayons X en T78). Un article qui a un dessin sert `public/og/<slug>.png`, le dessin et le
+titre, donc une image par langue ; `shareImage` (`src/posts.ts`) la déclare dès que le fichier existe, la
+même dans les cinq univers. Les autres pages prennent la carte de leur langue, `public/og-image.png` (FR)
+ou `public/og-image-en.png` (EN), que `Head.astro` choisit selon `lang`.
+
+⚠️ **Titre ou dessin changé → `npm run build && node scripts/og-image.mjs`**, sinon
+`invariants/og-copy` bloque la PR. Le build d'abord, parce que le dessin est pris dans
+`dist/rayons-x/`. Chaque PNG porte l'empreinte de son texte, de son dessin et de la mise en page :
+toucher à `og-image.html` les périme donc toutes les 32.
+
+Trois fichiers, dans `scripts/` : `og-cards.mjs` dit ce que montre chaque image et calcule son
+empreinte, `og-image.html` est la mise en page, `og-image.mjs` l'ouvre dans le Chromium de Playwright et
+écrit les PNG. Jusqu'à T78, c'était un SVG aux polices de Windows ; ce sont maintenant celles du site.
+
+**Le texte est incrusté dans l'image** : toute copy qui y figure doit être changée là aussi, et aucun
+`grep` ne la trouvera — c'est ce qui a fait survivre l'ancien sur-titre (mot banni, cité en entier dans
+`docs/JOURNAL.md`, ligne « Cartes de partage Open Graph ») à la purge de T13, jusqu'au 17.09. Ne jamais
+retoucher les PNG à la main.
+
+Sortie attendue : 1200×630, une palette de 256 couleurs, **sans transparence** (`.flatten()`), 78 à
+113 Ko par article et 264 Ko par carte d'accueil, dont le sac radiographié ne se compresse pas mieux
+(mesuré le 27.12 : ni la qualité, ni le tramage, ni moins de couleurs n'y changent rien).
+
+⚠️ **C'est aussi le seul contrôle qui exerce vraiment `sharp`**, présent via Astro mais **non déclaré**
+dans `package.json` : depuis les dessins (T59), le build le charge mais ne lui fait traiter aucune image
+(mesuré en T64), donc un `dist/` identique ne dit **rien** sur lui. À chaque bump de `sharp` : relancer le
+script **avant** de monter la version, puis après, dans deux dossiers (`--out`), et comparer les octets.
+Sur ce PC, deux passages de suite rendent les 32 images à l'octet près, celles du dépôt (mesuré le 27.12).
+Sous Linux : non essayé.

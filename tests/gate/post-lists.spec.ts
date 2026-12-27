@@ -8,12 +8,15 @@
  * montre ceux d'une autre.
  */
 import { test, expect } from '@playwright/test';
-import { dict } from '../fixtures/i18n.ts';
-import { articles, articlesByLang, pages, PER_PAGE } from '../fixtures/pages.ts';
+import { dict, spoken } from '../fixtures/i18n.ts';
+import { articles, articlesByLang, openedPages, PER_PAGE } from '../fixtures/pages.ts';
 import { waitForStyle } from '../fixtures/styled-page.ts';
 
+/** Une catégorie et son nombre d'articles, comme les Rayons X les écrivent. */
+const choice = (name: string, count: number) => `${count} ${name}`;
+
 test.describe("Listes d'articles", () => {
-  for (const first of pages.filter((p) => p.list?.number === 1)) {
+  for (const first of openedPages.filter((p) => p.list?.number === 1)) {
     const { tag } = first.list!;
     const { tag_choice, tag_all, pages: pagesName, newer, older } = dict[first.lang].blog;
     const all = articlesByLang(first.lang);
@@ -33,14 +36,12 @@ test.describe("Listes d'articles", () => {
         const chosen = page
           .getByRole('navigation', { name: tag_choice, exact: true })
           .locator('[aria-current]');
-        await expect(chosen, 'la catégorie affichée est signalée').toHaveText(
-          new RegExp(`^\\s*${tag ?? tag_all}\\s*${expected.length}\\s*$`),
-        );
+        await expect(chosen, 'la catégorie affichée est signalée').toHaveText(choice(tag ?? tag_all, expected.length));
 
         seen.push(
           ...(await page
             .locator('main li a')
-            .evaluateAll((cards) => cards.map((card) => `${card.getAttribute('href')}/`))),
+            .evaluateAll((cards) => cards.map((card) => card.getAttribute('href') ?? ''))),
         );
 
         if (pageCount === 1) {
@@ -48,9 +49,10 @@ test.describe("Listes d'articles", () => {
           break;
         }
         await expect(nav.locator('[aria-current="page"]')).toHaveText(`${n}`);
-        await expect(nav.getByRole('link', { name: newer })).toHaveCount(n === 1 ? 0 : 1);
-        await expect(nav.getByRole('link', { name: older })).toHaveCount(n === pageCount ? 0 : 1);
-        if (n < pageCount) await nav.getByRole('link', { name: older }).click();
+        const [previous, next] = [newer, older].map((name) => nav.getByRole('link', { name: spoken(name), exact: true }));
+        await expect(previous).toHaveCount(n === 1 ? 0 : 1);
+        await expect(next).toHaveCount(n === pageCount ? 0 : 1);
+        if (n < pageCount) await next.click();
       }
 
       expect([...seen].sort(), 'articles montrés').toEqual(expected.map((a) => a.path).sort());
@@ -66,10 +68,10 @@ test.describe("Listes d'articles", () => {
         .evaluateAll((els) =>
           els.map((el) => `${el.textContent?.trim().replace(/\s+/g, ' ')} → ${el.getAttribute('href')}`),
         );
-      const lists = pages.filter((p) => p.lang === first.lang && p.list?.number === 1);
+      const lists = openedPages.filter((p) => p.lang === first.lang && p.list?.number === 1);
       const wanted = lists.map(({ path, list }) => {
         const count = all.filter((a) => list?.tag === undefined || a.tag === list.tag).length;
-        return `${list?.tag ?? tag_all} ${count} → ${path}`;
+        return `${choice(list?.tag ?? tag_all, count)} → ${path}`;
       });
       expect(links.sort()).toEqual(wanted.sort());
     });

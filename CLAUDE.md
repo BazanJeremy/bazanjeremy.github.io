@@ -29,29 +29,30 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 ## Décisions verrouillées (ne pas revenir dessus sans demander)
 
-- **Stack** : Astro 7 + Tailwind 4 en **CSS-first** via `@tailwindcss/vite`. Pas de
-  `@astrojs/tailwind`, pas de `tailwind.config.*` (incompatibles Astro 7 — divergence assumée).
+- **Stack** : Astro 7 et du CSS écrit à la main. Tailwind 4 est encore installé, sans plus rien
+  habiller (T78, voir les points ouverts).
 - **i18n natif** : `fr` sur `/`, `en` sur `/en/` (`prefixDefaultLocale: false`). Toggle = liens
   purs, sans script. `@astrojs/sitemap` pour le sitemap.
-- **Cinq univers d'accueil (T69, T71, choix de Jérémy du 25.12)** : « Rayons X » sur `/` et `/en/`,
+- **Cinq univers (T69, T71, choix de Jérémy du 25.12)** : « Rayons X » sur `/` et `/en/`,
   puis guitare **acoustique**, Japon, sport et jeu vidéo, chacun à son adresse
   (`src/worlds/paths.json`), et un bouton pour passer de l'un à l'autre. Mêmes outils, articles et
-  faits partout. Un dossier par univers dans `src/worlds/`, chacun sa feuille, sans Tailwind. Les pages
-  de veille gardent `BaseLayout` et la palette ci-dessous. Pour les moteurs de recherche, la page
-  canonique des quatre variantes est l'accueil de leur langue ; elles ne sont pas au sitemap.
+  faits partout. Un dossier par univers dans `src/worlds/`, chacun ses feuilles.
+- **Le blog suit l'univers (T78, ses choix du 27.12)** : `/blog/` pour les Rayons X, `/guitare/blog/`
+  et ainsi de suite. Un décor longe le texte, et une chose y reste à mi-écran. Un article s'ouvre dans
+  l'univers d'où l'on vient, le bouton l'y rhabille, un lien reçu d'ailleurs ouvre les Rayons X. Six
+  articles par liste et de vraies pages de catégorie (T67).
+- **Moteurs de recherche** : la page canonique d'une variante, accueil ou blog, est celle des Rayons X ;
+  les variantes ne sont pas au sitemap.
 - **Un script sur les accueils, et là seulement, pour le son (T74, accord de Jérémy du 26.12 :
   « D'accord, lance »)** : « sons calculés, le bouton reste allumé, seulement les clics ». Coupé à la
-  première visite, choix gardé sans cookie. La veille n'a aucun script ; sans script, un accueil est
+  première visite, choix gardé sans cookie. Le blog n'a aucun script ; sans script, un accueil est
   entier, sans le bouton. Les cinq univers en ont. [Détail](docs/pieges.md#son-des-univers)
-- **Palette « Ardoise »**, pages de veille (tokens dans `@theme`, `src/styles/global.css`) :
-  `bg #0d1117` · `surface #161b22` · `line #232a2f` · `fg #e6edf3` · `muted #8b949e` ·
-  accent émeraude `#4cbf88` · `accent-strong #3ba873` · `on-accent #08130d`.
-- **Typo**, **auto-hébergée** (`public/fonts`, latin, 0 requête externe) : Inter + JetBrains Mono
-  pour la veille (~88 KB) ; chaque univers a les siennes, plus celles du bouton, 71 à 106 KB (accord
-  de Jérémy du 25.12, licences dans `public/fonts/NOTICE.txt`). Une page ne charge que ses polices
-  et en précharge deux. Utilitaire d'échelle : `text-thesis`.
-- **CSS layering** : styles de base dans `@layer base`, helpers (`.wrap` `.section` `.prose`)
-  dans `@layer components` — sinon les utilitaires Tailwind sont écrasés sur les `<a>`.
+- **Palette « Ardoise »** : celle des dessins d'articles seulement, que chaque univers repeint avec la
+  sienne (`src/worlds/drawings.ts`).
+- **Typo**, **auto-hébergée** (`public/fonts`, latin, 0 requête externe) : chaque univers a les
+  siennes, plus celles du bouton (accord de Jérémy du 25.12, licences dans `NOTICE.txt`) : 71 à
+  106 KB sur un accueil, jusqu'à 186 sur un article. Une page ne charge que les siennes et en
+  précharge deux.
 - **Vocabulaire public (ligne rouge, 30.07.2026)** : les mots « portfolio », « P1 » à « P7 »,
   « entretien », « recruteur », « démonstration » sont **bannis de tout texte rendu** — copy,
   navigation, libellés de boutons, et **ancres d'URL** (`#outils`, pas `#portfolio` : les ancres
@@ -69,8 +70,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
   Animations : CSS-only, toujours gated `prefers-reduced-motion`. Sur l'accueil, **un vrai geste
   déclenche chaque chose** — demande de Jérémy sur une maquette : « on ne fait rien et ça allume
   direct c'est dommage ». Exceptions, mesurées : l'outil déjà choisi joue son entrée une fois à
-  l'ouverture, plus bas que l'écran (Rayons X, sport) ; le coureur du sport et les lanternes du Japon
-  suivent le défilement. Rester sobre : pas d'animation gratuite.
+  l'ouverture, plus bas que l'écran (Rayons X, sport) ; le coureur du sport, les lanternes du Japon et
+  le décor du blog suivent le défilement. Rester sobre : pas d'animation gratuite.
   **Une animation pilotée par le défilement s'écrit en longhands, jamais avec le raccourci
   `animation`** (T27 — voir les gotchas ; `gate/animation-css.spec.ts` échoue sinon).
 
@@ -78,14 +79,17 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 27.12 (T77)** : 2405 tests dans 9 projets ;
-**ensemble bloquant : 985 sur 985**, celui que la CI applique. Les sautés sont voulus
+**Suite de tests, mesurée le 27.12 (T78)** : 2606 tests dans 9 projets ;
+**ensemble bloquant : 1082 sur 1082**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
 **Point ouvert au 25.12 (T69), décision de Jérémy** : aucun test ne surveille le contraste des textes
-des accueils qu'axe refuse de trancher (17 à 102 selon l'univers et l'état). Mesurés à la main dans les
-cinq : tous passent AA, à un pixel près. Rien à changer sans lui.
+qu'axe refuse de trancher, sur les accueils et le blog. Mesurés à la main dans les cinq univers : tous
+passent AA, à un pixel près. Rien à changer sans lui.
+
+**Point ouvert au 27.12 (T78), décision de Jérémy** : retirer Tailwind, qui n'habille plus aucune page,
+dans une PR à part, ou le garder.
 
 **Point ouvert au 01.12 (T55), décision de Jérémy** : rien n'alerte sur un nocturne rouge (quinze
 nuits de suite en novembre, vues à l'œil). Regarder d'abord le réglage de notifications Actions du
@@ -99,7 +103,7 @@ uniquement » (ADR-003) ne tient pas sur des noms de tests non-ASCII. Ne rien pa
 un premier run en mode LLM. Toute version ajoutée au test paramétré change son nombre de tests.
 
 Textes entiers : [docs/decisions.md](docs/decisions.md#points-ouverts). Avant tout `/clear`, les deux
-fichiers doivent donner le même nombre, **4** au 25.12. Un compte stable ne prouve rien : lire aussi
+fichiers doivent donner le même nombre, **5** au 27.12. Un compte stable ne prouve rien : lire aussi
 les titres.
 
 ```bash
@@ -150,19 +154,20 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 - Contre la production, après un déploiement ou un changement de spec qui lit du style :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
-  Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
-  `Home.CZD7WKAg.css` (38 842), `Guitar.DS2h8o86.css` (41 202), `Japan.B9buCpAQ.css` (49 969),
-  `Sport.-avBKiya.css` (42 301) et `Game.DrRTpWAg.css` (51 104) pour l'accueil. **C'est le seul
-  endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
-  les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
+  Attendus dans un clone en LF, puis celui de `reading` pour le blog : `xray.CZD7WKAg`, `q06jDOBq` ;
+  `guitar.DS2h8o86`, `BEMzZTPu` ; `japan.B9buCpAQ`, `BP5Y5ad2` ; `ridge.-avBKiya` (sport), `D1iZPX4v` ;
+  `game.DrRTpWAg`, `CWRTVMd7`. **C'est le seul endroit où ils sont tenus à jour.** Un nom qui bouge n'est
+  pas forcément une régression : comparer les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la
+  taille seule.
   [Historique](docs/dependances.md#nom-des-feuilles-de-style)
 - **Bump de dépendance ou correctif de contenu** : comparer `dist/` au site en production, pas à
   l'œil. Le plus sûr est un clone en LF (`git clone -c core.autocrlf=false . <dossier>`), où `main`
   redonne la production octet pour octet ; ici, les fins de ligne Windows créent de faux écarts.
   [Méthode](docs/dependances.md#comparer-dist-à-la-production)
 - **Déjà automatisé, ne pas refaire à la main** : débordement à 375 px, vocabulaire banni, ancres,
-  `translationSlug`, métadonnées, contrat des articles, script à sa place et sans paquet, 0 requête externe, règles WCAG A et AA
-  sur les 54 pages et chaque état des cinq accueils. **Pas couvert** : le rendu visuel (regarder les
+  `translationSlug`, métadonnées, contrat des articles, script à sa place et sans paquet, 0 requête externe,
+  mêmes textes et mêmes liens dans les cinq univers, règles WCAG A et AA sur chaque état des accueils, le blog
+  des Rayons X et un échantillon des autres. **Pas couvert** : le rendu visuel (regarder les
   images à l'œil) et le contraste des textes posés sur des images. Un axe vert ne prouve pas que la
   page est stylée.
 - Aperçu réel : `npm run preview` puis vérifs. **Les screenshots du browser pane plantent dans
@@ -173,9 +178,8 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 
 **CSS et build**
 
-- **Tailwind lit `src/`, prose des articles comprise, et `README.md`**, sauf ce que
-  `src/styles/global.css` exclut : un simple mot (« block », « ring », « filter ») peut ajouter des
-  règles et changer le nom de la feuille. [Détail](docs/pieges.md#ce-que-tailwind-scanne)
+- **Avant de toucher au blog, lire ses pièges** : ce qui tient une chose à mi-écran, un lien caché sous
+  le décor, un titre coupé sans que la page défile. [Détail](docs/pieges.md#blog-des-univers)
 - **Avant de modifier un plugin Markdown : `rm -rf node_modules/.astro`.** Sinon le HTML vient du
   cache et la suite reste verte quoi qu'on change. [Détail](docs/pieges.md#cache-de-contenu-et-plugins-markdown)
 - **Sätteri écrit `tabindex="0"` quelle que soit la valeur** : pour l'enlever, ne pas poser la
@@ -238,8 +242,8 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 - **Jamais `npm audit fix --force`** : il ramènerait Astro de 7 à 5. Neuf alertes restent ouvertes,
   toutes sous `svgo`, dont le code ne tourne pas ici ; à revoir quand
   `npm view svgo@latest dependencies.css-select` répond `^7`. [Tri](docs/dependances.md#alertes-de-sécurité)
-- **Un bump de `sharp` se vérifie avec `node scripts/og-image.mjs`**, octets comparés : le build ne
-  l'exerce pas. [Détail](docs/articles.md#images-de-partage) · `"esbuild": false` est gardé exprès.
+- **Un bump de `sharp` se vérifie avec `node scripts/og-image.mjs`**, avant puis après, octets
+  comparés : le build ne l'exerce pas. [Détail](docs/articles.md#images-de-partage) · `"esbuild": false` est gardé exprès.
   [Détail](docs/dependances.md#allowscripts-et-esbuild)
 
 **Articles**
@@ -255,7 +259,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   [copy publiée](docs/articles.md#article-qui-ne-cite-aucun-dépôt). Un chiffre dit « mesuré » : demander
   à Jérémy si c'en est une. Signaler tout écart, y compris dans un
   [article déjà en ligne](docs/articles.md#un-article-peut-en-invalider-un-autre).
-- **Titre ou dessin changé : relancer `node scripts/og-image.mjs`** sous Windows, sinon la PR est
+- **Titre ou dessin changé : `npm run build && node scripts/og-image.mjs`**, sinon la PR est
   bloquée. Le texte est dans l'image, aucun `grep` ne le trouve. [Détail](docs/articles.md#images-de-partage)
 - **Prompt WrapIA** : corriger l'article, jamais le `.txt` ; le « (370 lignes) » du libellé se change à
   la main, dans les deux langues. [Détail](docs/articles.md#prompt-wrapia)

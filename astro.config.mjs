@@ -7,9 +7,9 @@ import scrollableTables from './src/plugins/satteri-scrollable-tables.mjs';
 import scriptText from './src/plugins/vite-script-text.mjs';
 import worlds from './src/worlds/paths.json' with { type: 'json' };
 
-// The other worlds of the home page show the same content as the X-ray one:
+// The other worlds show the same content as the X-ray one, articles included:
 // search engines only need the first.
-const { xray: _home, ...variants } = worlds;
+const { xray: _first, ...variants } = worlds;
 const variantPaths = Object.values(variants).flatMap(Object.values);
 
 // https://astro.build/config
@@ -31,7 +31,11 @@ export default defineConfig({
   markdown: {
     processor: satteri({ hastPlugins: [scrollableTables] }),
   },
-  integrations: [sitemap({ filter: (page) => !variantPaths.includes(new URL(page).pathname) })],
+  integrations: [
+    sitemap({
+      filter: (page) => !variantPaths.some((path) => new URL(page).pathname.startsWith(path)),
+    }),
+  ],
   vite: {
     plugins: [tailwindcss(), scriptText()],
   },

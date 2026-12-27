@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, tools } = await getContent(lang);
+const { t, tools } = getContent(lang);
 const copy = t.game.tools;
 
 const icons = import.meta.glob<{ default: ImageMetadata }>('./images/tools/*.webp', { eager: true });

@@ -21,9 +21,10 @@
 import { test, expect } from '@playwright/test';
 import { listHtmlFiles, readDistText, requireDist } from '../fixtures/dist.ts';
 import { homes } from '../fixtures/home.ts';
+import { pages, samplePages } from '../fixtures/pages.ts';
 
-/** Un échantillon couvrant chaque mise en page, pas toutes les pages. */
-const SAMPLE = [...homes.map((p) => p.path), '/blog/', '/en/blog/'];
+/** Les accueils, puis le blog de chaque univers, qui a ses feuilles, ses images et ses polices. */
+const SAMPLE = [...homes, ...pages.filter((p) => p.path.endsWith('/blog/')), ...samplePages].map((p) => p.path);
 
 test.describe('Invariant 0 requête externe', () => {
   test.beforeAll(() => requireDist());

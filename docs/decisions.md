@@ -22,7 +22,16 @@ pixels affichés, le 25.12 pour Rayons X puis le 26.12 pour les dix pages, dans 
 (méthode et limites dans `tests/README.md`). Un changement de couleur ou d'image pourrait donc casser un contraste sans
 rien faire rougir. Le surveiller demanderait le vérificateur maison rejeté par `tests/README.md`.
 **Arbitrage de Jérémy, rien à changer sans lui.** (Il remplace le point du 10.10 sur 10 nœuds de
-l'ancien accueil, qui n'existe plus.)
+l'ancien accueil, qui n'existe plus.) **Depuis T78, le blog aussi**, qui longe un décor : 2 976 textes
+indécis mesurés le 27.12 sur dix pages de chaque univers, à 1280 et 375 px, tous conformes AA. Le plus
+juste est à 4,6 pour 4,5, l'extrait qu'on voit derrière les lanternes du Japon.
+
+**Point ouvert au 27.12 (source : ligne T78 du journal), décision de Jérémy** : **retirer Tailwind, ou le
+garder.** Il n'habille plus aucune page : la dernière feuille qu'il faisait était celle de l'ancien blog.
+Restent deux paquets dans `package.json` et une ligne dans `astro.config.mjs`. Le retirer ne change rien
+pour un visiteur, et rend sans objet ses pièges et l'historique de sa feuille. Non fait en T78 parce que
+la règle demande son accord pour toucher à la stack, et parce que cela mérite une PR à part, où `dist/` se compare
+fichier par fichier.
 
 **Point ouvert au 12.10 (source : ligne T40 du journal), décision de Jérémy — REPORTÉE par lui
 le 12.10 (« à trancher plus tard »)** : dans **ReleaseGuard**, l'invariant « sortie ASCII
@@ -78,10 +87,10 @@ mais ici **aucune commande ne la vérifiait** : le `grep -c "🔄 PR ouverte"` n
 grep -c "^\*\*Point ouvert" CLAUDE.md
 ```
 
-Le résultat attendu est le nombre de points **réellement** ouverts — au 25.12, après T69 :
-**4**, le contraste de l'accueil qu'aucun test ne surveille, les prompts d'`anomaly-sentinel`, l'invariant
-ASCII de ReleaseGuard sur des noms de tests non-ASCII, et l'absence d'alerte sur un nocturne
-rouge. ⚠️ **Il était de 3 du 12.10 au 01.12** ; T55 l'a fait monter à 4 en demandant un
+Le résultat attendu est le nombre de points **réellement** ouverts — au 27.12, après T78 :
+**5**, le contraste qu'aucun test ne surveille, Tailwind qui n'habille plus rien, les prompts
+d'`anomaly-sentinel`, l'invariant ASCII de ReleaseGuard sur des noms de tests non-ASCII, et l'absence
+d'alerte sur un nocturne rouge. ⚠️ **Il était de 3 du 12.10 au 01.12** ; T55 l'a fait monter à 4 en demandant un
 arbitrage neuf, pas en laissant survivre un point fermé — c'est la distinction que le
 paragraphe suivant demande de vérifier. ⚠️ **Le compte n'a pas bougé mais sa
 composition a changé** : T40 a fermé la jonction d'identité FlakySense ↔ ReleaseGuard et ouvert
@@ -224,6 +233,26 @@ défauts ». (2) La ligne de sources ne renvoyait ni à §5.2, d'où vient sa m�
 limites ; elle cite maintenant §1.1.1, §1.3, §1.4.3, §1.4.4, **§4.2.1**, **§4.2.2**, §4.2.3 et
 **§5.2** (vérifié le 12.10 sur le fichier FR). Aucune affirmation n'était fausse ; seuls les
 renvois manquaient.
+
+## Tranchés : le blog dans les cinq univers
+
+**Tranché le 27.12 (T78) — ne pas reproposer.** Sa demande : « c'est la l'ux autour des article du blog
+qui eux sont rester sur l'ancienne version ». Ses choix, faits sur une page privée de maquettes :
+
+- **« L'univers continue »** : la liste et l'article s'ouvrent dans l'univers d'où l'on vient, le bouton
+  rhabille la page qu'on lit, et un lien reçu d'ailleurs ouvre les Rayons X. Écartés : un habit unique pour
+  tout le blog, et un univers choisi pour chaque article.
+- **« Piste 1, le manche »** : un décor longe le texte et suit la lecture, une chose reste à mi-écran,
+  dans les cinq univers.
+- **Les 32 images de partage et l'icône d'onglet** dans la même livraison, à l'allure des Rayons X.
+- **Les descriptions des dix dessins ne nomment plus de couleur** : chaque univers a les siennes.
+- Gardés de T67 : six articles par page, des pages numérotées, une vraie page par catégorie.
+
+## Tranchés : deux réglages du son
+
+**Tranché le 27.12 (« On garde les deux ») — ne pas reproposer** : un iPhone en silencieux joue quand même
+les bruitages si le bouton « Son » est allumé (jamais essayé sur un vrai iPhone) ; recliquer un outil déjà
+choisi rejoue son bruitage.
 
 ## Origine des règles Git
 

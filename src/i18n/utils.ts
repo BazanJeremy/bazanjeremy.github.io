@@ -27,22 +27,3 @@ export function getLocaleFromUrl(url: URL): Locale {
 
 /** Paths of one page in both languages (used by hreflang + language toggle). */
 export type AltPaths = Record<Locale, string>;
-
-/**
- * Returns the equivalent path in `target` locale, preserving the current path.
- * Mechanical `/x` <-> `/en/x` mapping — only valid when both languages share
- * the same path. Blog articles have per-language slugs: their pages must pass
- * explicit `altPaths` to BaseLayout instead.
- */
-export function switchLocalePath(url: URL, target: Locale): string {
-  let path = url.pathname;
-
-  // Normalize to the default-locale (fr) path by stripping any `/en` prefix.
-  if (path === '/en' || path === '/en/') path = '/';
-  else if (path.startsWith('/en/')) path = path.slice('/en'.length);
-
-  if (target === 'en') {
-    return path === '/' ? '/en/' : `/en${path}`;
-  }
-  return path;
-}

@@ -1,0 +1,8 @@
+---
+import { getLists } from '../../../lists';
+import List from '../../../worlds/japan/List.astro';
+
+export const getStaticPaths = () => getLists('japan', 'fr');
+---
+
+<List {...Astro.props} />

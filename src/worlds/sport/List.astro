@@ -1,0 +1,63 @@
+---
+/** A page that lists articles, in the "sport" world: each one has its summit, and each row is a ridge. */
+import './sport.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import type { ListPage } from '../../lists';
+import Folios from '../Folios.astro';
+import World from '../World.astro';
+import { peak, wide } from './ridge';
+
+type Props = ListPage;
+
+const { lang, meta, choices, posts, folios } = Astro.props;
+const { blog } = useTranslations(lang);
+const fonts = ['sofia-sans-extra-condensed-latin-900-italic', 'sofia-sans-latin-600-normal'];
+
+const summits = posts.map(({ rank }) => peak(rank, choices[0].count));
+/** The highest one is behind all the others. */
+const behind = (height: number) => summits.filter((summit) => summit.height > height).length + 1;
+---
+
+<World lang={lang} world="sport" fonts={fonts} meta={meta}>
+  <section class="catalog">
+    <header class="catalog-head">
+      <h1>{blog.heading}</h1>
+      <p>{blog.lead}</p>
+      <nav class="picks" aria-label={blog.tag_choice}>
+        <i class="pole" aria-hidden="true" />
+        {
+          choices.map(({ label, count, href, current }) => (
+            <a class="sign" href={href} aria-current={current ? 'true' : undefined}>
+              <b>{label}</b> <span>{count}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <ol class="peaks">
+      {
+        posts.map(({ href, drawing, tag, date, day, title, excerpt }, i) => (
+          <li>
+            <a href={href} style={`--rank:${behind(summits[i].height)}`}>
+              <img src={`/sport/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+              <svg class="summit" viewBox={wide.box} preserveAspectRatio="none" aria-hidden="true">
+                {summits[i].paths.map((d) => (
+                  <path d={d} />
+                ))}
+              </svg>
+              <span class="ground">
+                <span class="day">
+                  <time datetime={date}>{day}</time> · {tag}
+                </span>{' '}
+                <b>{title}</b>{' '}
+                <span class="excerpt">{excerpt}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <Folios {...folios} />
+  </section>
+</World>

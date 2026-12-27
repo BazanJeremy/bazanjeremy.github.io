@@ -1,0 +1,69 @@
+---
+/** A page that lists articles, in the "X-ray" world: a wall of screens, one bag on each. */
+import './xray.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import type { ListPage } from '../../lists';
+import Folios from '../Folios.astro';
+import World from '../World.astro';
+
+type Props = ListPage;
+
+const { lang, meta, choices, posts, folios } = Astro.props;
+const { blog } = useTranslations(lang);
+const fonts = ['gasoek-one-latin-400-normal', 'martian-mono-latin-wdth-wght-normal'];
+---
+
+<World lang={lang} world="xray" fonts={fonts} meta={meta}>
+  <section class="hall">
+    <header>
+      {/* The letters are cut out of the cloth, then of what the X-rays see: only the first title is read aloud. */}
+      <h1 class="banner">
+        <span class="visually-hidden">{blog.heading}</span>
+        <span class="cloth" data-title={blog.heading} aria-hidden="true"><i /></span>
+        <span class="glass" data-title={blog.heading} aria-hidden="true"><i /></span>
+        <i class="ray" aria-hidden="true" />
+      </h1>
+      <div class="board">
+        <i class="bars" aria-hidden="true" />
+        <p>{blog.lead}</p>
+        <nav class="picks" aria-label={blog.tag_choice}>
+          {
+            choices.map(({ label, count, href, current }) => (
+              <a href={href} aria-current={current ? 'true' : undefined}>
+                <span>{count}</span>{' '}
+                <b>{label}</b>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <div class="monitors">
+      <ol>
+        {
+          posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (
+            <li>
+              <a href={href}>
+                <span class="tv">
+                  <img src={`/rayons-x/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+                  <i class="slit" aria-hidden="true" />
+                </span>
+                <span class="label">
+                  <i class="eyelet" aria-hidden="true" />
+                  <small>
+                    <time datetime={date}>{day}</time> <span class="kind">{tag}</span>
+                  </small>{' '}
+                  <b>{title}</b>{' '}
+                  <span class="excerpt">{excerpt}</span>
+                  <i class="bars" aria-hidden="true" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <Folios {...folios} />
+    </div>
+  </section>
+</World>

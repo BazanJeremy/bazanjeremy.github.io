@@ -19,8 +19,8 @@
  * ajoutée, un composant de framework, une balise <script> dans un article, un paquet
  * importé par un bruitage, et l'argument tombe sans que personne le remarque.
  *
- * Mesuré le 26.12 sur `dist/` : 0 fichier `.js`, et une balise `<script>` sur 2 des
- * 54 pages, l'accueil guitare dans les deux langues.
+ * Mesuré le 27.12 sur `dist/` : 0 fichier `.js`, et une balise `<script>` sur 10 des
+ * 230 pages, les accueils.
  */
 import { join, sep } from 'node:path';
 import { test, expect } from '@playwright/test';

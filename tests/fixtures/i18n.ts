@@ -132,5 +132,8 @@ export function repos(lang: Locale): Repo[] {
   return dict[lang].portfolio.blocks.flatMap((b) => [...b.repos]);
 }
 
+/** Ce qu'un lecteur d'écran dit d'un lien à flèche : la flèche est un dessin, elle n'est pas lue. */
+export const spoken = (label: string): string => label.replace(/\s*[←→↗]\s*/, '');
+
 /** Préfixe d'URL de la locale : `''` pour le FR servi à la racine, `/en` pour l'EN. */
 export const localeBase = (lang: Locale): string => (lang === 'fr' ? '' : '/en');

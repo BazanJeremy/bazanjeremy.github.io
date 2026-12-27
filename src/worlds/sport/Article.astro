@@ -1,0 +1,62 @@
+---
+/** An article, in the "sport" world: it starts at the summit, and the trail goes down along the text. */
+import './sport.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import Facts from '../Facts.astro';
+import { blogPath } from '../addresses';
+import type { ArticlePage } from '../articles';
+import { withArrow } from '../content';
+import { readProse } from '../prose';
+import World from '../World.astro';
+import Posts from './Posts.astro';
+import { climb, giant } from './ridge';
+
+type Props = ArticlePage;
+
+const { lang, meta, article, around } = Astro.props;
+const { blog } = useTranslations(lang);
+const { alt, body } = readProse(await Astro.slots.render('default'), 'sport', lang);
+const fonts = ['sofia-sans-extra-condensed-latin-900-italic', 'sofia-sans-latin-600-normal'];
+---
+
+<World lang={lang} world="sport" fonts={fonts} meta={meta}>
+  <article class="article">
+    <div class="sky" aria-hidden="true"><i class="sunrise" /></div>
+    <header class="titles">
+      <a class="back" href={blogPath('sport', lang)} set:html={withArrow(blog.back)} />
+      <h1>{article.title}</h1>
+      <Facts lang={lang} article={article} />
+      <img class="drawing" src={`/sport/${article.drawing}.svg`} alt={alt} width="1200" height="440" />
+    </header>
+    {/* From the farthest to the nearest: the haze, this summit in the sun, the others in the shade, the snow. */}
+    <i class="far" aria-hidden="true" />
+    <svg class="giant" viewBox={giant.box} preserveAspectRatio="none" aria-hidden="true">
+      {climb(article.rank).map((slice) => <path {...slice} />)}
+    </svg>
+    <i class="range" aria-hidden="true" />
+    <i class="shore" aria-hidden="true" />
+    <div class="rail" aria-hidden="true" />
+    <div class="trail" aria-hidden="true">
+      <div class="way"><i /></div>
+      <i class="from" />
+      <i class="goal" />
+      <i class="lamp" />
+      <i class="me" />
+    </div>
+    <div class="leaf">
+      <div class="prose" set:html={body} />
+      <nav class="around" aria-label={blog.pages}>
+        {
+          around.map(({ href, rel, label, title }) => (
+            <a class="sign" href={href} rel={rel}>
+              <small set:html={withArrow(label)} />{' '}
+              <b>{title}</b>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </article>
+  <Posts lang={lang} except={article.slug} />
+</World>

@@ -13,9 +13,9 @@
  *  - le `slug` est l'URL : kebab-case, sans espace ni accent, et le fichier
  *    porte le même nom que le slug.
  */
-import { test, expect } from '@playwright/test';
-import { dict } from '../fixtures/i18n.ts';
-import { articles } from '../fixtures/pages.ts';
+import { test, expect, type Locator } from '@playwright/test';
+import { dict, spoken } from '../fixtures/i18n.ts';
+import { articles, articlesByLang } from '../fixtures/pages.ts';
 
 test.describe('Contrat des articles', () => {
   for (const a of articles) {
@@ -29,7 +29,7 @@ test.describe('Contrat des articles', () => {
           `la page en a deux`,
       ).toHaveCount(1);
 
-      expect((await h1.innerText()).trim()).toBe(a.title.trim());
+      await expect(h1).toHaveText(a.title);
     });
   }
 
@@ -94,6 +94,30 @@ test.describe('Contrat des articles', () => {
       if (shown !== expected) bad.push(`${a.path} : affiche « ${shown} », attendu « ${expected} »`);
     }
     expect(bad, bad.length ? `Temps de lecture faux :\n  ${bad.join('\n  ')}` : '').toEqual([]);
+  });
+
+  test("après le texte : l'article d'avant, celui d'après, et tous les autres", async ({ page }) => {
+    for (const a of articles) {
+      const { pages: pagesName, newer, older } = dict[a.lang].blog;
+      const linksIn = (where: Locator) => where.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+      await page.goto(a.path, { waitUntil: 'domcontentloaded' });
+
+      const cards = await linksIn(page.locator('main li a[href*="/blog/"]:has(img):not([aria-hidden="true"] a)'));
+      const others = articlesByLang(a.lang).filter((b) => b !== a);
+      expect([...cards].sort(), `${a.path} : les cartes`).toEqual(others.map((b) => b.path).sort());
+
+      // L'ordre des cartes est celui de l'accueil, que `gate/post-cards` vérifie. La date
+      // dit où l'article s'y range ; deux articles du même jour se suivent par leur nom.
+      const rank = cards.filter((href) => {
+        const other = others.find((b) => b.path === href)!;
+        return other.date > a.date || (other.date === a.date && other.slug < a.slug);
+      }).length;
+      const nav = page.getByRole('navigation', { name: pagesName, exact: true });
+      const around = await linksIn(nav.getByRole('link'));
+      expect(around, `${a.path} : ses deux voisins`).toEqual([cards[rank - 1], cards[rank]].filter(Boolean));
+      await expect(nav.getByRole('link', { name: spoken(newer) })).toHaveCount(rank === 0 ? 0 : 1);
+      await expect(nav.getByRole('link', { name: spoken(older) })).toHaveCount(rank === others.length ? 0 : 1);
+    }
   });
 
   test('les slugs sont en kebab-case strict et le fichier porte le même nom', () => {

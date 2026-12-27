@@ -19,7 +19,7 @@
  *  1. `scrollWidth > clientWidth` — la page défile horizontalement.
  *  2. du texte peint AU-DELÀ du viewport sans que la page défile. Le contenu
  *     est alors simplement inatteignable, et le contrôle (1) ne le voit pas.
- *     Mesuré le 07.10 : c'est le cas sur 2 des 26 pages (voir plus bas).
+ *     Mesuré le 07.10 : c'était le cas sur 2 des 26 pages (voir plus bas).
  *
  * Le contrôle (2) porte sur les rectangles du TEXTE (via `Range`), pas sur ceux
  * des éléments. Une première version mesurait les éléments et signalait deux
@@ -46,14 +46,63 @@
  * `invariants/scrollable-tables.spec.ts`.
  */
 import { test, expect } from '@playwright/test';
+import { readDistText } from '../fixtures/dist.ts';
 import { homes, homeStates, putHomeIn } from '../fixtures/home.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
-import { pages } from '../fixtures/pages.ts';
+import { openedPages, pages, worlds } from '../fixtures/pages.ts';
 
 const EXPECTED_WIDTH = 375;
 
+/** Ce qui dépasse de la largeur de l'écran, et qu'aucun défilement n'amène dedans. */
+const outOfReach = (limit: number): string[] => {
+  const { scrollWidth } = document.documentElement;
+  const out = scrollWidth > limit ? [`la page défile : ${scrollWidth}px`] : [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const text = node.textContent?.trim();
+    if (!text) continue;
+    const el = node.parentElement;
+    // Le décor est exclu : il déborde volontairement et est rogné. Un texte
+    // réservé aux lecteurs d'écran aussi, ou caché en attendant son geste : ni l'un
+    // ni l'autre n'est peint. Une fois montré, `home-content` vérifie sa place.
+    if (!el || el.closest('[aria-hidden="true"], .visually-hidden')) continue;
+    if (!el.checkVisibility({ visibilityProperty: true })) continue;
+
+    // Un texte dans un scrollport horizontal est ATTEIGNABLE en
+    // défilant : son dépassement est la définition du scrollport, pas un
+    // défaut. On ne l'exclut qu'à deux conditions mesurées — l'ancêtre
+    // défile réellement, et son propre rectangle tient dans le viewport,
+    // sans quoi défiler ne suffirait pas à amener le texte dedans.
+    let scrollport: HTMLElement | null = el;
+    let atteignable = false;
+    while (scrollport && scrollport !== document.body) {
+      const style = getComputedStyle(scrollport);
+      const defile =
+        /(auto|scroll)/.test(style.overflowX) &&
+        scrollport.scrollWidth > scrollport.clientWidth;
+      if (defile) {
+        const box = scrollport.getBoundingClientRect();
+        if (box.left >= -1 && box.right <= limit + 1) atteignable = true;
+        break;
+      }
+      scrollport = scrollport.parentElement;
+    }
+    if (atteignable) continue;
+
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const rect = range.getBoundingClientRect();
+    if (rect.width === 0) continue;
+    if (rect.right > limit + 1) {
+      out.push(`<${el.tagName.toLowerCase()}> jusqu'à ${Math.round(rect.right)}px : « ${text.slice(0, 40)} »`);
+    }
+  }
+  return out.slice(0, 3);
+};
+
 test.describe('Mobile 375px', () => {
-  for (const p of pages) {
+  for (const p of openedPages) {
     test(`${p.path} — la page ne défile pas horizontalement`, async ({ page }) => {
       await gotoStyled(page, p.path);
 
@@ -80,87 +129,32 @@ test.describe('Mobile 375px', () => {
     });
   }
 
-  test('aucun texte inatteignable hors du viewport', async ({ page }) => {
-    const offenders = new Map<string, string[]>();
-
-    for (const p of pages) {
-      await gotoStyled(page, p.path);
-
-      const found = await page.evaluate((limit) => {
-        const out: string[] = [];
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        let node: Node | null;
-        while ((node = walker.nextNode())) {
-          const text = node.textContent?.trim();
-          if (!text) continue;
-          const el = node.parentElement;
-          // Le décor est exclu : il déborde volontairement et est rogné. Un texte
-          // réservé aux lecteurs d'écran aussi, ou caché en attendant son geste : ni l'un
-          // ni l'autre n'est peint. Une fois montré, `home-content` vérifie sa place.
-          if (!el || el.closest('[aria-hidden="true"], .visually-hidden')) continue;
-          if (!el.checkVisibility({ visibilityProperty: true })) continue;
-
-          // Un texte dans un scrollport horizontal est ATTEIGNABLE en
-          // défilant : son dépassement est la définition du scrollport, pas un
-          // défaut. On ne l'exclut qu'à deux conditions mesurées — l'ancêtre
-          // défile réellement, et son propre rectangle tient dans le viewport,
-          // sans quoi défiler ne suffirait pas à amener le texte dedans.
-          let scrollport: HTMLElement | null = el;
-          let atteignable = false;
-          while (scrollport && scrollport !== document.body) {
-            const style = getComputedStyle(scrollport);
-            const defile =
-              /(auto|scroll)/.test(style.overflowX) &&
-              scrollport.scrollWidth > scrollport.clientWidth;
-            if (defile) {
-              const box = scrollport.getBoundingClientRect();
-              if (box.left >= -1 && box.right <= limit + 1) atteignable = true;
-              break;
-            }
-            scrollport = scrollport.parentElement;
-          }
-          if (atteignable) continue;
-
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          const rect = range.getBoundingClientRect();
-          if (rect.width === 0) continue;
-          if (rect.right > limit + 1) {
-            out.push(`<${el.tagName.toLowerCase()}> jusqu'à ${Math.round(rect.right)}px : « ${text.slice(0, 40)} »`);
-          }
+  // Toutes les pages, dans chaque univers : c'est sa feuille qui décide de ce qui dépasse.
+  for (const world of worlds) {
+    for (const lang of ['fr', 'en'] as const) {
+      const own = pages.filter((p) => p.world === world && p.lang === lang);
+      test(`${own[0].path} et son blog — aucun texte hors d'atteinte`, async ({ page }) => {
+        test.slow(); // toutes les pages d'un univers dans un seul test
+        const offenders: string[] = [];
+        for (const { path } of own) {
+          await gotoStyled(page, path);
+          const found = await page.evaluate(outOfReach, EXPECTED_WIDTH);
+          if (found.length) offenders.push(`${path} :\n    ${found.join('\n    ')}`);
         }
-        return out.slice(0, 3);
-      }, EXPECTED_WIDTH);
-
-      if (found.length) offenders.set(p.path, found);
+        expect(offenders, offenders.join('\n  ')).toEqual([]);
+      });
     }
-
-    const messages = [...offenders.entries()].map(
-      ([path, found]) => `${path} :\n    ${found.join('\n    ')}`,
-    );
-
-    expect(
-      messages,
-      messages.length
-        ? `Texte peint hors du viewport et non atteignable par défilement :\n  ${messages.join('\n  ')}`
-        : '',
-    ).toEqual([]);
-  });
+  }
 
   test('la région défilable d\'un tableau est atteignable au clavier', async ({ page }) => {
     // Le défaut réel derrière l'ancienne liste d'exceptions. Mesuré le 09.10 :
     // le scrollport défilait déjà, mais `tabIndex` valait -1, donc la dernière
     // colonne était hors d'atteinte pour qui navigue au clavier (WCAG 2.1.1).
     //
-    // La page testée est DÉRIVÉE du contenu, pas codée en dur : le premier
-    // article qui sort un tableau fait l'affaire, et le jour où aucun n'en sort
-    // le test le dit plutôt que de passer à vide.
-    const withTable: string[] = [];
-    for (const p of pages) {
-      await gotoStyled(page, p.path);
-      if (await page.locator('.prose .table-scroll').count()) withTable.push(p.path);
-    }
-    expect(withTable, 'aucune page ne sert de tableau : ce test ne mesure plus rien').not.toEqual([]);
+    // Les pages testées sont DÉRIVÉES du contenu, pas codées en dur, et dans chaque
+    // univers : sa feuille décide de ce qui défile, la région ou le tableau dedans.
+    const withTable = pages.map((p) => p.path).filter((path) => readDistText(`${path.slice(1)}index.html`).includes('table-scroll'));
+    const scrolled: string[] = [];
 
     for (const path of withTable) {
       await gotoStyled(page, path);
@@ -177,7 +171,8 @@ test.describe('Mobile 375px', () => {
       expect(avant.tabIndex, `${path} : la région défilable n'est pas focalisable`).toBe(0);
       expect(avant.role, `${path} : la région n'est pas annoncée`).toBe('region');
       expect(avant.nom?.trim().length ?? 0, `${path} : région sans nom accessible`).toBeGreaterThan(0);
-      expect(avant.defile, `${path} : la région ne défile pas, le test ne prouverait rien`).toBe(true);
+      if (!avant.defile) continue; // le tableau tient : rien à atteindre
+      scrolled.push(path);
 
       // Le focus doit atterrir sur la région elle-même, puis les flèches la
       // faire défiler. `ArrowRight`, pas `End` : `End` défile verticalement.
@@ -195,6 +190,7 @@ test.describe('Mobile 375px', () => {
         })
         .toBeGreaterThan(avant.scrollLeft);
     }
+    expect(scrolled, 'aucun tableau ne défile : ce test ne mesure plus rien').not.toEqual([]);
   });
 
   for (const { path, world } of homes) {

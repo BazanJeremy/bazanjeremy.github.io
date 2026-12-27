@@ -8,7 +8,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, email, linkedin, github } = await getContent(lang);
+const { t, email, linkedin, github } = getContent(lang);
 const copy = t.japan.contact;
 const mobility = t.journey.items[2];
 
