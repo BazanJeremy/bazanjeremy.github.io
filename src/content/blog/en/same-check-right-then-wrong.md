@@ -34,7 +34,7 @@ The fix still had to be checked on the real site, not on a local copy.
 
 The check that had found the animation dead declared it dead a second time. Two runs out of two. Yet the CSS served was byte-for-byte identical to the local build. So it was not the site.
 
-It was the test. The site has no JavaScript. With no script to hold it back, the browser can declare the document ready before the main stylesheet has loaded, and the test read the styles at that very moment. It only saw the small stylesheet embedded in the page, and concluded there was no animation. Locally, the server answers so fast that the stylesheet always arrives in time. The suite was green locally, green in continuous integration, and wrong on the real site.
+It was the test. The site had no JavaScript at the time. With no script to hold it back, the browser can declare the document ready before the main stylesheet has loaded, and the test read the styles at that very moment. It only saw the small stylesheet embedded in the page, and concluded there was no animation. Locally, the server answers so fast that the stylesheet always arrives in time. The suite was green locally, green in continuous integration, and wrong on the real site.
 
 The remedy waits for the stylesheet to be applied before reading anything. And when it is not, the failure message says the external stylesheet is not applied, instead of blaming the site. A test that blames the wrong culprit costs an investigation every time.
 
