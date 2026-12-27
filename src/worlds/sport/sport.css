@@ -784,7 +784,9 @@ main svg {
   flex-direction: column;
   padding: 6px calc(5 * var(--v)) 0 calc(7 * var(--v));
   color: var(--chalk);
-  font: 600 max(14.5px, 16.5 * var(--v)) / 1.1 var(--tall);
+  /* The longest word of a title is 4.5 times as wide as its letters are high: from seventeen
+     summits on, they get smaller, and it stays on one line. */
+  font: 600 clamp(12.5px, (100vw / var(--across) - 12 * var(--v)) / 4.7, max(14.5px, 16.5 * var(--v))) / 1.1 var(--tall);
   overflow-wrap: anywhere;
 }
 /* The summit leads to the article too. */
