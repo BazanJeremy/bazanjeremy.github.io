@@ -1,0 +1,14 @@
+/* -------------------------------------------------------------------------- */
+/* Articles and lists, "sport" world: loaded after `sport.css`.               */
+/* -------------------------------------------------------------------------- */
+.prose .table-scroll {
+  overflow-x: auto;
+}
+/* The home page has another `.name`, laid on its drawing. */
+.reading .menu .name {
+  position: static;
+  translate: none;
+  width: auto;
+  height: auto;
+  margin: 0 auto 0 0;
+}

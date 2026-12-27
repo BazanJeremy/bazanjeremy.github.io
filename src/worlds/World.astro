@@ -1,12 +1,14 @@
 ---
 /**
- * The page around a world of the home page. All of them have the same menu, the
- * same switch and the same footer; the stylesheet of each world draws them.
+ * The page around a world: its home page, its articles or its lists. All of them have
+ * the same menu, the same switch and the same footer; the stylesheet of each world
+ * draws them.
  */
+import type { ComponentProps } from 'astro/types';
 import Head from '../components/Head.astro';
 import LangToggle from '../components/LangToggle.astro';
 import { useTranslations, type Locale } from '../i18n/utils';
-import type { WorldId } from './content';
+import { blogPath, inEveryWorld, type WorldId } from './addresses';
 import paths from './paths.json';
 import Switch from './Switch.astro';
 
@@ -15,20 +17,36 @@ interface Props {
   world: WorldId;
   /** The fonts of the first screen. */
   fonts: readonly string[];
+  /** A page of the blog. Without it, this is the home page of the world. */
+  meta?: Omit<ComponentProps<typeof Head>, 'lang' | 'canonicalPath'> & {
+    /** The same page in every world. */
+    worldPaths: Record<WorldId, string>;
+  };
 }
 
-const { lang, world, fonts } = Astro.props;
+const { lang, world, fonts, meta } = Astro.props;
 const t = useTranslations(lang);
-const altPaths = paths[world];
+const home = paths[world];
 
-// The X-ray world is the home page. The others show the same content: they are
-// named after themselves, and search engines are sent to the home page.
+const { worldPaths, title, ...head } = meta ?? {
+  title: t.meta.title,
+  description: t.meta.description,
+  altPaths: home,
+  worldPaths: inEveryWorld((id) => paths[id][lang]),
+};
+
+// The X-ray world is the first one. The others show the same content: they are
+// named after themselves, and search engines are sent to its pages.
 const main = world === 'xray';
-const title = main ? t.meta.title : `${t.worlds.names[world]} · ${t.meta.title}`;
 
 // The figures and the stack are part of the journey here: four entries are enough.
 const sections = [t.portfolio.id, t.blog.id, t.journey.id, t.contact.id];
-const menu = t.nav.items.filter(({ id }) => sections.includes(id));
+const menu = t.nav.items
+  .filter(({ id }) => sections.includes(id))
+  .map(({ id, label }) => ({
+    label,
+    href: !meta ? `#${id}` : id === t.blog.id ? blogPath(world, lang) : `${home[lang]}#${id}`,
+  }));
 
 const ids = Object.keys(paths);
 ---
@@ -37,11 +55,10 @@ const ids = Object.keys(paths);
 <html lang={lang} style={`--worlds:${ids.length};--world:${ids.indexOf(world)}`}>
   <head>
     <Head
+      {...head}
       lang={lang}
-      title={title}
-      description={t.meta.description}
-      altPaths={altPaths}
-      canonicalPath={main ? undefined : paths.xray[lang]}
+      title={main ? title : `${t.worlds.names[world]} · ${title}`}
+      canonicalPath={main ? undefined : worldPaths.xray}
     >
       {
         fonts.map((font) => (
@@ -50,34 +67,36 @@ const ids = Object.keys(paths);
       }
     </Head>
     {/* In the page, not in the stylesheet: Chrome shows the page as soon as the sheet
-        arrives, often before it has read this rule there, and drops the animation. */}
-    <style is:inline>
+        arrives, often before it has read this rule there, and drops the animation.
+        Not on the blog: every link between two of its pages would play it. */}
+    {!meta && <style is:inline>
       @media (prefers-reduced-motion: no-preference) {
         @view-transition {
           navigation: auto;
         }
       }
-    </style>
+    </style>}
   </head>
-  <body>
+  <body class={meta && 'reading'}>
     <a class="skip-link" href="#contenu">{t.nav.skip}</a>
-    <Switch lang={lang} world={world} />
+    <Switch lang={lang} world={world} paths={worldPaths} />
     <header class="menu">
+      {meta && <a class="name" href={home[lang]}>{t.nav.brand}</a>}
       <nav aria-label={t.nav.aria}>
         <ul>
-          {menu.map(({ id, label }) => <li><a href={`#${id}`}>{label}</a></li>)}
+          {menu.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
         </ul>
       </nav>
       <slot name="sound" />
-      <LangToggle lang={lang} altPaths={altPaths} />
+      <LangToggle lang={lang} altPaths={head.altPaths} />
     </header>
     <main id="contenu">
       <slot />
     </main>
     <footer class="foot">
       <p>{t.footer.copyright}</p>
-      <LangToggle lang={lang} altPaths={altPaths} />
+      <LangToggle lang={lang} altPaths={head.altPaths} />
     </footer>
-    <Switch lang={lang} world={world} low />
+    <Switch lang={lang} world={world} paths={worldPaths} low />
   </body>
 </html>

@@ -1,14 +1,15 @@
 /**
- * Pages that list the articles: all of them, then one series per category.
+ * Pages that list the articles, in one world: all of them, then one series per
+ * category.
  *
  * /blog/ · /blog/page/2/ · /blog/categorie/ia-qa/ · /blog/categorie/ia-qa/page/2/
  */
-import type { AltPaths, Locale } from './i18n/utils';
-import { getPosts, type Post } from './posts';
+import { useTranslations, type AltPaths, type Locale } from './i18n/utils';
+import { blogPath, inEveryWorld, type WorldId } from './worlds/addresses';
+import { getCards, type Card } from './worlds/content';
 
 const PER_PAGE = 6;
 
-const root: AltPaths = { fr: '/blog/', en: '/en/blog/' };
 const categoryWord: Record<Locale, string> = { fr: 'categorie', en: 'category' };
 
 /** `Sécurité & QA` → `securite-qa` */
@@ -21,23 +22,23 @@ const slugify = (tag: string) =>
     .replace(/^-|-$/g, '');
 
 /** Address of one page of a list. Without `tag`, the list of every article. */
-export const listPath = (lang: Locale, tag?: string, page = 1) =>
-  root[lang] +
+export const listPath = (world: WorldId, lang: Locale, tag?: string, page = 1) =>
+  blogPath(world, lang) +
   (tag ? `${categoryWord[lang]}/${slugify(tag)}/` : '') +
   (page > 1 ? `page/${page}/` : '');
 
-const pick = (posts: Post[], tag?: string) =>
-  tag ? posts.filter(({ data }) => data.tag === tag) : posts;
+const pick = (posts: Card[], tag?: string) => (tag ? posts.filter((post) => post.tag === tag) : posts);
 
-const countPages = (posts: Post[]) => Math.max(1, Math.ceil(posts.length / PER_PAGE));
+const countPages = (posts: Card[]) => Math.max(1, Math.ceil(posts.length / PER_PAGE));
 
-/** Every list page of one language, in the shape `getStaticPaths` expects. */
-export async function getLists(lang: Locale) {
+/** Every list page of one world and one language, in the shape `getStaticPaths` expects. */
+export async function getLists(world: WorldId, lang: Locale) {
+  const { blog, nav } = useTranslations(lang);
   const otherLang = lang === 'fr' ? 'en' : 'fr';
-  const posts = await getPosts(lang);
-  const otherPosts = await getPosts(otherLang);
+  const posts = await getCards(world, lang);
+  const otherPosts = await getCards(world, otherLang);
 
-  const tags = [...new Set(posts.map(({ data }) => data.tag))];
+  const tags = [...new Set(posts.map(({ tag }) => tag))];
   const categories = tags
     .map((tag) => ({ tag, count: pick(posts, tag).length }))
     .sort((a, b) => b.count - a.count);
@@ -48,29 +49,39 @@ export async function getLists(lang: Locale) {
 
     // The same category in the other language is the one its translated articles
     // carry. Without any, the toggle leads to the list of every article.
-    const slugs = selection.map(({ data }) => data.translationSlug);
-    const otherTag = tag && otherPosts.find(({ data }) => slugs.includes(data.slug))?.data.tag;
+    const slugs = selection.map(({ translationSlug }) => translationSlug);
+    const otherTag = tag && otherPosts.find(({ slug }) => slugs.includes(slug))?.tag;
     const otherPageCount = countPages(pick(otherPosts, otherTag));
 
     return Array.from({ length: pageCount }, (_, i) => {
       const page = i + 1;
-      const path = listPath(lang, tag, page);
+      const path = listPath(world, lang, tag, page);
       const otherPage = tag && !otherTag ? 1 : Math.min(page, otherPageCount);
-      const altPaths = {
-        [lang]: path,
-        [otherLang]: listPath(otherLang, otherTag, otherPage),
-      } as AltPaths;
+      const title = [blog.heading, tag, page > 1 && `page ${page}`].filter(Boolean).join(' · ');
       return {
-        params: { list: path.slice(root[lang].length, -1) || undefined },
+        params: { list: path.slice(blogPath(world, lang).length, -1) || undefined },
         props: {
           lang,
-          tag,
-          page,
-          pageCount,
-          altPaths,
-          categories,
-          total: posts.length,
+          /** For `World.astro`. */
+          meta: {
+            title: `${title} — ${nav.brand}`,
+            description: blog.index_description,
+            altPaths: {
+              [lang]: path,
+              [otherLang]: listPath(world, otherLang, otherTag, otherPage),
+            } as AltPaths,
+            worldPaths: inEveryWorld((id) => listPath(id, lang, tag, page)),
+          },
+          /** Every article, then each category. */
+          choices: [{ tag: undefined, count: posts.length }, ...categories].map((choice) => ({
+            label: choice.tag ?? blog.tag_all,
+            count: choice.count,
+            href: listPath(world, lang, choice.tag),
+            current: choice.tag === tag,
+          })),
           posts: selection.slice(i * PER_PAGE, page * PER_PAGE),
+          /** For `Folios.astro`. */
+          folios: { world, lang, tag, page, pageCount },
         },
       };
     });

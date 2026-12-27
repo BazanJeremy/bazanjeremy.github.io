@@ -1,0 +1,11 @@
+---
+import { render } from 'astro:content';
+import { getArticles } from '../../../../worlds/articles';
+import Article from '../../../../worlds/japan/Article.astro';
+
+export const getStaticPaths = () => getArticles('japan', 'en');
+
+const { Content } = await render(Astro.props.post);
+---
+
+<Article {...Astro.props}><Content /></Article>

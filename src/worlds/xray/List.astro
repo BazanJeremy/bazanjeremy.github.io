@@ -1,0 +1,50 @@
+---
+/** A page that lists articles, in the "X-ray" world. */
+import './xray.css';
+import './reading.css';
+import { useTranslations } from '../../i18n/utils';
+import type { ListPage } from '../../lists';
+import Folios from '../Folios.astro';
+import World from '../World.astro';
+
+type Props = ListPage;
+
+const { lang, meta, choices, posts, folios } = Astro.props;
+const { blog } = useTranslations(lang);
+const fonts = ['gasoek-one-latin-400-normal', 'martian-mono-latin-wdth-wght-normal'];
+---
+
+<World lang={lang} world="xray" fonts={fonts} meta={meta}>
+  <section class="catalog">
+    <header class="catalog-head">
+      <h1>{blog.heading}</h1>
+      <p>{blog.lead}</p>
+      <nav class="picks" aria-label={blog.tag_choice}>
+        {
+          choices.map(({ label, count, href, current }) => (
+            <a href={href} aria-current={current ? 'true' : undefined}>
+              <b>{label}</b> <span>{count}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+    <ol>
+      {
+        posts.map(({ href, drawing, tag, date, day, title, excerpt }) => (
+          <li>
+            <a href={href}>
+              <img src={`/rayons-x/${drawing}.svg`} alt="" width="1200" height="440" loading="lazy" />
+              <span class="day">
+                <i>{tag}</i> <time datetime={date}>{day}</time>
+              </span>{' '}
+              <b>{title}</b>{' '}
+              <span class="excerpt">{excerpt}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    <Folios {...folios} />
+  </section>
+</World>

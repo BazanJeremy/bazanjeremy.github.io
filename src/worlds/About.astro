@@ -1,0 +1,34 @@
+---
+/** The line under the title of an article: category, date, reading time, LinkedIn. */
+import { useTranslations, type Locale } from '../i18n/utils';
+import type { ArticlePage } from './articles';
+import { withArrow } from './content';
+
+interface Props {
+  lang: Locale;
+  article: ArticlePage['article'];
+  /** Class of the links of the world. */
+  link?: string;
+}
+
+const { lang, article, link } = Astro.props;
+const { tag, tagHref, date, day, minutes, linkedin } = article;
+const { blog } = useTranslations(lang);
+---
+
+<p class="about">
+  <a class:list={['tag', link]} href={tagHref}>{tag}</a>{' '}
+  <time datetime={date}>{day}</time>{' '}
+  <span>{minutes} {blog.reading_time}</span>{' '}
+  {
+    linkedin && (
+      <a
+        class:list={['linkedin', link]}
+        href={linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        set:html={withArrow(blog.on_linkedin)}
+      />
+    )
+  }
+</p>

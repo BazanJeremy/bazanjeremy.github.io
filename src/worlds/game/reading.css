@@ -1,0 +1,14 @@
+/* -------------------------------------------------------------------------- */
+/* Articles and lists, "video game" world: loaded after `game.css`.           */
+/* -------------------------------------------------------------------------- */
+.prose .table-scroll {
+  overflow-x: auto;
+}
+/* The home page has another `.name`, laid on its drawing. */
+.reading .menu .name {
+  position: static;
+  translate: none;
+  width: auto;
+  height: auto;
+  margin: 0 auto 0 0;
+}

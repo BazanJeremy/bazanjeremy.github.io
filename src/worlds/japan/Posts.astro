@@ -1,14 +1,18 @@
 ---
 /** The articles: an alley at night. One article, one lantern: point at one to see it from close up. */
-import type { Locale } from '../../i18n/utils';
-import { getContent } from '../content';
+import { useTranslations, type Locale } from '../../i18n/utils';
+import { blogPath } from '../addresses';
+import { getCards } from '../content';
 
 interface Props {
   lang: Locale;
+  /** The article above, on its own page: it is not listed again. */
+  except?: string;
 }
 
-const { lang } = Astro.props;
-const { t, blog, posts } = await getContent(lang);
+const { lang, except } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await getCards('japan', lang)).filter(({ slug }) => slug !== except);
 const copy = t.japan.posts;
 ---
 
@@ -16,7 +20,7 @@ const copy = t.japan.posts;
   <div class="head">
     <h2>{copy.heading}</h2>
     <p>{copy.lead} <span class="if-mouse">{copy.hover}</span></p>
-    <a class="link" href={blog}>{t.blog.all}</a>
+    <a class="link" href={blogPath('japan', lang)}>{t.blog.all}</a>
   </div>
   <ol class="alley" style={`--rows:${Math.ceil(posts.length / 4)}`}>
     {

@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, tools } = await getContent(lang);
+const { t, tools } = getContent(lang);
 const copy = t.japan.tools;
 
 const dyes = ['#1f3e73', '#14264a', '#235a90', '#1a3566', '#14264a', '#26487f', '#1f3e73', '#101e3e'];

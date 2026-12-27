@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const { t, tools } = await getContent(lang);
+const { t, tools } = getContent(lang);
 const copy = t.guitar.tools;
 ---
 

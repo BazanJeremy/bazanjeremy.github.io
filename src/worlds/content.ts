@@ -1,35 +1,46 @@
 /**
- * What every world of the home page shows: the same tools, the same articles,
- * the same addresses. A world only decides how they look.
+ * What every world shows: the same tools, the same articles, the same addresses.
+ * A world only decides how they look.
  */
 import { useTranslations, type Locale } from '../i18n/utils';
 import { getPosts } from '../posts';
-import paths from './paths.json';
-
-export type WorldId = keyof typeof paths;
+import { articlePath, type WorldId } from './addresses';
 
 /** In French, no line starts with a punctuation mark, a closing quote or a percent sign. */
 export const typeset = (text: string) => text.replace(/ (?=[»:;?!%])/g, '\u00a0').replace(/« /g, '«\u00a0');
 
-export async function getContent(lang: Locale) {
+/** A label of the blog as HTML: its arrow is not read aloud, and U+FE0E keeps `↗` from being an emoji. */
+export const withArrow = (label: string) =>
+  label.replace(/[←→↗]/, '<i aria-hidden="true">$&</i>').replace('↗', '↗\ufe0e');
+
+export function getContent(lang: Locale) {
   const t = useTranslations(lang);
-  const blog = `${lang === 'en' ? '/en' : ''}/blog/`;
-  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
 
   const tools = t.portfolio.blocks.flatMap((block) =>
     block.repos.map((repo) => ({ ...repo, id: `tool-${repo.name}`, family: block.title }))
   );
 
-  const posts = (await getPosts(lang)).map(({ data, drawing }) => ({
+  const [linkedin, github, email] = t.contact.items;
+  return { t, tools, linkedin, github, email };
+}
+
+/** The articles of one language, newest first, each with its address in this world. */
+export async function getCards(world: WorldId, lang: Locale) {
+  const day = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'fr-FR', { dateStyle: 'long' });
+
+  return (await getPosts(lang)).map(({ data, drawing }) => ({
+    slug: data.slug,
+    href: articlePath(world, lang, data.slug),
     title: typeset(data.title),
     excerpt: typeset(data.excerpt),
     tag: data.tag,
+    /** For `datetime`, and for the eye. */
+    date: data.date.toISOString(),
     day: day.format(data.date),
-    href: `${blog}${data.slug}`,
     /** Name of its drawing, served in the colours of each world. */
     drawing: drawing?.src.split('/').pop()?.split('.')[0] ?? 'bagage',
+    translationSlug: data.translationSlug,
   }));
-
-  const [linkedin, github, email] = t.contact.items;
-  return { t, blog, tools, posts, linkedin, github, email };
 }
+
+export type Card = Awaited<ReturnType<typeof getCards>>[number];
