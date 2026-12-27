@@ -34,6 +34,7 @@ test.describe('Contrat des articles', () => {
   }
 
   test('aucun saut de niveau de titre', async ({ page }) => {
+    test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
     // h1 → h3 sans h2 casse la navigation par titres des lecteurs d'écran.
     const bad: string[] = [];
     for (const a of articles) {
@@ -53,6 +54,7 @@ test.describe('Contrat des articles', () => {
   });
 
   test('la date affichée est celle du frontmatter, sinon celle de git', async ({ page }) => {
+    test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
     const bad: string[] = [];
     for (const a of articles) {
       await page.goto(a.path, { waitUntil: 'domcontentloaded' });
@@ -83,6 +85,7 @@ test.describe('Contrat des articles', () => {
   });
 
   test('le temps de lecture ne compte que le texte lu', async ({ page }) => {
+    test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
     // Faux deux fois : un prompt à copier annonçait 13 min pour 4 min de texte,
     // puis la description d'un dessin a fait passer un article de 4 à 5 min.
     const bad: string[] = [];
@@ -97,6 +100,7 @@ test.describe('Contrat des articles', () => {
   });
 
   test("après le texte : l'article d'avant, celui d'après, et tous les autres", async ({ page }) => {
+    test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
     for (const a of articles) {
       const { pages: pagesName, newer, older } = dict[a.lang].blog;
       const linksIn = (where: Locator) => where.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
