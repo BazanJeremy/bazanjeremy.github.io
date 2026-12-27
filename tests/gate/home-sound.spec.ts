@@ -16,7 +16,7 @@ import { dict } from '../fixtures/i18n.ts';
 import { pages, type Locale } from '../fixtures/pages.ts';
 import { homesWithSound, type Sound, type SoundHome } from '../fixtures/sound.ts';
 import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
-import { letPlay, listen, names, needAudioClock, needSpeakers, soon, type State } from '../helpers/heard.ts';
+import { breakPlayer, letPlay, listen, names, needAudioClock, needSpeakers, soon, type State } from '../helpers/heard.ts';
 
 const buttonOf = (page: Page, lang: Locale) =>
   page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
@@ -46,6 +46,12 @@ const ring = async (page: Page, { seen, box, redo }: Sound) => {
 
 /** Deux gestes qu'on peut refaire à la souris autant de fois qu'on veut. */
 const twoOf = ({ sounds }: SoundHome) => sounds.filter(({ redo }) => !redo || redo === 'sonne');
+
+/** Une flèche choisit la case voisine. Au bout du groupe, Safari ne revient pas au début : on repart en arrière. */
+const arrowFrom = (radio: Locator) =>
+  radio.evaluate((one: HTMLInputElement) =>
+    [...document.getElementsByName(one.name)].at(-1) === one ? 'ArrowUp' : 'ArrowDown',
+  );
 
 /** Au clavier, une flèche choisit une autre case du groupe : elle a son propre son, ou celui de toutes. */
 const nameAfterArrow = async (page: Page, sounds: readonly Sound[], name: string) => {
@@ -114,7 +120,7 @@ test.describe('Le son', () => {
             const radio = (await one.getAttribute('type')) === 'radio';
             // Un bouton radio ne se défait pas ; au clavier, une flèche en choisit un autre.
             if (radio && input !== 'clavier') continue;
-            await (radio ? one.press('ArrowDown') : act(page.locator(seen).first(), one));
+            await (radio ? one.press(await arrowFrom(one)) : act(page.locator(seen).first(), one));
             const rings = radio || redo === 'sonne';
             if (rings) expected.push(radio ? await nameAfterArrow(page, sounds, name) : name);
             await isHeard(rings ? 'joue' : 'coupé', `${name}, refait`);
@@ -123,14 +129,14 @@ test.describe('Le son', () => {
       });
     }
 
-    for (const way of ['par le lecteur', 'lecteur refusé, par Web Audio']) {
+    // Deux pannes du lecteur, une par langue : le script est le même.
+    const broken = lang === 'fr' ? 'refuse' : 'ne répond pas';
+    for (const way of ['par le lecteur', `le lecteur ${broken}, par Web Audio`]) {
       test(`${path} — un nouveau son coupe le précédent, et le bouton coupe tout (${way})`, async ({ page, browserName }) => {
         await needSpeakers(page);
         if (way !== 'par le lecteur') {
           await needAudioClock(page, browserName);
-          await page.addInitScript(() => {
-            HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('refusé', 'NotAllowedError'));
-          });
+          await breakPlayer(page, broken);
         }
         const heard = await openHome(page, home);
         await buttonOf(page, lang).click();

@@ -306,7 +306,11 @@ bouton se regarde à 320, 375, 390, 768 et 1280 px, en 844 × 390 et en contrast
   images. Mesuré le 26.12, feuille retardée de 0,3 s : 8 fois sur 8 dans Chromium et Firefox, jamais dans WebKit.
   En module, la première image est entière dans les trois, et le bouton arrive au plus deux images après.
 - **Un lecteur `<audio>`, pas Web Audio.** Web Audio seul était muet sur le téléphone de Jérémy, cause
-  inconnue ; avec un WAV dans un lecteur, il entend. Web Audio ne sert que si le lecteur refuse.
+  inconnue ; avec un WAV dans un lecteur, il entend. Web Audio ne sert que si le lecteur refuse, ou ne
+  répond pas en 2,5 s : Firefox fait parfois l'un ou l'autre avec une bonne piste (`docs/etat-qa.md`).
+- **Mettre en pause un lecteur qui n'a pas répondu fait échouer sa demande.** Le secours commence par cette pause : il se
+  rappelait donc lui-même, le son partait deux fois, et le bouton n'en coupait qu'un. En ligne de T74 à T76. Les pages
+  anglaises de `gate/home-sound` rejouent ce cas avec une piste qui n'arrive jamais, les françaises avec un refus.
 - **Écouter le `click` de la case, et lui seul.** Souris, doigt, barre d'espace et flèches y finissent tous.
   Celui de l'étiquette arrive juste avant : compter les deux doublerait chaque son.
 - **Dès l'appui, ou au clic ?** Dès l'appui quand la page bouge pendant qu'on tient (la clé et le morceau de la
@@ -314,7 +318,8 @@ bouton se regarde à 320, 375, 390, 768 et 1280 px, en 844 × 390 et en contrast
   résultat. L'appui ne compte qu'à la souris et à la barre d'espace : un doigt posé va peut-être faire défiler, son
   bruit attend le clic. Le morceau, lâché avant 300 ms, c'était un clic : il va au bout ; après, il s'arrête.
 - **Un bouton radio ne se comporte pas comme une case.** Déjà choisi, il sonne encore à la souris, et se tait à la
-  barre d'espace. Au clavier, une flèche choisit le suivant, et c'est lui qui sonne.
+  barre d'espace. Au clavier, une flèche choisit le suivant, et c'est lui qui sonne. Depuis le dernier, elle revient
+  au premier dans Chromium et Firefox ; dans WebKit elle ne choisit rien, et rien ne sonne (mesuré le 27.12).
 - **Rien ne se calcule tant que le bouton est coupé.** Allumé, tous les sons sont prêts à côté de la page en 0,4 à
   0,6 s pour la guitare, en moins de 0,15 s ailleurs (mesuré sur cet ordinateur, dans Chromium et Firefox ; sur un
   téléphone, inconnu). Un son demandé trop tôt se calcule au geste.
@@ -325,7 +330,8 @@ bouton se regarde à 320, 375, 390, 768 et 1280 px, en 844 × 390 et en contrast
   Firefox, un navigateur à la fois : deux ensemble donnent de faux « muet ».
 - **Les tests se font en silence.** Playwright rend Chromium muet, pas Firefox : `playwright.config.ts` lui met le
   volume à zéro, sinon la pièce entend chaque bruitage. Pour mesurer la sortie de Windows, lancer le navigateur
-  soi-même, sans ces deux réglages.
+  soi-même, sans ces deux réglages. L'écoute (`helpers/heard`) rend aussi muet le lecteur de Firefox : sans sortie
+  audio, il annonce sinon une erreur en plein son, puis une fausse fin (`docs/etat-qa.md`).
 
 ## Feuille de style et DOMContentLoaded
 

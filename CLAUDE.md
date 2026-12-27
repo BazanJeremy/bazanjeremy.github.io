@@ -78,7 +78,7 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 26.12 (T76)** : 2405 tests dans 9 projets ;
+**Suite de tests, mesurée le 27.12 (T77)** : 2405 tests dans 9 projets ;
 **ensemble bloquant : 985 sur 985**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
@@ -143,7 +143,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- `npm run test:gate` : l'ensemble bloquant (8 min ici, une quinzaine en ligne). `npm run test:e2e` :
+- `npm run test:gate` : l'ensemble bloquant (8 min ici, 13 en ligne). `npm run test:e2e` :
   les 9 projets, production et sites tiers compris. Un seul projet :
   `npx playwright test --project=gate-desktop`. Puis `npm run test:report` pour le rapport.
   [Ce qu'elle couvre](docs/etat-qa.md#lancer-la-suite-et-ce-quelle-couvre)
@@ -207,7 +207,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   tient de justesse sous Windows échoue en ligne. Laisser de la marge.
   [Détail](docs/pieges.md#univers-de-laccueil)
 - **La CI d'une PR ne lance que Chromium.** Gros changement de l'accueil : lancer aussi Firefox et WebKit
-  sous Linux avant de fusionner, 40 min. [Commande](docs/etat-qa.md#dernier-état-mesuré)
+  sous Linux avant de fusionner, 50 min. [Commande](docs/etat-qa.md#dernier-état-mesuré)
 - **Rapport Allure : toujours `npm run test:report`**, qui en retire un traceur Google ; jamais
   `allure awesome`, ni un enchaînement par `&&`. [Détail](docs/pieges.md#rapport-allure)
 
