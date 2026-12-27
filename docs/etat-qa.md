@@ -10,9 +10,9 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 27.12 (T78), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2576 tests,
-9 projets**. **Ensemble bloquant : 1072 sur 1072**, `npm run test:gate` d'un bloc sur la version finale, en 8,8 min, sans réessai.
-Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais le compte n'a pris que 87 tests : `gate/blog-worlds` compare
+**État de la suite QA au 27.12 (T78), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2606 tests,
+9 projets**. **Ensemble bloquant : 1082 sur 1082**, `npm run test:gate` d'un bloc sur la version finale, en 8,8 min, sans réessai.
+Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais l'ensemble bloquant n'a pris que 97 tests : `gate/blog-worlds` compare
 les 176 nouvelles à celles des Rayons X, et les autres contrôles n'ouvrent que celles-ci (`openedPages`), plus une page
 de chaque forme dans chaque univers (`samplePages`). Sous Windows, les six fichiers qui touchent au blog, dans les deux autres
 moteurs : Firefox 147 sur 147, WebKit 132 passés et 15 sautés, voulus. **Firefox et WebKit sous Linux** : résultat dans la PR de T78.

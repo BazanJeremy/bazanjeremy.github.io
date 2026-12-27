@@ -106,7 +106,7 @@ déterministe et ne dépendre que de nous.
 | `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur chaque page (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur tous les articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
 | `gate/links-anchors` | P moy-haute × I haut | Liens et ancres morts, y compris inter-pages, **slash final compris** : sans lui, l'adresse passe par une redirection ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
 | `gate/blog-worlds` | P moyenne × I haut | Le blog des quatre autres univers dit la même chose que celui des Rayons X : même texte au signe près, mêmes dates, mêmes liens, sans changer d'univers, bon univers en cours sur le bouton, canonique vers les Rayons X. **C'est lui qui permet aux autres contrôles de n'ouvrir que le blog des Rayons X** : s'il tombe, ils ne disent plus rien des 176 autres pages. |
-| `gate/blog-reading` | P moyenne × I moyen | Dans chaque univers : ce qui reste à mi-écran y reste pendant toute la lecture, dans trois fenêtres ; chaque partie a son repère numéroté ; et le parcours complet se fait **en cliquant**, de l'accueil à un article et retour, à 1280 et 375 px. Un lien sous le décor existe, mène au bon endroit, et personne ne peut l'atteindre : c'est arrivé dans la guitare. |
+| `gate/blog-reading` | P moyenne × I moyen | Dans chaque univers : ce qui reste à mi-écran y reste pendant toute la lecture, dans trois fenêtres ; chaque partie a son repère numéroté ; le grand titre d'une liste tient dans l'écran à cinq tailles, même dessiné par la feuille de style ; et le parcours complet se fait **en cliquant**, de l'accueil à un article et retour, à 1280 et 375 px. Un lien sous le décor existe, mène au bon endroit, et personne ne peut l'atteindre : c'est arrivé dans la guitare. |
 | `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, avec ce que l'accueil garde masqué jusqu'à un geste, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, sur **toutes** les pages des cinq univers, avec la précondition de largeur qui ferme le piège de mesure documenté. La région d'un tableau qui dépasse se fait défiler au clavier. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
@@ -1050,14 +1050,15 @@ Mutations exécutées le 26.12, sur les bruitages, une par une, dans `src/` avec
 | Un son casse en plein milieu, puis le navigateur annonce une fin | `gate/home-sound` rouge, « refusé » |
 | L'écoute ne rend plus muet le lecteur de Firefox | `gate/home-sound` rouge, « refusé », mais seulement sans sortie audio : sous Linux, pas sur un PC |
 
-Mutations exécutées le 27.12 (T78), sur le blog des cinq univers, dans une copie du site construit. Vingt-cinq
-défauts, tous vus. (Un vingt-sixième, un voile posé sur l'article du sport, n'a rien fait rougir, à raison : ce
+Mutations exécutées le 27.12 (T78), sur le blog des cinq univers, dans une copie du site construit. Vingt-six
+défauts, tous vus. (Un vingt-septième, un voile posé sur l'article du sport, n'a rien fait rougir, à raison : ce
 voile laisse passer les clics.)
 
 | Mutation | Résultat |
 |---|---|
 | Un mot changé dans un article de la guitare ; une carte du Japon qui mène aux Rayons X ; un article du sport canonique vers lui-même ; l'univers en cours qui n'est plus dit, au jeu | `blog-worlds` rouge quatre fois, en nommant la page |
 | « Plus récents » de nouveau sous le manche de la guitare (le défaut d'origine) | `blog-reading` rouge à 1280 px : le clic n'aboutit pas |
+| Le grand titre anglais des Rayons X et du jeu à sa taille d'avant (le défaut d'origine, que rien ne voyait) | `blog-reading` rouge sur ces deux listes, « coupé à gauche », « coupé à droite » |
 | Le nom, dans le menu du jeu, mène à l'accueil des Rayons X | `blog-reading` rouge, à 1280 et 375 px |
 | La porte des Rayons X ne colle plus à l'écran | `blog-reading` rouge, « il se déplace » |
 | Les parties de la guitare perdent leur numéro | `blog-reading` rouge, « repère numéroté » |

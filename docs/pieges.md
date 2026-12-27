@@ -289,6 +289,10 @@ espaces insécables du français, sauf dans le code et à l'intérieur des balis
   « vérificateur ? », au Japon, de 14 px à 320. Chercher le texte hors de l'écran, pas seulement `scrollWidth`. Un
   titre porte `overflow-wrap: break-word`, jamais `white-space: nowrap` : sans ses polices, il en sortait dans trois
   univers.
+- **Un titre écrit par la feuille de style (`attr(data-title)`) n'existe pour aucun contrôle** : ni `Range`, ni axe, ni
+  une recherche de texte ne le voient. « QA × AI insights », aux Rayons X, dépassait la largeur à toutes les tailles, et « The
+  grimoire » celle d'un téléphone, tout étant vert. `gate/blog-reading` l'écrit à sa place pour le mesurer. **Regarder
+  aussi les pages anglaises** : leurs titres sont plus longs, et le réglage est fait sur le français.
 - **C'est la région du tableau qui défile, pas le tableau** : elle seule reçoit le clavier. Un `overflow` sur
   le tableau et axe signale `scrollable-region-focusable`.
 - **Dans un conteneur `flex`, l'espace à côté d'un `<i>` disparaît** : « ←Toute la veille ». Écrire `gap`.
