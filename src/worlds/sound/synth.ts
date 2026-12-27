@@ -1,5 +1,5 @@
 /**
- * The tools that make a sound: a breath of noise, something struck, a small room.
+ * The tools that make a sound: noise, a pure note, something struck, a small room.
  *
  * Every sound of the site is computed on the visitor's machine: no audio file, no
  * licence, no request. Chance is seeded, so what was chosen by ear is what is heard.
@@ -14,7 +14,7 @@ export type Curve = (seconds: number) => number;
 /** One frequency of something that is struck, and how long it takes to die out. */
 export type Mode = readonly [frequency: number, strength: number, seconds: number];
 
-const { PI, abs, ceil, cos, floor, max, min, pow, round, sin, tan } = Math;
+const { PI, abs, ceil, cos, exp, floor, max, min, pow, round, sin, tan, tanh } = Math;
 
 export const silence = (seconds: number): Samples => new Float32Array(ceil(seconds * RATE));
 
@@ -37,6 +37,29 @@ export const decay =
   (attack: number, length: number): Curve =>
   (t) =>
     t < attack ? t / attack : pow(10, (-3 * (t - attack)) / length);
+
+/** Rises then falls, at its loudest `at` seconds after the start. */
+export const swell =
+  (at: number, width: number): Curve =>
+  (t) =>
+    exp(-(((t - at) / width) ** 2));
+
+/** A number that wanders between 0 and 1, towards a new one `speed` times a second: one step for each sample. */
+export function wander(seed: number, speed: number): () => number {
+  const next = chance(seed);
+  let a = next();
+  let b = next();
+  let p = 0;
+  return () => {
+    p += speed / RATE;
+    if (p >= 1) {
+      p--;
+      a = b;
+      b = next();
+    }
+    return a + (b - a) * (p * p * (3 - 2 * p));
+  };
+}
 
 /** Adds a sound to another one, `at` seconds after its start. */
 export function add(to: Samples, sound: Samples, at = 0, volume = 1): Samples {
@@ -66,27 +89,64 @@ export function fadeOut(sound: Samples, seconds: number): Samples {
   return sound;
 }
 
-/** Noise, narrowed around one frequency. */
-export function breath(seconds: number, seed: number, frequency: number, q: number, volume: Curve): Samples {
+/** Pushed against a ceiling: fuller, and never above 1. */
+export function drive(sound: Samples, much: number): Samples {
+  normalize(sound);
+  for (let i = 0; i < sound.length; i++) sound[i] = tanh(much * sound[i]) / tanh(much);
+  return sound;
+}
+
+/** A value that stays the same, or the one of the moment. */
+const at = (value: number | Curve, t: number) => (typeof value === 'function' ? value(t) : value);
+
+/** A pure note, whose frequency may move. */
+export function tone(seconds: number, frequency: number | Curve): Samples {
+  const sound = silence(seconds);
+  let phase = 0;
+  for (let i = 0; i < sound.length; i++) {
+    sound[i] = sin(phase);
+    phase += (2 * PI * at(frequency, i / RATE)) / RATE;
+  }
+  return sound;
+}
+
+export function noise(seconds: number, seed: number): Samples {
   const sound = silence(seconds);
   const next = chance(seed);
   for (let i = 0; i < sound.length; i++) sound[i] = 2 * next() - 1;
+  return sound;
+}
 
-  const g = tan((PI * frequency) / RATE);
+type Part = 'low' | 'band' | 'high';
+
+/** Keeps what is below a frequency, around it or above it. That frequency may move. */
+export function filter(sound: Samples, keep: Part, frequency: number | Curve, q = 0.707): Samples {
   const k = 1 / q;
-  const d = 1 / (1 + g * (g + k));
-  let a = 0;
-  let b = 0;
+  let [g, d, a, b] = [0, 0, 0, 0];
   for (let i = 0; i < sound.length; i++) {
+    if (!i || (typeof frequency === 'function' && !(i % 16))) {
+      g = tan((PI * at(frequency, i / RATE)) / RATE);
+      d = 1 / (1 + g * (g + k));
+    }
     const high = (sound[i] - (g + k) * a - b) * d;
     const band = g * high + a;
     const low = g * band + b;
     a = g * high + band;
     b = g * band + low;
-    sound[i] = band * k;
+    sound[i] = keep === 'low' ? low : keep === 'high' ? high : band * k;
   }
-  return normalize(shape(sound, volume));
+  return sound;
 }
+
+/** A breath of noise, around one frequency unless told otherwise. */
+export const breath = (
+  seconds: number,
+  seed: number,
+  frequency: number | Curve,
+  q: number,
+  volume: Curve,
+  keep: Part = 'band',
+): Samples => normalize(shape(filter(noise(seconds, seed), keep, frequency, q), volume));
 
 /** Something struck once. The harder the contact, in hertz, the brighter it is. */
 export function strike(seconds: number, modes: readonly Mode[], hardness: number): Samples {
@@ -108,6 +168,32 @@ export function strike(seconds: number, modes: readonly Mode[], hardness: number
   }
   return sound;
 }
+
+/** A small clear bell. */
+export const chime = (frequency: number, ring: number): Samples =>
+  normalize(
+    strike(
+      ring * 1.1,
+      [
+        [frequency, 1, ring],
+        [2 * frequency, 0.3, ring * 0.6],
+        [3 * frequency, 0.14, ring * 0.4],
+        [4.17 * frequency, 0.08, ring * 0.2],
+      ],
+      4200,
+    ),
+  );
+
+/** The click of a small mechanism: the larger `pitch`, the smaller it is. */
+export const click = (pitch: number, seed: number): Samples => {
+  const parts: readonly Mode[] = [
+    [740 * pitch, 0.6, 0.04],
+    [1480 * pitch, 1, 0.03],
+    [2650 * pitch, 0.8, 0.022],
+    [4200 * pitch, 0.4, 0.015],
+  ];
+  return add(normalize(strike(0.08, parts, 2e4)), breath(0.006, seed, 1500, 0.7, decay(0.0003, 0.005), 'high'), 0, 0.5);
+};
 
 /** Reads a sound again, faster or slower: its pitch goes up or down. */
 export function replay(sound: Samples, speed: Curve): Samples {

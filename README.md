@@ -6,7 +6,7 @@ Bilingual (FR default, EN), built with Astro + Tailwind, deployed to GitHub Page
 The home page comes in five worlds, with a bar to go from one to the other: an airport
 scanner (the one served at `/`), an acoustic guitar, Japan, sport and a video game. They
 all show the same tools, the same articles and the same facts, each with its own gestures.
-Every gesture is CSS only. The guitar can also be heard: see [Sound](#sound).
+Every gesture is CSS only, and can also be heard: see [Sound](#sound).
 
 ## Stack
 
@@ -57,11 +57,11 @@ Translations are keyed in `src/i18n/{fr,en}.json` and read through
 
 ## Sound
 
-The guitar page has a sound button: off on a first visit, then remembered from page to page
+Each home page has a sound button: off on a first visit, then remembered from page to page
 (`localStorage`, no cookie). Each gesture plays one short sound, computed on the visitor's machine:
 no audio file, no request. Without JavaScript there is no button, and the page is whole.
 
-- `src/worlds/guitar/sound.ts` — the sounds of a world, and which gesture plays which.
+- `src/worlds/<world>/sound.ts` — the sounds of a world, and which gesture plays which.
 - `src/worlds/sound/` — what computes a sound, the player, the button.
 - `src/plugins/vite-script-text.mjs` — turns `import code from './sound.ts?text'` into one script to
   write in the page. It refuses any package: nothing from `node_modules` reaches a visitor.

@@ -22,7 +22,7 @@ const { lang, code } = Astro.props;
       <path class="waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.7 7.7 0 0 1 0 10.8"></path>
       <path class="none" d="m15.4 9.6 4.8 4.8m0-4.8-4.8 4.8"></path>
     </svg>
-    {useTranslations(lang).worlds.sound}
+    <span>{useTranslations(lang).worlds.sound}</span>
   </button>
 </template>
 {/* A module, for it to wait until the page is read. An ordinary script would stop the

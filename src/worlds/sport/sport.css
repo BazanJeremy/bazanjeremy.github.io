@@ -2,10 +2,10 @@
 /* Home page, "sport" world: a front lever, eight strikes, a ridge, a hiking   */
 /* map and a bar to reach.                                                    */
 /*                                                                            */
-/* Plain CSS, compiled by Vite: there is no Tailwind in this folder. The page  */
-/* has no script. A gesture is a checkbox or a radio button: the label is      */
-/* `:active` while it is held, and the input `:checked` afterwards. An end     */
-/* state is never held by an animation alone.                                  */
+/* Plain CSS, compiled by Vite: there is no Tailwind in this folder. Only the */
+/* sounds need a script. A gesture is a checkbox or a radio button: the label */
+/* is `:active` while it is held, and the input `:checked` afterwards. An end */
+/* state is never held by an animation alone.                                 */
 /*                                                                            */
 /* The body is only the trace of its movement: `figures.ts` draws each         */
 /* instant, and this file lights them one after the other.                     */
@@ -216,6 +216,22 @@ main svg {
 .foot a:hover,
 .foot [aria-current] {
   color: var(--sun);
+}
+/* On a phone, the sound button hangs from the bar, on the side that the words leave free.
+   Its plain back hides the drawing behind it. */
+@media (max-width: 600px) {
+  .menu .sound {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 5px);
+    left: 0;
+    background: var(--night);
+  }
+}
+@media (min-width: 601px) {
+  .menu .sound ~ [role="group"] {
+    margin-left: 0;
+  }
 }
 
 /* -------------------------------------------------------------------------- */

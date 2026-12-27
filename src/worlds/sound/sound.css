@@ -1,6 +1,7 @@
 /* -------------------------------------------------------------------------- */
-/* The sound button, beside the two languages. Only a world that has sounds    */
-/* imports it. `--frame` is the colour that each world gives to its switch.    */
+/* The sound button, in the menu, beside the two languages. A phone has no room */
+/* left on that line: each world says in its own sheet where the button goes.   */
+/* `--frame` is the colour that each world gives to its switch.                 */
 /* -------------------------------------------------------------------------- */
 .sound {
   display: inline-flex;
@@ -40,21 +41,10 @@
   display: none;
 }
 
-/* A phone has no room left on that line, least of all in English: it hangs right below
-   the two languages. Its dark back fades out before the letters of the drawing. */
-@media (max-width: 600px) {
-  .sound {
-    position: absolute;
-    top: calc(100% - 4px);
-    right: 10px;
-    background: linear-gradient(#140705d9 34px, #14070500);
-  }
-}
-
 /* High contrast takes the colour away: the drawing alone tells the state, and needs a
    plain back. */
 @media (forced-colors: active) {
-  .sound {
+  .menu .sound {
     background: ButtonFace;
   }
 }

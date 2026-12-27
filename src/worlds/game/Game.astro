@@ -2,11 +2,13 @@
 /** Home page, "video game" world: a campfire, a boss, a grimoire and a map. */
 import './game.css';
 import type { Locale } from '../../i18n/utils';
+import Sound from '../sound/Sound.astro';
 import World from '../World.astro';
 import Contact from './Contact.astro';
 import Journey from './Journey.astro';
 import Opening from './Opening.astro';
 import Posts from './Posts.astro';
+import sounds from './sound.ts?text';
 import Tools from './Tools.astro';
 
 interface Props {
@@ -18,6 +20,7 @@ const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
 ---
 
 <World lang={lang} world="game" fonts={fonts}>
+  <Sound slot="sound" lang={lang} code={sounds} />
   <Opening lang={lang} />
   <Tools lang={lang} />
   <Posts lang={lang} />

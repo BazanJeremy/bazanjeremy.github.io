@@ -12,12 +12,11 @@
  * écrit avant le sien.
  */
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { homes } from '../fixtures/home.ts';
 import { dict } from '../fixtures/i18n.ts';
-import type { Locale } from '../fixtures/pages.ts';
+import { pages, type Locale } from '../fixtures/pages.ts';
 import { homesWithSound, type Sound, type SoundHome } from '../fixtures/sound.ts';
 import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
-import { listen, names, needAudioClock, needSpeakers, soon, type State } from '../helpers/heard.ts';
+import { letPlay, listen, names, needAudioClock, needSpeakers, soon, type State } from '../helpers/heard.ts';
 
 const buttonOf = (page: Page, lang: Locale) =>
   page.getByRole('button', { name: dict[lang].worlds.sound, exact: true });
@@ -26,24 +25,39 @@ const buttonOf = (page: Page, lang: Locale) =>
  * La page, l'oreille posée et l'horloge arrêtée. Cette horloge date aussi les gestes : sur une
  * machine lente, un clic durerait assez pour passer pour un appui tenu. La musique, elle, avance.
  */
-const openHome = async (page: Page, home: SoundHome) => {
-  const heard = await listen(page, home);
+const openHome = async (page: Page, home: SoundHome, ...others: readonly SoundHome[]) => {
+  const heard = await listen(page, home, ...others);
   await page.clock.install();
   await gotoStyled(page, home.path);
   await page.clock.pauseAt(Date.now() + 60_000);
   return heard;
 };
 
-/** Un geste qui sonne à coup sûr : une case déjà cochée se décoche d'abord, en silence. */
-const ring = async (page: Page, { seen, box, again }: Sound) => {
-  if (!again && (await page.locator(box).first().isChecked())) await page.locator(seen).first().click();
+/**
+ * Un geste qui sonne à coup sûr : une case déjà cochée se décoche d'abord, en silence. Un
+ * bouton radio sonne du premier coup, même déjà choisi.
+ */
+const ring = async (page: Page, { seen, box, redo }: Sound) => {
+  const one = page.locator(box).first();
+  const undoes = redo !== 'sonne' && (await one.getAttribute('type')) === 'checkbox';
+  if (undoes && (await one.isChecked())) await page.locator(seen).first().click();
   await page.locator(seen).first().click();
+};
+
+/** Deux gestes qu'on peut refaire à la souris autant de fois qu'on veut. */
+const twoOf = ({ sounds }: SoundHome) => sounds.filter(({ redo }) => !redo || redo === 'sonne');
+
+/** Au clavier, une flèche choisit une autre case du groupe : elle a son propre son, ou celui de toutes. */
+const nameAfterArrow = async (page: Page, sounds: readonly Sound[], name: string) => {
+  const boxes = sounds.map(({ box }) => box);
+  const i = await page.locator(':focus').evaluate((box, all) => all.findIndex((one) => box.matches(one)), boxes);
+  return sounds[i]?.name ?? name;
 };
 
 test.describe('Le son', () => {
   for (const home of homesWithSound) {
     const { path, altPath, lang, sounds } = home;
-    const [first, second] = sounds;
+    const [first, second] = twoOf(home);
 
     test(`${path} — à la première visite, tout est muet et rien n'est calculé`, async ({ page }) => {
       let workers = 0;
@@ -53,6 +67,9 @@ test.describe('Le son', () => {
       await expect(button).toHaveAttribute('aria-pressed', 'false');
       for (const { seen } of sounds) await page.locator(seen).first().click();
       expect(workers, 'des sons se calculent sans avoir été demandés').toBe(0);
+      const boxes = sounds.map(({ box }) => box).join();
+      const silent = page.locator(`input[id^="tool-"]:not(:is(${boxes}))`);
+      await expect(silent, 'un outil de la page n\'a pas de son').toHaveCount(0);
 
       await button.click();
       await expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -82,20 +99,25 @@ test.describe('Le son', () => {
           for (const { name, seen, box } of sounds) {
             // Une famille de cases, comme les huit outils : la première et la dernière.
             for (const n of new Set([0, (await page.locator(box).count()) - 1])) {
-              await act(page.locator(seen).nth(n), page.locator(box).nth(n));
+              const one = page.locator(box).nth(n);
+              // Déjà choisi à l'ouverture, un bouton radio ne répond pas à la barre d'espace.
+              if (input === 'clavier' && (await one.and(page.locator('[type="radio"]:checked')).count())) continue;
+              await act(page.locator(seen).nth(n), one);
               expected.push(name);
               await isHeard('joue', name);
             }
           }
           // À rebours : la corde de sol ne s'atteint qu'une fois accordée.
-          for (const { name, seen, box, again } of [...sounds].reverse()) {
+          for (const { name, seen, box, redo } of [...sounds].reverse()) {
+            if (redo === 'non' || (redo === 'clavier' && input !== 'clavier')) continue;
             const one = page.locator(box).first();
             const radio = (await one.getAttribute('type')) === 'radio';
             // Un bouton radio ne se défait pas ; au clavier, une flèche en choisit un autre.
             if (radio && input !== 'clavier') continue;
             await (radio ? one.press('ArrowDown') : act(page.locator(seen).first(), one));
-            if (radio || again) expected.push(name);
-            await isHeard(radio || again ? 'joue' : 'coupé', `${name}, refait`);
+            const rings = radio || redo === 'sonne';
+            if (rings) expected.push(radio ? await nameAfterArrow(page, sounds, name) : name);
+            await isHeard(rings ? 'joue' : 'coupé', `${name}, refait`);
           }
         });
       });
@@ -123,16 +145,36 @@ test.describe('Le son', () => {
         await soon(() => heard).toEqual(cut);
         for (const sound of [first, second]) await ring(page, sound);
         await buttonOf(page, lang).click();
+        await letPlay(page);
         await ring(page, first);
         await soon(() => heard, 'un geste a sonné, bouton coupé').toEqual([...cut, [first.name, 'fini']]);
       });
     }
+
+    test(`${path} — ce qui bouge pendant qu'on tient sonne dès l'appui, et une seule fois`, async ({ page }) => {
+      await needSpeakers(page);
+      const heard = await openHome(page, home);
+      await buttonOf(page, lang).click();
+      const expected: string[] = [];
+      for (const { name, seen, box } of sounds.filter(({ press }) => press)) {
+        await page.locator(seen).first().hover();
+        await page.mouse.down();
+        expected.push(name);
+        await soon(() => names(heard), `${name}, pas encore lâché`).toEqual(expected);
+        await expect(page.locator(box)).not.toBeChecked();
+        await page.mouse.up();
+        await expect(page.locator(box)).toBeChecked();
+      }
+      await ring(page, second);
+      await soon(() => names(heard)).toEqual([...expected, second.name]);
+    });
 
     const song = sounds.find(({ box }) => box === '#play');
     for (const input of song ? ['souris', 'clavier'] : []) {
       test(`${path} — tenu, le morceau s'arrête au lâcher ; d'un clic, il va à sa fin (${input})`, async ({ page }) => {
         await needSpeakers(page);
         const heard = await openHome(page, home);
+        await letPlay(page);
         await buttonOf(page, lang).click();
         const { name, seen, box } = song!;
         const mouse = input === 'souris';
@@ -169,32 +211,38 @@ test.describe('Le son', () => {
       await buttonOf(page, lang).click();
       // Un doigt qui fait défiler la page part souvent de ce qui sonne. Seul Chromium sait l'imiter.
       if (browserName === 'chromium') {
-        const { x, y, width, height } = (await page.locator(first.seen).boundingBox())!;
+        const start = page.locator(sounds[0].seen);
+        await start.scrollIntoViewIfNeeded();
+        const before = await page.evaluate(() => scrollY);
+        const { x, y, width, height } = (await start.boundingBox())!;
         const at = { x: x + width / 2, y: y + height / 2 };
         const finger = await page.context().newCDPSession(page);
         await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
         await finger.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 100 }] });
         await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        await soon(() => page.evaluate(() => scrollY), 'le doigt ne fait pas défiler la page').toBeGreaterThan(0);
+        await soon(() => page.evaluate(() => scrollY), 'le doigt ne fait pas défiler la page').toBeGreaterThan(before);
       }
       // `force` : la corde de sol passe sous une autre étiquette tant qu'elle est désaccordée.
       const labels = await page.locator(sounds.map(({ seen }) => seen).join()).all();
-      for (const label of labels) await label.hover({ force: true });
+      for (const label of labels) if (await label.isVisible()) await label.hover({ force: true });
       await ring(page, first);
       await soon(() => names(heard)).toEqual([first.name]);
     });
 
     test(`${path} — allumé ou coupé, le son le reste d'une page à l'autre`, async ({ page }) => {
-      test.slow(); // cinq pages, et les sons se recalculent à chacune
-      const heard = await openHome(page, home);
+      test.slow(); // six pages, et les sons se recalculent à chacune
+      // L'univers suivant, pour que chacun soit celui où l'on arrive une fois.
+      const near = homesWithSound.filter((h) => h.lang === lang);
+      const next = near[(near.indexOf(home) + 1) % near.length];
+      const heard = await openHome(page, home, next);
       await buttonOf(page, lang).click();
       const expected: string[] = [];
       /** Le bouton est allumé, et il dit vrai : un geste sonne. */
-      const isOn = async (where: string, there = lang) => {
+      const isOn = async (where: string, there = lang, gesture = first) => {
         await waitForStyle(page);
         await expect(buttonOf(page, there), where).toHaveAttribute('aria-pressed', 'true');
-        await ring(page, first);
-        expected.push(first.name);
+        await ring(page, gesture);
+        expected.push(gesture.name);
         await soon(() => names(heard), where).toEqual(expected);
       };
 
@@ -206,13 +254,14 @@ test.describe('Le son', () => {
       await isOn('au retour');
       await page.reload();
       await isOn('page rechargée');
-      const mute = homes.find((h) => h.lang === lang && !homesWithSound.some((s) => s.path === h.path));
-      if (mute) {
-        await gotoStyled(page, mute.path);
-        await expect(buttonOf(page, lang), 'un bouton dans un univers sans son').toHaveCount(0);
-        await gotoStyled(page, path);
-        await isOn('après un univers sans son');
-      }
+      await page.locator(`a[href="${next.path}"]`).first().click();
+      await page.waitForURL(({ pathname }) => pathname === next.path);
+      await isOn('dans un autre univers', lang, twoOf(next)[0]);
+      const mute = pages.find((p) => p.lang === lang && !homesWithSound.some((s) => s.path === p.path))!;
+      await gotoStyled(page, mute.path);
+      await expect(buttonOf(page, lang), 'un bouton dans une page sans son').toHaveCount(0);
+      await gotoStyled(page, path);
+      await isOn('après une page sans son');
 
       await buttonOf(page, lang).click();
       await page.reload();
@@ -243,8 +292,11 @@ test.describe('Le son', () => {
         await gotoStyled(page, path);
         await expect(buttonOf(page, lang)).toHaveCount(0);
         for (const { name, seen, box } of sounds) {
+          const one = page.locator(box).first();
+          const isBox = (await one.getAttribute('type')) !== 'reset';
           await page.locator(seen).first().click();
-          await expect(page.locator(box).first(), name).toBeChecked();
+          // « Refermer le sac » n'est pas une case : le résultat du scanner s'en va, et lui avec.
+          await (isBox ? expect(one, name).toBeChecked() : expect(one, name).toBeHidden());
         }
       });
     });

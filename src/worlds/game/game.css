@@ -211,8 +211,20 @@ main > * {
   display: block;
   padding: 0 6px;
 }
-.menu a:is(:hover, [aria-current]) {
+.menu a:is(:hover, [aria-current]),
+.menu .sound[aria-pressed="true"] {
   color: var(--flame);
+}
+.menu .sound {
+  margin: 0;
+}
+/* The menu takes the whole line: the sound button goes on the next one. */
+@media (max-width: 799px) {
+  .menu .sound {
+    position: absolute;
+    top: 100%;
+    right: 10px;
+  }
 }
 
 /* -------------------------------------------------------------------------- */

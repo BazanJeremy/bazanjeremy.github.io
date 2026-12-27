@@ -194,7 +194,12 @@ export default defineConfig({
       name: 'gate-firefox',
       testDir: './tests/gate',
       testIgnore: '**/mobile-375.spec.ts',
-      use: { ...devices['Desktop Firefox'], reducedMotion: 'reduce' },
+      use: {
+        ...devices['Desktop Firefox'],
+        reducedMotion: 'reduce',
+        // Playwright rend Chromium muet, pas Firefox : la pièce entendrait les bruitages.
+        launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } },
+      },
     },
     {
       name: 'gate-webkit',

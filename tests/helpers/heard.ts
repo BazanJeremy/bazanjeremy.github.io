@@ -34,9 +34,19 @@ async function tracksOf({ world, sounds }: SoundHome): Promise<Track[]> {
   });
 }
 
-/** Dans la page. Chaque son a son numéro : deux sons à la fois restent deux. */
+interface Ear {
+  tell(id: number, state: State, samples?: Int16Array): void;
+  /** La vitesse des sons. Zéro, au départ : ils partent, puis restent figés. */
+  speed?: number;
+}
+
+/**
+ * Dans la page. Chaque son a son numéro : deux sons à la fois restent deux. Dès qu'il joue, un
+ * son est figé : sur une machine lente, il finirait avant qu'un geste ait pu le couper.
+ */
 const ear = () => {
-  const { tell } = window as unknown as { tell(id: number, state: State, samples?: Int16Array): void };
+  const page = window as unknown as Ear;
+  const { tell } = page;
 
   window.Audio = new Proxy(Audio, {
     construct(Real) {
@@ -44,9 +54,13 @@ const ear = () => {
       let id = 0;
       player.addEventListener('play', () => {
         const file = Uint8Array.from(atob(player.src.split(',')[1]), (c) => c.charCodeAt(0));
+        player.playbackRate = 1;
         tell((id = Math.random()), 'demandé', new Int16Array(file.buffer, 44));
       });
-      player.addEventListener('playing', () => tell(id, 'joue'));
+      player.addEventListener('playing', () => {
+        player.playbackRate = page.speed ?? 0;
+        tell(id, 'joue');
+      });
       player.addEventListener('pause', () => player.ended || tell(id, 'coupé'));
       player.addEventListener('ended', () => tell(id, 'fini'));
       // Une nouvelle piste chasse l'ancienne, sans que le lecteur annonce de pause.
@@ -56,24 +70,28 @@ const ear = () => {
   });
 
   if (!window.AudioBufferSourceNode) return;
-  const { start } = AudioBufferSourceNode.prototype;
+  const { start, stop } = AudioBufferSourceNode.prototype;
+  const cut = new WeakSet<AudioScheduledSourceNode>();
+  AudioBufferSourceNode.prototype.stop = function (...at) {
+    cut.add(this);
+    return stop.apply(this, at);
+  };
   AudioBufferSourceNode.prototype.start = function (...at) {
-    const { context } = this;
     const buffer = this.buffer!;
     const id = Math.random();
-    const from = context.currentTime;
     // Le même silence autour que dans une piste : 0,04 s avant, 0,12 s après.
     const samples = new Int16Array(1920 + buffer.length + 5760);
     buffer.getChannelData(0).forEach((v, i) => (samples[1920 + i] = Math.round(32767 * v)));
+    this.playbackRate.value = page.speed ?? 0;
     tell(id, 'joue', samples);
-    this.addEventListener('ended', () => tell(id, context.currentTime < from + buffer.duration ? 'coupé' : 'fini'));
+    this.addEventListener('ended', () => tell(id, cut.has(this) ? 'coupé' : 'fini'));
     return start.apply(this, at);
   };
 };
 
 /** À poser avant d'ouvrir la page. La liste se remplit au fil des sons, d'une page à l'autre. */
-export async function listen(page: Page, home: SoundHome): Promise<Heard[]> {
-  const tracks = await (known[home.world] ??= tracksOf(home));
+export async function listen(page: Page, ...homes: readonly SoundHome[]): Promise<Heard[]> {
+  const tracks = (await Promise.all(homes.map((home) => (known[home.world] ??= tracksOf(home))))).flat();
   // Deux pas sur 32767 : un autre moteur peut arrondir autrement.
   const nameOf = (heard: Int16Array) =>
     tracks.find(
@@ -95,6 +113,9 @@ export async function listen(page: Page, home: SoundHome): Promise<Heard[]> {
   await page.addInitScript(ear);
   return heard;
 }
+
+/** Les sons à venir ne sont plus figés : ils vont à leur fin, si rien ne les coupe. */
+export const letPlay = (page: Page) => page.evaluate(() => void ((window as unknown as Ear).speed = 1));
 
 export const names = (heard: readonly Heard[]) => heard.map(([name]) => name);
 

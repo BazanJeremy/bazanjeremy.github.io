@@ -2,10 +2,11 @@
 /* Home page, "japan" world: an indigo cloth, eight panels, an alley at night, */
 /* a station and a shop curtain.                                              */
 /*                                                                            */
-/* Plain CSS, compiled by Vite: there is no Tailwind in this folder. The page  */
-/* has no script. A gesture is a checkbox or a radio button: the label is      */
-/* `:active` while it is held, and the input `:checked` afterwards. Nothing    */
-/* moves by itself, and an end state is never held by an animation alone.      */
+/* Plain CSS, compiled by Vite: there is no Tailwind in this folder. Only the */
+/* sounds need a script. A gesture is a checkbox or a radio button: the label */
+/* is `:active` while it is held, and the input `:checked` afterwards.        */
+/* Nothing moves by itself, and an end state is never held by an animation    */
+/* alone.                                                                     */
 /* -------------------------------------------------------------------------- */
 @import "../base.css";
 @import "../switch.css";
@@ -223,8 +224,28 @@ label:active > .button {
   text-underline-offset: 6px;
 }
 .menu [aria-current],
+.menu .sound[aria-pressed="true"],
 .foot [aria-current] {
   color: var(--light);
+}
+.menu .sound {
+  margin: 0;
+}
+/* On a phone, the sound button is a dark tag that hangs over the bamboo. The tag stops
+   above the Japanese name; the place where a finger can press goes a little lower. */
+@media (max-width: 759px) {
+  .menu .sound {
+    position: absolute;
+    top: 50px;
+    right: 10px;
+    min-height: 38px;
+    background: var(--night);
+  }
+  .menu .sound::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -6px;
+  }
 }
 
 /* -------------------------------------------------------------------------- */

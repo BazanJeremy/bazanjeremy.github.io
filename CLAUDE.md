@@ -42,7 +42,7 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 - **Un script sur les accueils, et là seulement, pour le son (T74, accord de Jérémy du 26.12 :
   « D'accord, lance »)** : « sons calculés, le bouton reste allumé, seulement les clics ». Coupé à la
   première visite, choix gardé sans cookie. La veille n'a aucun script ; sans script, un accueil est
-  entier, sans le bouton. La guitare seule pour l'instant. [Détail](docs/pieges.md#son-des-univers)
+  entier, sans le bouton. Les cinq univers en ont. [Détail](docs/pieges.md#son-des-univers)
 - **Palette « Ardoise »**, pages de veille (tokens dans `@theme`, `src/styles/global.css`) :
   `bg #0d1117` · `surface #161b22` · `line #232a2f` · `fg #e6edf3` · `muted #8b949e` ·
   accent émeraude `#4cbf88` · `accent-strong #3ba873` · `on-accent #08130d`.
@@ -78,8 +78,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 26.12 (T74)** : 2095 tests dans 9 projets ;
-**ensemble bloquant : 855 sur 855**, celui que la CI applique. Les sautés sont voulus
+**Suite de tests, mesurée le 26.12 (T76)** : 2405 tests dans 9 projets ;
+**ensemble bloquant : 985 sur 985**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
@@ -143,7 +143,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 ## Vérification (obligatoire avant de livrer une PR)
 
 - `npm run build` (doit passer).
-- `npm run test:gate` : l'ensemble bloquant (7 min ici, une dizaine en ligne). `npm run test:e2e` :
+- `npm run test:gate` : l'ensemble bloquant (8 min ici, une quinzaine en ligne). `npm run test:e2e` :
   les 9 projets, production et sites tiers compris. Un seul projet :
   `npx playwright test --project=gate-desktop`. Puis `npm run test:report` pour le rapport.
   [Ce qu'elle couvre](docs/etat-qa.md#lancer-la-suite-et-ce-quelle-couvre)
@@ -151,8 +151,8 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
   Attendus, taille en octets : `BaseLayout.j7lQl9MQ.css` (14 830) pour la veille ;
-  `Home.BCiGgXPn.css` (38 583), `Guitar._QRMq6S-.css` (41 807), `Japan.RMenLZEj.css` (49 738),
-  `Sport.Eb_fvH28.css` (42 122) et `Game.COCsflY-.css` (50 976) pour l'accueil. **C'est le seul
+  `Home.CZD7WKAg.css` (38 842), `Guitar.DS2h8o86.css` (41 202), `Japan.B9buCpAQ.css` (49 969),
+  `Sport.-avBKiya.css` (42 301) et `Game.DrRTpWAg.css` (51 104) pour l'accueil. **C'est le seul
   endroit où ils sont tenus à jour.** Un nom qui bouge n'est pas forcément une régression : comparer
   les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la taille seule.
   [Historique](docs/dependances.md#nom-des-feuilles-de-style)
