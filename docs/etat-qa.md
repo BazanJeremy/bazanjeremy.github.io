@@ -35,9 +35,12 @@ sur 50 essais de « le son le reste d'une page à l'autre », un refus à chaque
 rend ses 2,5 s au site : 80 sur 80, dont 2 refus. Ailleurs, un son qui passe par Web Audio fait échouer le test. **Un vrai défaut du site était dessous** : sans réponse, le secours partait deux fois
 (`docs/pieges.md`, « Son des univers »). Le raté de T74, même page et même étape (1 sur 54 essais, puis 0 sur 104 allers-retours en boucle), est
 vraisemblablement un refus, pas démontré : trace perdue. Chaque lancement vide `test-results/` : donner à chacun son dossier
-(`PW_OUTPUT_DIR`). Pourquoi Firefox fait cela : **inconnu**. Vu une fois aussi : une page figée au premier geste, trois secondes avant que
-le secours ne parte, et que Firefox n'a pas su refermer. Cause inconnue ; pas revu avec quatre Firefox au lieu de huit
-(`--workers=4`), et la suite du son y prend les mêmes 2 min.
+(`PW_OUTPUT_DIR`). Pourquoi Firefox fait cela : **inconnu**.
+⚠️ **Sur ce PC, lancer Firefox avec `--workers=4`.** Huit Firefox neufs à la fois figent l'accueil après le premier geste : 22 pages sur 106
+sans réponse pendant 3 à 19 s (mesuré le 27.12 sur `/`), autant sans le son et sans la trace, et 0 sur 26 sur une page de texte. Un test
+du son en est vraisemblablement tombé ; sa page, elle, n'est pas revenue en 90 s. Avec un seul Firefox, comme chez un visiteur : 0 sur 18,
+réponse en 18 ms. À quatre, 228 tests du son sans raté, et aussi vite. À huit, le lecteur reste aussi sans réponse plus de 3 s à 7 premiers
+gestes sur 42, contre 0 sur 22 avec un seul navigateur, où le son arrive en 0,1 s. Ce qui bloque Firefox : inconnu.
 Avant, en T73 : 2013 tests, 1992 passés, 21 sautés, 0 échec, 0 instable, lancés en
 lots contre un serveur statique et la production, **un navigateur à la fois**. Juste avant, WebKit et Firefox
 ensemble avaient fait dépasser leurs 90 s à deux tests de WebKit (« Sans mouvement », les deux pages du
