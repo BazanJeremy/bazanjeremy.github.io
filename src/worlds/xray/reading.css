@@ -271,6 +271,8 @@
 /* A list ------------------------------------------------------------------ */
 .hall { background: repeating-linear-gradient(90deg, #1c2233 0 70px, #0f1320 70px 73px); }
 .banner { --beam: 47%; height: clamp(170px, min(23.5vw, 37vh), 520px); font: 400 min(13.2vw, 27vh)/0.94 var(--display); letter-spacing: -0.02em; white-space: nowrap; }
+/* The English title is longer: it has to fit on the same line. */
+:lang(en) .banner { font-size: min(11.1vw, 27vh); }
 .banner:hover { --pull: 100%; }
 .banner .ray { width: 60px; background: linear-gradient(90deg, #e5106e59, #e5106e00); }
 .cloth, .glass { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; isolation: isolate; }
@@ -435,6 +437,7 @@
   .around a { padding: 34px 14px 36px 16px; }
   .around .label { padding: 46px 18px 22px; }
   .banner { --beam: 45%; height: 58vw; font-size: 25vw; white-space: normal; }
+  :lang(en) .banner { font-size: 22.3vw; }
   .board { padding: 12px var(--side) 16px 12px; }
   .board p { font-size: 13.5px; }
   .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

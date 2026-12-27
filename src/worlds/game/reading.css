@@ -253,7 +253,7 @@
 .brazier { position: absolute; top: calc(-29 * var(--px)); left: calc(50% - 174 * var(--px)); width: calc(60 * var(--px)); height: calc(76 * var(--px)); background: var(--i-flames) 0 0 / 400% 100%; --to: calc(-240 * var(--px)); }
 .brazier + .brazier { left: calc(50% + 114 * var(--px)); }
 .tome::before { content: attr(data-title); }
-.tome { --k: var(--px); position: relative; grid-column: 1 / -1; margin-bottom: calc(14 * var(--px)); font: 400 clamp(84px, 16.7vw, 60 * var(--px))/0.92 var(--gothic); text-align: center; white-space: nowrap; text-shadow: var(--k) 0 var(--night), calc(-1 * var(--k)) 0 var(--night), 0 calc(-1 * var(--k)) var(--night), 0 var(--k) var(--blood), 0 calc(2 * var(--k)) var(--blood), var(--k) calc(3 * var(--k)) var(--night), calc(-1 * var(--k)) calc(3 * var(--k)) var(--night), 0 calc(3 * var(--k)) var(--night); }
+.tome { --k: var(--px); position: relative; grid-column: 1 / -1; justify-self: center; margin-bottom: calc(14 * var(--px)); font: 400 clamp(84px, 16.7vw, 60 * var(--px))/0.92 var(--gothic); text-align: center; white-space: nowrap; text-shadow: var(--k) 0 var(--night), calc(-1 * var(--k)) 0 var(--night), 0 calc(-1 * var(--k)) var(--night), 0 var(--k) var(--blood), 0 calc(2 * var(--k)) var(--blood), var(--k) calc(3 * var(--k)) var(--night), calc(-1 * var(--k)) calc(3 * var(--k)) var(--night), 0 calc(3 * var(--k)) var(--night); }
 .catalog h1 { font: 400 60px/54px var(--console); }
 .intro { position: relative; display: grid; align-content: center; gap: 8px; }
 .intro p { text-wrap: pretty; }
@@ -352,6 +352,8 @@
   .around a { grid-template-columns: 1fr; gap: 8px; }
   .around img { grid-row: auto; }
   .catalog-head { --title: min(22vw, 96px); grid-template-columns: 1fr; gap: 26px; padding: 34px 18px 30px; background-position-x: 50%; overflow-x: clip; }
+  /* The English title is longer: it has to fit on the same line. */
+  :lang(en) .catalog-head { --title: min(19.6vw, 96px); }
   /* The two flames rise behind the window, on each side of the title. */
   .brazier { top: calc(0.92 * var(--title) - 56px); left: -20px; }
   .brazier + .brazier { left: auto; right: -20px; }

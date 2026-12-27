@@ -11,6 +11,10 @@
  * Ce décor passe aussi près des liens. Mesuré le 27.12 : dans l'univers guitare, « Plus
  * récents » était sous le manche. Le lien existait, menait au bon endroit, et personne ne
  * pouvait cliquer dessus.
+ *
+ * Et le grand titre d'une liste est réglé pour remplir la ligne : le même réglage coupe un
+ * titre plus long. Vu le 27.12, en anglais, aux Rayons X à toutes les tailles et au jeu sur un
+ * téléphone, alors que tout était vert : ces deux-là sont écrits par la feuille de style.
  */
 import { test, expect, type Locator } from '@playwright/test';
 import { dict, spoken } from '../fixtures/i18n.ts';
@@ -64,6 +68,34 @@ test.describe('Lire le blog', () => {
       expect(parts.length, 'cet article n\'a pas de partie : le test ne mesure rien').toBeGreaterThan(1);
       expect(parts).toEqual(parts.map(() => ['counter(part)', 'part 1', true]));
     });
+
+    for (const list of ['/blog/', '/en/blog/'].map((path) => inWorld(world, path))) {
+      test(`${list} — le grand titre tient en entier dans l'écran`, async ({ page }) => {
+        await gotoStyled(page, list);
+        // Un titre dessiné est un `::before`, que rien ne mesure : l'écrire à sa place, il a
+        // la même police.
+        await page.addStyleTag({ content: '[data-title]::before, [data-title]::after { content: none !important }' });
+        for (const [width, height] of [[320, 640], [375, 667], [844, 390], [1280, 800], [1920, 1080]] as const) {
+          await page.setViewportSize({ width, height });
+          const lines = await page.locator('main h1, main [data-title]').evaluateAll((els) =>
+            (els as HTMLElement[]).flatMap((el) => {
+              if (el.dataset.title && !el.textContent) el.append(el.dataset.title);
+              return [...el.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue?.trim()).map((node) => {
+                const text = document.createRange();
+                text.selectNode(node);
+                const { left, right } = text.getBoundingClientRect();
+                return { left, right };
+              });
+            }),
+          );
+          expect(lines.length, 'aucun titre mesuré').toBeGreaterThan(0);
+          for (const { left, right } of lines) {
+            expect(left, `à ${width} px, coupé à gauche`).toBeGreaterThanOrEqual(0);
+            expect(right, `à ${width} px, coupé à droite`).toBeLessThanOrEqual(width);
+          }
+        }
+      });
+    }
 
     // Un clic échoue si autre chose est posé sur le lien.
     for (const width of [1280, 375]) {
