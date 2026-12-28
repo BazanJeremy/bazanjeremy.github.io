@@ -15,10 +15,13 @@
  * Et le grand titre d'une liste est réglé pour remplir la ligne : le même réglage coupe un
  * titre plus long. Vu le 27.12, en anglais, aux Rayons X à toutes les tailles et au jeu sur un
  * téléphone, alors que tout était vert : ces deux-là sont écrits par la feuille de style.
+ *
+ * Un décor peut enfin coûter trop cher à dessiner. Mesuré le 28.12 : au Japon, WebKit refaisait
+ * les murs de la ruelle en entier à chaque image, et un clic a dépassé ses 10 s sur GitHub.
  */
 import { test, expect, type Locator } from '@playwright/test';
 import { dict, spoken } from '../fixtures/i18n.ts';
-import { articlesByLang, inWorld, worldPaths, worlds, type World } from '../fixtures/pages.ts';
+import { articles, articlesByLang, inWorld, worldPaths, worlds, type World } from '../fixtures/pages.ts';
 import { gotoStyled, waitForStyle } from '../fixtures/styled-page.ts';
 
 const MARK: Readonly<Record<World, string>> = {
@@ -30,8 +33,55 @@ const MARK: Readonly<Record<World, string>> = {
 };
 const { path: longest, tag } = articlesByLang('fr').reduce((a, b) => (b.length > a.length ? b : a));
 const { blog } = dict.fr;
+/** L'article où il y a le plus à lire : la page la plus haute. */
+const tallest = inWorld('japan', articles.reduce((a, b) => (b.words > a.words ? b : a)).path);
 
 test.describe('Lire le blog', () => {
+  test(`${tallest} — les murs de la ruelle vont jusqu'au bout, sans se répéter`, async ({ page }) => {
+    // Dès que ce dessin se répète, WebKit le refait en entier à chaque image, même ce qui sort de l'écran.
+    // Chaque copie est donc une couche, et il en faut assez pour la page la plus haute.
+    await gotoStyled(page, tallest);
+    for (const [width, height] of [[320, 568], [761, 800], [1280, 800], [1920, 1080], [2560, 1440]] as const) {
+      await page.setViewportSize({ width, height });
+      const walls = await page.evaluate(async () => {
+        const found: { drawing: string; repeated: boolean; holes: string[] }[] = [];
+        for (const el of document.querySelectorAll('.article :is(.street, .street *, .opposite)')) {
+          for (const pseudo of ['', '::before', '::after']) {
+            const css = getComputedStyle(el, pseudo);
+            const images = css.backgroundImage.match(/url\("[^"]+"\)|gradient\(/g) ?? [];
+            const url = images.find((image) => /\/street[^/]*\.svg/.test(image))?.slice(5, -2);
+            if (!url || !el.getClientRects().length) continue;
+            const [, wide, tall] = (await (await fetch(url)).text()).match(/viewBox="0 0 (\d+) (\d+)"/)!.map(Number);
+            const [w, h] = [parseFloat(css.width), parseFloat(css.height)];
+            // « 100% », « -12px » ou « calc(100% - 12px) ».
+            const place = (value: string, room: number) => {
+              const [, share = 0] = value.match(/(-?[\d.]+)%/) ?? [];
+              const [, sign = '', px = 0] = value.match(/(-?) ?([\d.]+)px/) ?? [];
+              return (Number(share) / 100) * room + Number(sign + px);
+            };
+            const list = (value: string, i: number) => value.split(', ')[i % value.split(', ').length];
+            const copies = images.flatMap((image, i) => {
+              if (!image.includes(url)) return [];
+              const width = parseFloat(list(css.backgroundSize, i));
+              const [x, y] = [place(list(css.backgroundPositionX, i), w - width), parseFloat(list(css.backgroundPositionY, i))];
+              return [{ x, y, right: x + width, bottom: y + (width * tall) / wide, repeat: list(css.backgroundRepeat, i) }];
+            });
+            // Un trou commence toujours au bord du mur, ou juste après une copie.
+            const holes = [0, ...copies.map(({ bottom }) => bottom + 1)].flatMap((y) =>
+              [0, ...copies.map(({ right }) => right + 1)].flatMap((x) =>
+                x > w || y > h || copies.some((c) => c.x < x + 1 && c.right > x - 1 && c.y < y + 1 && c.bottom > y - 1) ? [] : [`${Math.round(x)}, ${Math.round(y)}`],
+              ),
+            );
+            found.push({ drawing: url.split('/').pop()!.split('.')[0], repeated: copies.some(({ repeat }) => repeat !== 'no-repeat'), holes });
+          }
+        }
+        return found;
+      });
+      const expected = (width > 760 ? ['street', 'street-lights', 'street', 'street-lights'] : ['street', 'street-lights']);
+      expect(walls, `à ${width} px`).toEqual(expected.map((drawing) => ({ drawing, repeated: false, holes: [] })));
+    }
+  });
+
   for (const world of worlds) {
     const path = inWorld(world, longest);
 

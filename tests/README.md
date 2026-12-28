@@ -106,7 +106,7 @@ déterministe et ne dépendre que de nous.
 | `gate/i18n-toggle` | P **haute** × I haut | Aller-retour du toggle sur chaque page (la page d'arrivée doit ramener exactement d'où l'on vient) et chaînage bidirectionnel de `translationSlug` sur tous les articles. La règle que le schéma Zod ne *peut pas* valider, et dont le mode de panne est documenté. |
 | `gate/links-anchors` | P moy-haute × I haut | Liens et ancres morts, y compris inter-pages, **slash final compris** : sans lui, l'adresse passe par une redirection ; **parité des id de section FR/EN**, qui encode la décision « les ancres ne sont pas traduites » ; ancre `#tools` interdite. |
 | `gate/blog-worlds` | P moyenne × I haut | Le blog des quatre autres univers dit la même chose que celui des Rayons X : même texte au signe près, mêmes dates, mêmes liens, sans changer d'univers, bon univers en cours sur le bouton, canonique vers les Rayons X. **C'est lui qui permet aux autres contrôles de n'ouvrir que le blog des Rayons X** : s'il tombe, ils ne disent plus rien des 176 autres pages. |
-| `gate/blog-reading` | P moyenne × I moyen | Dans chaque univers : ce qui reste à mi-écran y reste pendant toute la lecture, dans trois fenêtres ; chaque partie a son repère numéroté ; le grand titre d'une liste tient dans l'écran à cinq tailles, même dessiné par la feuille de style ; et le parcours complet se fait **en cliquant**, de l'accueil à un article et retour, à 1280 et 375 px. Un lien sous le décor existe, mène au bon endroit, et personne ne peut l'atteindre : c'est arrivé dans la guitare. |
+| `gate/blog-reading` | P moyenne × I moyen | Dans chaque univers : ce qui reste à mi-écran y reste pendant toute la lecture, dans trois fenêtres ; chaque partie a son repère numéroté ; le grand titre d'une liste tient dans l'écran à cinq tailles, même dessiné par la feuille de style ; et le parcours complet se fait **en cliquant**, de l'accueil à un article et retour, à 1280 et 375 px. Un lien sous le décor existe, mène au bon endroit, et personne ne peut l'atteindre : c'est arrivé dans la guitare. Au Japon, les murs de la ruelle vont jusqu'au bas de l'article le plus haut, dans cinq largeurs, **sans qu'un dessin se répète** : WebKit le referait en entier à chaque image. |
 | `gate/vocabulary` | P moyenne × I **très haut** | La ligne rouge du vocabulaire, sur **quatre surfaces indépendantes** : texte rendu et attributs visibles de toutes les pages, avec ce que l'accueil garde masqué jusqu'à un geste, URLs réellement produites, **valeurs** des dictionnaires i18n, et fichiers `.txt` servis. Règle qui a déjà échappé deux fois. |
 | `gate/mobile-375` | P moyenne × I haut | Aucun défilement horizontal **et** aucun texte peint hors du viewport, sur **toutes** les pages des cinq univers, avec la précondition de largeur qui ferme le piège de mesure documenté. La région d'un tableau qui dépasse se fait défiler au clavier, et un tableau à double entrée, un mot par case, tient sans défiler. Et sur l'accueil, dans chaque état, aucun texte **trop petit pour être lu** : une phrase y a été servie en taille 0. |
 | `gate/sitemap` | P basse-moy × I moyen | Correspondance exacte avec les pages construites, slash final, **aucune URL encodée** (le piège `%20`), aucun doublon, chaque URL en 200. |
@@ -1097,6 +1097,15 @@ défauts, tous vus, chacun sur les dix pages.
 | Deux articles dans le mauvais ordre | `post-cards` rouge, « les plus récents, dans l'ordre » |
 | Une catégorie sans lien ; un nombre faux ; les listes dans le mauvais ordre | `post-cards` rouge, « sous les articles, un lien vers chaque liste » |
 | Dix articles sur un téléphone ; six sur le papier | `post-cards` rouge, « dix articles, six sur un téléphone, dix sur le papier » |
+
+Mutations exécutées le 28.12 (T82), sur l'article le plus haut, au Japon. Le site en ligne ce jour-là d'abord : rouge,
+le dessin se répète. Puis :
+
+| Mutation | Résultat |
+|---|---|
+| Huit copies du mur au lieu de quatorze | `blog-reading` rouge à 320 px, un trou après 11 520 px |
+| Plus de copies côte à côte sur un écran large | `blog-reading` rouge à 1920 px |
+| Le dessin se répète de nouveau, en hauteur seulement | `blog-reading` rouge, « repeated » |
 
 Et une mesure qui n'est pas une mutation mais qui vaut autant : **pointer la
 suite sur la production**. Avant `gotoStyled`, `motion` y échouait 2 fois sur 2
