@@ -102,7 +102,8 @@ The date is automatic: leave `date` out, and the site shows the day the file rea
 `main`, read from the git history at build time (`src/posts.ts`). Write
 `date: 2026-07-16` only to impose another day. Two cases need it: renaming a published
 article, since a new filename counts as a new arrival, and publishing an article that
-was already on `main` as a draft.
+was already on `main` as a draft. Two articles of the same day follow the alphabetical order of
+their French slugs, in both languages.
 
 An article can open with an illustration. It is one SVG for both languages, in
 `src/content/blog/images/`, named after the French slug and called from the first line

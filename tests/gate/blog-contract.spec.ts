@@ -15,7 +15,7 @@
  */
 import { test, expect, type Locator } from '@playwright/test';
 import { dict, spoken } from '../fixtures/i18n.ts';
-import { articles, articlesByLang } from '../fixtures/pages.ts';
+import { articles, articlesByLang, type Article } from '../fixtures/pages.ts';
 
 test.describe('Contrat des articles', () => {
   for (const a of articles) {
@@ -101,6 +101,8 @@ test.describe('Contrat des articles', () => {
 
   test("après le texte : l'article d'avant, celui d'après, et tous les autres", async ({ page }) => {
     test.slow(); // tous les articles à la suite, et WebKit est lent sous Linux
+    /** Le nom français d'un article, le même pour ses deux versions. */
+    const name = (x: Article) => (x.lang === 'fr' ? x.slug : (x.translationSlug ?? x.slug));
     for (const a of articles) {
       const { pages: pagesName, newer, older } = dict[a.lang].blog;
       const linksIn = (where: Locator) => where.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
@@ -111,10 +113,11 @@ test.describe('Contrat des articles', () => {
       expect([...cards].sort(), `${a.path} : les cartes`).toEqual(others.map((b) => b.path).sort());
 
       // L'ordre des cartes est celui de l'accueil, que `gate/post-cards` vérifie. La date
-      // dit où l'article s'y range ; deux articles du même jour se suivent par leur nom.
+      // dit où l'article s'y range ; deux articles du même jour se suivent par leur nom
+      // français, sinon la liste anglaise les mettrait dans l'ordre inverse.
       const rank = cards.filter((href) => {
         const other = others.find((b) => b.path === href)!;
-        return other.date > a.date || (other.date === a.date && other.slug < a.slug);
+        return other.date > a.date || (other.date === a.date && name(other) < name(a));
       }).length;
       const nav = page.getByRole('navigation', { name: pagesName, exact: true });
       const around = await linksIn(nav.getByRole('link'));

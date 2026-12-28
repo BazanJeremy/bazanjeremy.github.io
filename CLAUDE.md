@@ -79,8 +79,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 27.12 (T78)** : 2606 tests dans 9 projets ;
-**ensemble bloquant : 1082 sur 1082**, celui que la CI applique. Les sautés sont voulus
+**Suite de tests, mesurée le 27.12 (T80)** : 2700 tests dans 9 projets ;
+**ensemble bloquant : 1124 sur 1124**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
@@ -155,7 +155,7 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
   Attendus dans un clone en LF, puis celui de `reading` pour le blog : `xray.CZD7WKAg`, `q06jDOBq` ;
-  `guitar.DS2h8o86`, `BEMzZTPu` ; `japan.B9buCpAQ`, `BP5Y5ad2` ; `ridge.-avBKiya` (sport), `D1iZPX4v` ;
+  `guitar.DS2h8o86`, `CnH5pcHA` ; `japan.B9buCpAQ`, `BP5Y5ad2` ; `ridge.BrETdczu` (sport), `D1iZPX4v` ;
   `game.DrRTpWAg`, `CWRTVMd7`. **C'est le seul endroit où ils sont tenus à jour.** Un nom qui bouge n'est
   pas forcément une régression : comparer les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la
   taille seule.

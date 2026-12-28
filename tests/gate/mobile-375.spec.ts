@@ -166,11 +166,15 @@ test.describe('Mobile 375px', () => {
         nom: el.getAttribute('aria-label'),
         defile: el.scrollWidth > el.clientWidth,
         scrollLeft: el.scrollLeft,
+        doubleEntree: el.querySelector('th:first-child:empty') !== null,
       }));
 
       expect(avant.tabIndex, `${path} : la région défilable n'est pas focalisable`).toBe(0);
       expect(avant.role, `${path} : la région n'est pas annoncée`).toBe('region');
       expect(avant.nom?.trim().length ?? 0, `${path} : région sans nom accessible`).toBeGreaterThan(0);
+      // Mesuré le 27.12 : la guitare imposait à tous la largeur d'un tableau de phrases, et la
+      // dernière colonne d'un tableau à double entrée, un mot par case, sortait de l'écran.
+      if (avant.doubleEntree) expect(avant.defile, `${path} : ce petit tableau ne tient pas dans l'écran`).toBe(false);
       if (!avant.defile) continue; // le tableau tient : rien à atteindre
       scrolled.push(path);
 

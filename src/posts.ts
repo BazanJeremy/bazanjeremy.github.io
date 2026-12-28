@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import type { ImageMetadata } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Locale } from './i18n/utils';
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' });
@@ -60,6 +60,10 @@ const drawingOf = (images: string[] = []) =>
 export const shareImage = (slug: string) =>
   existsSync(`public/og/${slug}.png`) ? `/og/${slug}.png` : undefined;
 
+/** The French slug of an article: the one name both its versions share. */
+const frenchSlug = ({ lang, slug, translationSlug }: CollectionEntry<'blog'>['data']) =>
+  lang === 'fr' ? slug : (translationSlug ?? slug);
+
 export async function getPosts(lang: Locale) {
   const posts = await getCollection('blog', ({ data }) => data.lang === lang && !data.draft);
   return posts
@@ -68,7 +72,12 @@ export async function getPosts(lang: Locale) {
       data: { ...post.data, date: post.data.date ?? arrivalDate(post.filePath) },
       drawing: drawingOf(post.rendered?.metadata?.imagePaths),
     }))
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+    // Articles of the same day follow that name, so that both languages list them alike.
+    .sort(
+      (a, b) =>
+        b.data.date.valueOf() - a.data.date.valueOf() ||
+        (frenchSlug(a.data) < frenchSlug(b.data) ? -1 : 1)
+    );
 }
 
 export type Post = Awaited<ReturnType<typeof getPosts>>[number];

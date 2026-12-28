@@ -78,6 +78,25 @@ test.describe('Sport', () => {
       }
     });
 
+    test(`${path} — sous la crête, aucun mot d'un titre n'est coupé en deux`, async ({ page }) => {
+      // Vu le 27.12 : à dix-sept sommets, « L'indépendance » laissait son « e » seul sur une ligne.
+      // Toute la crête grandit avec la fenêtre. Dans une très grande, l'arrondi des lettres au pixel,
+      // celui de Linux, est trop petit pour couper un mot qui tient ailleurs.
+      await page.setViewportSize({ width: 3840, height: 2160 });
+      await gotoStyled(page, path);
+      const split = await page.locator('.ridge a b').evaluateAll((titles) =>
+        titles.flatMap(({ firstChild }) => {
+          const range = document.createRange();
+          return [...firstChild!.textContent!.matchAll(/[\p{L}’']+/gu)].flatMap(({ 0: word, index }) => {
+            range.setStart(firstChild!, index);
+            range.setEnd(firstChild!, index + word.length);
+            return range.getClientRects().length > 1 ? [word] : [];
+          });
+        }),
+      );
+      expect(split).toEqual([]);
+    });
+
     for (const input of INPUTS) {
       /** Le même geste : cliquer ce qu'on voit, ou cocher la case au clavier. */
       const act = (seen: Locator, box: Locator, key = 'Space') =>

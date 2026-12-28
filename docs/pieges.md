@@ -204,6 +204,11 @@ outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
 - **Une image bordée change de taille en arrivant** : avant le chargement, son format annoncé compte la
   bordure, après non. La rangée d'articles du sport grandissait de 1,3 px, vu dans Firefox, qui charge les
   images plus tard. Remède : `box-sizing: content-box`.
+- **Un article de plus rétrécit toutes les colonnes de la crête du sport** : à dix-sept, « L'indépendance » se
+  coupait en deux, sans trait d'union, de 1200 à 2560 px (vu en T80, sur l'accueil français). La taille des titres
+  suit maintenant la largeur des colonnes, jusqu'aux dix-huit sommets d'une crête ; au-delà, il y en a deux.
+  `world-sport` cherche un mot coupé, dans une fenêtre de 3840 px : plus petite, l'arrondi des lettres sous Linux
+  suffirait à le faire rougir. À chaque nouvel article, regarder les cinq accueils.
 - **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
   Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
 - Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une
@@ -295,6 +300,10 @@ espaces insécables du français, sauf dans le code et à l'intérieur des balis
   aussi les pages anglaises** : leurs titres sont plus longs, et le réglage est fait sur le français.
 - **C'est la région du tableau qui défile, pas le tableau** : elle seule reçoit le clavier. Un `overflow` sur
   le tableau et axe signale `scrollable-region-focusable`.
+- **Une largeur minimale posée pour un tableau vaut pour tous** : la guitare réserve 24em, faits pour des
+  colonnes de phrases. À 375 px, un tableau à double entrée, un mot par case, y perdait sa troisième colonne (T80).
+  Il n'a plus ce minimum, et `mobile-375` vérifie qu'il tient. À 320 px, il défile encore de 10 à 31 px, en
+  guitare et au Japon.
 - **Dans un conteneur `flex`, l'espace à côté d'un `<i>` disparaît** : « ←Toute la veille ». Écrire `gap`.
 - **Avant l'arrivée des polices, une page est plus large** : le menu du jeu faisait 331 px (338 en anglais)
   dans un écran de 320.
