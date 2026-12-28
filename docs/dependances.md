@@ -55,7 +55,11 @@ de lettres : lire laquelle est à qui dans une page, par exemple
 accompagne ; ce préfixe ne dit rien du style. Un nom ne bouge que si l'on édite le CSS de l'univers, `base.css` ou
 `switch.css`, ou une image que la feuille contient. Un mot dans un article ou un commentaire n'y peut plus rien : la
 feuille de Tailwind, seule à en dépendre, n'existe plus. En T80, deux ont changé de nom, pour une règle chacune :
-`reading` de la guitare (`BEMzZTPu` avant) et celle du sport (`ridge.-avBKiya` avant). Tout ce qui suit raconte la
+`reading` de la guitare (`BEMzZTPu` avant) et celle du sport (`ridge.-avBKiya` avant). **En T81, les dix** : les liens vers
+les listes sont maintenant aussi sur l'accueil, leurs règles sont donc passées de `reading` à la feuille de l'univers. Quatre
+s'appellent `Picks`, du nom du composant de ces liens, et ne se distinguent plus que par leur suite de lettres. Avant :
+`xray.CZD7WKAg` et `q06jDOBq`, `guitar.DS2h8o86` et `CnH5pcHA`, `japan.B9buCpAQ` et `BP5Y5ad2`, `ridge.BrETdczu` et `D1iZPX4v`,
+`game.DrRTpWAg` et `CWRTVMd7`. Tout ce qui suit raconte la
 feuille de Tailwind, et l'état de T71 à T77.
 
 **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. De T71 à T77

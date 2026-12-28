@@ -248,6 +248,19 @@ qui eux sont rester sur l'ancienne version ». Ses choix, faits sur une page pri
 - **Les descriptions des dix dessins ne nomment plus de couleur** : chaque univers a les siennes.
 - Gardés de T67 : six articles par page, des pages numérotées, une vraie page par catégorie.
 
+## Tranchés : dix articles sur l'accueil, puis les catégories
+
+**Tranché le 27.12 (T81) — ne pas reproposer.** Sa demande : « aujourd'hui on affiche tous les article sur la page
+d'atterrissage et à terme ça ne peut pas fonctionner dans aucun des univers ». Son choix, entre trois pistes montrées
+sur une page privée : « on part sur les dix articles puis les catégories ».
+
+- **Dix articles, six sur un téléphone, puis un lien vers chaque liste, avec son nombre** : « Toute la veille », puis
+  les catégories, la plus fournie d'abord. La même section finit chaque article.
+- **Cela remplace sa règle de T69**, « tous les articles sont sur l'accueil ».
+- Écartées : une place par catégorie, deux articles chacune (elles sont inégales : 8, 5, 3 et 1 article) ; tout garder,
+  sur une bande qui glisse de côté.
+- Gardé de T67 : ni « Afficher plus », ni défilement dynamique.
+
 ## Tranchés : deux réglages du son
 
 **Tranché le 27.12 (« On garde les deux ») — ne pas reproposer** : un iPhone en silencieux joue quand même

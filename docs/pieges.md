@@ -204,11 +204,18 @@ outil : sans lui, la construction passe, mais `gate/home-sound` rougit.
 - **Une image bordée change de taille en arrivant** : avant le chargement, son format annoncé compte la
   bordure, après non. La rangée d'articles du sport grandissait de 1,3 px, vu dans Firefox, qui charge les
   images plus tard. Remède : `box-sizing: content-box`.
-- **Un article de plus rétrécit toutes les colonnes de la crête du sport** : à dix-sept, « L'indépendance » se
-  coupait en deux, sans trait d'union, de 1200 à 2560 px (vu en T80, sur l'accueil français). La taille des titres
-  suit maintenant la largeur des colonnes, jusqu'aux dix-huit sommets d'une crête ; au-delà, il y en a deux.
-  `world-sport` cherche un mot coupé, dans une fenêtre de 3840 px : plus petite, l'arrondi des lettres sous Linux
-  suffirait à le faire rougir. À chaque nouvel article, regarder les cinq accueils.
+- **La section des articles est dessinée pour dix, six sur un téléphone** (`LATEST`, dans `src/lists.ts`, T81) : changer
+  ce nombre, c'est redessiner les cinq. Un article de plus n'y change donc plus rien ; seuls ses mots comptent. Essayé dans
+  26 tailles de fenêtre avec une sixième catégorie et un titre de 143 signes : rien ne déborde, aucun texte n'en couvre un
+  autre. `world-sport` cherche un mot coupé en deux sous les sommets, dans une fenêtre de 3840 px : plus petite, l'arrondi
+  des lettres sous Linux suffirait à le faire rougir.
+- **« Six sur un téléphone » s'écrit `@media screen and (max-width: 760px)`** : une feuille A4 est moins large que 760 px,
+  et sans `screen` elle n'en imprimerait que six. `post-cards` le vérifie.
+- **`base.css` met `min-width: 0` partout** : pour qu'une case s'élargisse avec son mot le plus long, rendre
+  `min-width: min-content` à la case **et** à ce qu'elle contient. À la case seule, Chromium compte zéro.
+- **Une lumière posée au survol éclaircit aussi le texte d'à côté** : au Japon, le nom de la lanterne pointée tombait à
+  2,7 pour 1, au lieu de 4,5 (mesuré en T81, défaut d'avant). Le halo part maintenant vers le haut. Mesurer un contraste
+  dans l'état survolé aussi : axe ne tranche pas sur une image.
 - **Jamais de hauteur fixe ni de bloc de texte en position absolue** : `min-height` et le flux normal.
   Sinon, un visiteur qui espace le texte (WCAG 1.4.12) le voit coupé ou superposé.
 - Chrome compte `cqh` pour **zéro** quand la hauteur du conteneur ne vient que d'un `min-height` : une

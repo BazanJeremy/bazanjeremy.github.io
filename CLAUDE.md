@@ -41,6 +41,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
   et ainsi de suite. Un décor longe le texte, et une chose y reste à mi-écran. Un article s'ouvre dans
   l'univers d'où l'on vient, le bouton l'y rhabille, un lien reçu d'ailleurs ouvre les Rayons X. Six
   articles par liste et de vraies pages de catégorie (T67).
+- **L'accueil montre dix articles, six sur un téléphone, puis un lien vers chaque liste (T81, son choix du
+  27.12)** ; le bas d'un article aussi. Les cinq univers sont dessinés pour ce nombre.
 - **Moteurs de recherche** : la page canonique d'une variante, accueil ou blog, est celle des Rayons X ;
   les variantes ne sont pas au sitemap.
 - **Un script sur les accueils, et là seulement, pour le son (T74, accord de Jérémy du 26.12 :
@@ -79,8 +81,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 27.12 (T80)** : 2700 tests dans 9 projets ;
-**ensemble bloquant : 1124 sur 1124**, celui que la CI applique. Les sautés sont voulus
+**Suite de tests, mesurée le 27.12 (T81)** : 2760 tests dans 9 projets ;
+**ensemble bloquant : 1144 sur 1144**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 
@@ -154,9 +156,9 @@ Une **branche `feat/*` (ou `fix/`, `chore/`) par tâche → PR → squash-merge*
 - Contre la production, après un déploiement ou un changement de spec qui lit du style :
   `PW_NO_SERVER=1 PW_BASE_URL=https://bazanjeremy.github.io npx playwright test --project=motion`
 - **Noms des feuilles de style, après tout ajout de fichier** : `npm run build && ls dist/_astro/`.
-  Attendus dans un clone en LF, puis celui de `reading` pour le blog : `xray.CZD7WKAg`, `q06jDOBq` ;
-  `guitar.DS2h8o86`, `CnH5pcHA` ; `japan.B9buCpAQ`, `BP5Y5ad2` ; `ridge.BrETdczu` (sport), `D1iZPX4v` ;
-  `game.DrRTpWAg`, `CWRTVMd7`. **C'est le seul endroit où ils sont tenus à jour.** Un nom qui bouge n'est
+  Attendus dans un clone en LF, puis celui de `reading` pour le blog : Rayons X `Picks.20tXYynn`, `uLquC5zq` ;
+  guitare `Picks.DQkC69L-`, `DAVA3btb` ; Japon `Picks.DpmzvOhv`, `Gq5N7gDe` ; sport `ridge.BOuolGI0`, `B-BAP9qR` ;
+  jeu `Picks.BH4A2PVd`, `ujEyZkUg`. **C'est le seul endroit où ils sont tenus à jour.** Un nom qui bouge n'est
   pas forcément une régression : comparer les deux CSS **par règle** (`sed 's/}/}\n/g'`), jamais par la
   taille seule.
   [Historique](docs/dependances.md#nom-des-feuilles-de-style)
