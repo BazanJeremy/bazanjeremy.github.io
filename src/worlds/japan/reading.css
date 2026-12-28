@@ -34,10 +34,27 @@
 }
 
 /* The wall, then the night, then what shines by itself, then the lantern of the walker. */
-.street { grid-area: 1 / 1 / 4 / 2; z-index: -1; display: grid; overflow: clip; isolation: isolate; background: #1a1012; }
+.street { --x: 0; --y: 0; grid-area: 1 / 1 / 4 / 2; z-index: -1; display: grid; overflow: clip; isolation: isolate; background: #bf5e29; }
 .street > *, .street::after { grid-area: 1 / 1; }
-.facade { background: url("./images/blog/street.svg") 0 0 / calc(440 * var(--u)) auto; }
-.glimmer { z-index: 2; background: url("./images/blog/street-lights.svg") 0 0 / calc(440 * var(--u)) auto; }
+/* One layer for each copy of a wall, from top to bottom: as soon as the drawing repeats, WebKit draws it whole again for every frame.
+   Two copies can be a pixel apart: the color behind them is the one at the foot of the wall. */
+.facade, .glimmer, .opposite, .opposite::before {
+  background-image:
+    var(--wall), var(--wall), var(--wall), var(--wall), var(--wall), var(--wall), var(--wall),
+    var(--wall), var(--wall), var(--wall), var(--wall), var(--wall), var(--wall), var(--wall);
+  background-position:
+    var(--x) calc(var(--y) * var(--u)), var(--x) calc((var(--y) + 4800) * var(--u)),
+    var(--x) calc((var(--y) + 9600) * var(--u)), var(--x) calc((var(--y) + 14400) * var(--u)),
+    var(--x) calc((var(--y) + 19200) * var(--u)), var(--x) calc((var(--y) + 24000) * var(--u)),
+    var(--x) calc((var(--y) + 28800) * var(--u)), var(--x) calc((var(--y) + 33600) * var(--u)),
+    var(--x) calc((var(--y) + 38400) * var(--u)), var(--x) calc((var(--y) + 43200) * var(--u)),
+    var(--x) calc((var(--y) + 48000) * var(--u)), var(--x) calc((var(--y) + 52800) * var(--u)),
+    var(--x) calc((var(--y) + 57600) * var(--u)), var(--x) calc((var(--y) + 62400) * var(--u));
+  background-size: calc(440 * var(--u)) auto;
+  background-repeat: no-repeat;
+}
+.facade { --wall: url("./images/blog/street.svg"); }
+.glimmer { --wall: url("./images/blog/street-lights.svg"); z-index: 2; }
 /* They stay in the middle of the screen, and the wall slides under them. */
 .veil, .walker { position: sticky; top: 50vh; align-self: start; height: 0; }
 .veil { z-index: 1; }
@@ -71,19 +88,41 @@
   transform-origin: 50% 0;
 }
 .street::after { content: ""; z-index: 4; align-self: end; height: 40vh; background: linear-gradient(#070d2000, #070d20); }
-/* The wall across the street, in the dark. */
+/* The wall across the street, in the dark. Nothing to read on it: in high contrast, a forced color would only turn its night white. */
 .opposite {
+  --wall: url("./images/blog/street.svg");
+  --x: 100%;
+  --y: -1500;
   grid-area: 1 / 3 / 4 / 4;
   z-index: -1;
+  display: grid;
   scale: -1 1;
-  background:
-    linear-gradient(#070d2000 calc(100% - 40vh), #070d20),
-    linear-gradient(#0a123073 0 0),
-    url("./images/blog/street-lights.svg") 100% calc(-1500 * var(--u)) / calc(440 * var(--u)) auto,
-    linear-gradient(#0a1230de 0 0),
-    url("./images/blog/street.svg") 100% calc(-1500 * var(--u)) / calc(440 * var(--u)) auto;
+  background-color: #bf5e29;
+  forced-color-adjust: none;
   -webkit-mask: linear-gradient(#0000 42vw, #000 86vw);
   mask: linear-gradient(#0000 42vw, #000 86vw);
+}
+.opposite::before, .opposite::after { content: ""; grid-area: 1 / 1; }
+.opposite::before { --wall: url("./images/blog/street-lights.svg"); background-color: #0a1230de; }
+.opposite::after { background: linear-gradient(#070d2000 calc(100% - 40vh), #070d20), #0a123073; }
+/* From here on it is wider than the drawing: half of the copies stand beside the others. */
+@media (min-width: 1600px) {
+  .opposite, .opposite::before {
+    --beside: calc(100% - 440 * var(--u));
+    background-position:
+      var(--x) calc(var(--y) * var(--u)), var(--x) calc((var(--y) + 4800) * var(--u)),
+      var(--x) calc((var(--y) + 9600) * var(--u)), var(--x) calc((var(--y) + 14400) * var(--u)),
+      var(--x) calc((var(--y) + 19200) * var(--u)), var(--x) calc((var(--y) + 24000) * var(--u)),
+      var(--x) calc((var(--y) + 28800) * var(--u)),
+      var(--beside) calc(var(--y) * var(--u)), var(--beside) calc((var(--y) + 4800) * var(--u)),
+      var(--beside) calc((var(--y) + 9600) * var(--u)), var(--beside) calc((var(--y) + 14400) * var(--u)),
+      var(--beside) calc((var(--y) + 19200) * var(--u)), var(--beside) calc((var(--y) + 24000) * var(--u)),
+      var(--beside) calc((var(--y) + 28800) * var(--u));
+  }
+}
+/* Wider than two drawings: it repeats, whatever the cost. */
+@media (min-width: 2700px) {
+  .opposite, .opposite::before { background-image: var(--wall); background-repeat: repeat; }
 }
 
 /* The title, in the night, between the two cords of the big lantern. */
@@ -412,7 +451,7 @@
       linear-gradient(var(--night), #070d20);
   }
   /* Thirty pixels are enough in the middle of a shop front: the crest on its cloth, then the window and its shadow. */
-  .facade, .glimmer { background-position: calc(-108 * var(--u)) 0; }
+  .street { --x: calc(-108 * var(--u)); }
   .opposite { display: none; }
   .veil::before { background: radial-gradient(circle at 50% 50%, #0a123000 34px, #0a12304d 66px, #0a1230a6 104px, #0a1230d9 156px); }
   .walker::before { left: 0; top: -110px; width: 30px; height: 220px; background: radial-gradient(circle at 50% 50%, #ffdc98b0, #ffb95a66 24px, #ffab4629 58px, #ffa03c00 104px); }

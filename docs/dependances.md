@@ -61,6 +61,7 @@ s'appellent `Picks`, du nom du composant de ces liens, et ne se distinguent plus
 `xray.CZD7WKAg` et `q06jDOBq`, `guitar.DS2h8o86` et `CnH5pcHA`, `japan.B9buCpAQ` et `BP5Y5ad2`, `ridge.BrETdczu` et `D1iZPX4v`,
 `game.DrRTpWAg` et `CWRTVMd7`. Tout ce qui suit raconte la
 feuille de Tailwind, et l'état de T71 à T77.
+**En T82, une** : `reading` du Japon (`Gq5N7gDe` avant), pour les murs des articles.
 
 **Le hash du CSS après tout ajout de fichier** : `npm run build && ls dist/_astro/`. De T71 à T77
 il y avait **six feuilles**, une par univers de l'accueil et celle de la veille, et chaque page n'en charge

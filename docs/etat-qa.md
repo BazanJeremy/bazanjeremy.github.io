@@ -10,7 +10,15 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 27.12 (T81), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2760 tests,
+**État de la suite QA au 28.12 (T82), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2763 tests,
+9 projets**, un de plus par moteur, dans `gate/blog-reading`. **Ensemble bloquant : 1145 sur 1145**, contre un serveur statique,
+en quatre parts de deux processus : 12,7 min, processeur à 100 % et presque plus de mémoire. Ne pas dépasser six processus en tout.
+`gate/blog-reading` dans WebKit puis Firefox, ici : 31 sur 31 chacun. Sous Linux : résultat dans la PR de T82.
+Au départ, **un instable du passage sous Linux du 28.12 sur `main`** (run 52243270224, 1554 tests : 1518 passés, 35 sautés, 0 rouge),
+le parcours au Japon à 1280 px, dans WebKit. Dans sa trace, les clics prennent 0,7 à 1,1 s sur une liste, 5,6 et 6,1 s sur un article,
+puis plus de 10 s, leur limite : la page était trop lente à dessiner. Médianes ici, sans carte graphique, avant et après : 152 et 63 ms par
+image à 1280 px, 332 et 126 à 1920, 48 et 16 sur un téléphone. Firefox et Chrome : pas de différence (`docs/pieges.md`, « Blog des univers »).
+Avant, en T81 : **2760 tests,
 9 projets**, vingt de plus par moteur, deux par accueil, dans `gate/post-cards`. **Ensemble bloquant : 1144 sur 1144**, contre un
 serveur statique, en deux fois : 1130 d'un bloc, en 8,9 min, et 14 rouges d'une seule cause, au Japon, où axe ne juge pas un nombre
 d'un seul chiffre ; mesuré, admis comme sur les pages de liste, puis les 136 contrôles d'axe relancés : 136 passés.
@@ -22,7 +30,7 @@ anglais, sur l'accueil et sous un article ; et le contraste de chacun de ses tex
 et au clavier, dans huit tailles : tous passent AA, sauf le bord d'un titre du sport, que touche le cadre du clavier, comme avant.
 Avant, en T80 : **2700 tests**, 1124 bloquants, sur 1124, sans réessai ; le contrôle des mots coupés du sport, réécrit juste après,
 relancé seul : 2 sur 2 dans chacun des trois moteurs. Deux articles de plus, donc 260 pages au lieu de 230. Lancé en deux parts simultanées de quatre processus, sur un seul serveur : 10,9 min, plus lent que d'un bloc en T78.
-Les contrôles modifiés de `world-sport` et `blog-contract` passent aussi dans Firefox et dans WebKit, ici. Sous Linux : pas lancés à la main.
+Les contrôles modifiés de `world-sport` et `blog-contract` passent aussi dans Firefox et dans WebKit, ici. Sous Linux, le 28.12 : aucun rouge.
 Avant, en T78 : **2606 tests**, 1082 bloquants, sur 1082, `npm run test:gate` d'un bloc sur la version finale, en 8,5 min, sans réessai.
 Le blog existe dans cinq univers, donc 230 pages au lieu de 54, mais l'ensemble bloquant n'a pris que 97 tests : `gate/blog-worlds` compare
 les 176 nouvelles à celles des Rayons X, et les autres contrôles n'ouvrent que celles-ci (`openedPages`), plus une page
@@ -32,7 +40,8 @@ sous Linux** (`suite=cross-browser`, 1502 tests, 52 min, run 52140793100) : 1462
 Un des instables, `gate/home-switch`, l'était déjà en T77. Les quatre autres sont des **délais, pas des pages fausses** : ces tests ouvrent 30 ou
 54 pages à la suite en 30 s, et deux s'arrêtaient à la 48e et à la 54e. Une page du blog coûte plus à ouvrir depuis T78 : 130 ms dans
 WebKit, ici, au lieu de 28, contre 230 pour un accueil. **Corrigé en T79 par `test.slow()`** dans les neuf tests de cette sorte. Reproduit
-ici avec une limite de 5 s : les neuf anciennes versions échouent, huit des nouvelles passent, la neuvième demande 16,5 s. Pas encore relancé sous Linux.
+ici avec une limite de 5 s : les neuf anciennes versions échouent, huit des nouvelles passent, la neuvième demande 16,5 s. Relancés sous Linux le 28.12 :
+les neuf passent dans WebKit, en 17 à 44 s sur les 90 permises.
 ⚠️ **Firefox et WebKit ne se lancent pas ensemble sur la machine de Jérémy** : trois rouges dans WebKit, des délais encore, et 30 sur 30 une
 fois seul (mesuré le 27.12, trois fenêtres chacun).
 **En ligne depuis le 27.12, 18 h 39** : les 519 fichiers du site sont ceux d'un `main` construit en LF, `prod-http` 5 sur 5, `motion` 14 sur 14.

@@ -311,6 +311,14 @@ espaces insécables du français, sauf dans le code et à l'intérieur des balis
   colonnes de phrases. À 375 px, un tableau à double entrée, un mot par case, y perdait sa troisième colonne (T80).
   Il n'a plus ce minimum, et `mobile-375` vérifie qu'il tient. À 320 px, il défile encore de 10 à 31 px, en
   guitare et au Japon.
+- **Un grand dessin répété en fond est refait en entier par WebKit à chaque image**, même ce qui sort de l'écran
+  (T82). Les murs de la ruelle, au Japon, 440 × 4800, prenaient ainsi deux tiers du temps, et un clic a dépassé ses
+  10 s sur GitHub. `repeat-x` seul coûte autant. Chaque copie est donc une couche `no-repeat` : quatorze ne coûtent
+  pas plus que trois. Trois suites. Le mur s'arrête après la dernière : `gate/blog-reading` vérifie qu'elle dépasse le
+  bas de l'article le plus haut. Deux copies laissent parfois une ligne d'un pixel : la couleur du mur est dessous. Et
+  au-delà de 2700 px de large, le mur de droite se répète encore. Un vrai Safari : pas mesuré.
+- **Une couleur de fond devient celle du système en contraste élevé, un dégradé posé avec une image non** : le voile
+  de nuit du mur de droite y virait au blanc. Un décor sans rien à lire porte `forced-color-adjust: none`.
 - **Dans un conteneur `flex`, l'espace à côté d'un `<i>` disparaît** : « ←Toute la veille ». Écrire `gap`.
 - **Avant l'arrivée des polices, une page est plus large** : le menu du jeu faisait 331 px (338 en anglais)
   dans un écran de 320.
