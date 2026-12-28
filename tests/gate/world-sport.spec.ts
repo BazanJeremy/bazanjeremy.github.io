@@ -14,7 +14,7 @@
 import { test, expect, type Locator } from '@playwright/test';
 import { homesOf, opacityOf } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
-import { articlesByLang } from '../fixtures/pages.ts';
+import { LATEST, newestFirst } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const INPUTS = ['souris', 'clavier'] as const;
@@ -126,7 +126,7 @@ test.describe('Sport', () => {
         await gotoStyled(page, path);
         const links = page.locator('.ridge a');
         const inTheSky = page.locator('.view').filter({ visible: true });
-        const posts = articlesByLang(lang);
+        const posts = newestFirst(lang).slice(0, LATEST.wide);
         const colours = () =>
           page.locator('.summit').evaluateAll((all) => all.map((el) => getComputedStyle(el.querySelector('path')!).fill));
         const [lit, shade] = await colours();

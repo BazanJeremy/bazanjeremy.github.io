@@ -6,6 +6,7 @@ import { useTranslations } from '../../i18n/utils';
 import type { ListPage } from '../../lists';
 import Folios from '../Folios.astro';
 import World from '../World.astro';
+import Picks from './Picks.astro';
 
 type Props = ListPage;
 
@@ -23,15 +24,7 @@ const fonts = ['jersey-15-latin-400-normal', 'jersey-25-latin-400-normal'];
         <h1>{blog.heading}</h1>
         <p>{blog.lead}</p>
       </div>
-      <nav class="picks window" aria-label={blog.tag_choice}>
-        {
-          choices.map(({ label, count, href, current }) => (
-            <a class="choice" href={href} aria-current={current ? 'true' : undefined}>
-              {label} {count}
-            </a>
-          ))
-        }
-      </nav>
+      <Picks lang={lang} choices={choices} />
     </header>
     <div class="books">
       <ol>

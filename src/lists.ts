@@ -1,6 +1,6 @@
 /**
  * Pages that list the articles, in one world: all of them, then one series per
- * category.
+ * category. And the latest ones, with the way to these pages.
  *
  * /blog/ · /blog/page/2/ · /blog/categorie/ia-qa/ · /blog/categorie/ia-qa/page/2/
  */
@@ -9,6 +9,9 @@ import { blogPath, inEveryWorld, type WorldId } from './worlds/addresses';
 import { getCards, type Card } from './worlds/content';
 
 const PER_PAGE = 6;
+
+/** How many articles a home page shows. The stylesheet of each world is drawn for this number. */
+const LATEST = 10;
 
 const categoryWord: Record<Locale, string> = { fr: 'categorie', en: 'category' };
 
@@ -31,6 +34,29 @@ const pick = (posts: Card[], tag?: string) => (tag ? posts.filter((post) => post
 
 const countPages = (posts: Card[]) => Math.max(1, Math.ceil(posts.length / PER_PAGE));
 
+/** The way to each list: every article, under the name of `all`, then the categories, the fullest first. */
+const getChoices = (world: WorldId, lang: Locale, posts: Card[], all: string) =>
+  [undefined, ...new Set(posts.map(({ tag }) => tag))]
+    .map((tag) => ({
+      tag,
+      label: tag ?? all,
+      count: pick(posts, tag).length,
+      href: listPath(world, lang, tag),
+      current: false,
+    }))
+    .sort((a, b) => b.count - a.count);
+
+export type Choice = ReturnType<typeof getChoices>[number];
+
+/** What a home page shows, and the foot of an article: the latest ones, then the way to all of them. */
+export async function getLatest(world: WorldId, lang: Locale, except?: string) {
+  const posts = await getCards(world, lang);
+  return {
+    posts: posts.filter(({ slug }) => slug !== except).slice(0, LATEST),
+    choices: getChoices(world, lang, posts, useTranslations(lang).blog.all),
+  };
+}
+
 /** Every list page of one world and one language, in the shape `getStaticPaths` expects. */
 export async function getLists(world: WorldId, lang: Locale) {
   const { blog, nav } = useTranslations(lang);
@@ -38,12 +64,9 @@ export async function getLists(world: WorldId, lang: Locale) {
   const posts = await getCards(world, lang);
   const otherPosts = await getCards(world, otherLang);
 
-  const tags = [...new Set(posts.map(({ tag }) => tag))];
-  const categories = tags
-    .map((tag) => ({ tag, count: pick(posts, tag).length }))
-    .sort((a, b) => b.count - a.count);
+  const choices = getChoices(world, lang, posts, blog.tag_all);
 
-  return [undefined, ...tags].flatMap((tag) => {
+  return choices.flatMap(({ tag }) => {
     const selection = pick(posts, tag);
     const pageCount = countPages(selection);
 
@@ -72,13 +95,7 @@ export async function getLists(world: WorldId, lang: Locale) {
             } as AltPaths,
             worldPaths: inEveryWorld((id) => listPath(id, lang, tag, page)),
           },
-          /** Every article, then each category. */
-          choices: [{ tag: undefined, count: posts.length }, ...categories].map((choice) => ({
-            label: choice.tag ?? blog.tag_all,
-            count: choice.count,
-            href: listPath(world, lang, choice.tag),
-            current: choice.tag === tag,
-          })),
+          choices: choices.map((choice) => ({ ...choice, current: choice.tag === tag })),
           posts: selection.slice(i * PER_PAGE, page * PER_PAGE),
           /** For `Folios.astro`. */
           folios: { world, lang, tag, page, pageCount },

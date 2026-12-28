@@ -10,8 +10,17 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 27.12 (T80), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2700 tests,
-9 projets**. **Ensemble bloquant : 1124 sur 1124**, sans réessai ; le contrôle des mots coupés du sport, réécrit juste après,
+**État de la suite QA au 27.12 (T81), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2760 tests,
+9 projets**, vingt de plus par moteur, deux par accueil, dans `gate/post-cards`. **Ensemble bloquant : 1144 sur 1144**, contre un
+serveur statique, en deux fois : 1130 d'un bloc, en 8,9 min, et 14 rouges d'une seule cause, au Japon, où axe ne juge pas un nombre
+d'un seul chiffre ; mesuré, admis comme sur les pages de liste, puis les 136 contrôles d'axe relancés : 136 passés.
+Les 401 contrôles touchés, dans les deux autres moteurs, sous Windows, l'un après l'autre : WebKit 401 sur 401 ; Firefox 391 passés
+et 10 sautés, voulus. Dix de Firefox avaient d'abord dépassé leur délai, la machine s'étant mise en veille au milieu ; relancés seuls,
+10 sur 10. Firefox et WebKit sous Linux : résultat dans la PR de T81.
+Mesuré à la main, sans test : la section des articles des cinq univers dans 26 tailles de fenêtre, de 320 à 1920 px, en français et en
+anglais, sur l'accueil et sous un article ; et le contraste de chacun de ses textes contre les pixels qui sont dessous, au repos, survolé
+et au clavier, dans huit tailles : tous passent AA, sauf le bord d'un titre du sport, que touche le cadre du clavier, comme avant.
+Avant, en T80 : **2700 tests**, 1124 bloquants, sur 1124, sans réessai ; le contrôle des mots coupés du sport, réécrit juste après,
 relancé seul : 2 sur 2 dans chacun des trois moteurs. Deux articles de plus, donc 260 pages au lieu de 230. Lancé en deux parts simultanées de quatre processus, sur un seul serveur : 10,9 min, plus lent que d'un bloc en T78.
 Les contrôles modifiés de `world-sport` et `blog-contract` passent aussi dans Firefox et dans WebKit, ici. Sous Linux : pas lancés à la main.
 Avant, en T78 : **2606 tests**, 1082 bloquants, sur 1082, `npm run test:gate` d'un bloc sur la version finale, en 8,5 min, sans réessai.

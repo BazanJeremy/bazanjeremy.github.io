@@ -182,8 +182,21 @@ export const articles: readonly Article[] = allArticles.filter((a) => !a.draft);
 export const articlesByLang = (lang: Locale): readonly Article[] =>
   articles.filter((a) => a.lang === lang);
 
+/**
+ * Du plus récent au plus ancien, l'ordre de toutes les listes du site. Deux articles du
+ * même jour se suivent par leur nom français, le même pour leurs deux versions : sinon
+ * la liste anglaise les mettrait dans l'ordre inverse.
+ */
+export function newestFirst(lang: Locale): readonly Article[] {
+  const name = (a: Article) => (a.lang === 'fr' ? a.slug : (a.translationSlug ?? a.slug));
+  return [...articlesByLang(lang)].sort((a, b) => b.date.localeCompare(a.date) || (name(a) < name(b) ? -1 : 1));
+}
+
 /** Articles par page de liste, écrit en dur : l'importer du site ne vérifierait rien. */
 export const PER_PAGE = 6;
+
+/** Articles sur un accueil et au bas d'un article, en dur eux aussi : dix, et six sur un téléphone. */
+export const LATEST = { wide: 10, phone: 6 } as const;
 
 /**
  * Adresse de chaque catégorie, écrite en dur : ces URLs sont publiques, et en

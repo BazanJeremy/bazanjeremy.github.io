@@ -1030,7 +1030,7 @@ input:focus-visible ~ .inside {
   display: flex;
   flex-direction: column;
   min-height: max(100svh, 700px);
-  padding-bottom: 36px;
+  padding-bottom: 12px;
   background: url("./images/alley.webp") 50%/100% 100%;
   view-timeline-name: --alley;
 }
@@ -1040,30 +1040,27 @@ input:focus-visible ~ .inside {
   padding-top: 26px;
   text-shadow: 0 1px 12px var(--ink);
 }
-.posts .head .link {
-  margin-left: auto;
-}
-/* Four lanterns a row, around the large one. The list can be as long as it    */
-/* wants: the large one follows the screen.                                    */
+/* Three lanterns on each side, and two in between, half a step lower: they are   */
+/* further away. The large one follows the screen, when it is a low one.          */
 .alley {
   flex: 1;
   display: grid;
-  grid-template: repeat(var(--rows), auto) / 17.4fr 11.8fr 31fr 11.8fr 17.4fr;
-  grid-auto-flow: dense;
-  gap: 0 1.6vw;
-  padding: 10px 2vw 0;
+  grid-template: repeat(6, 1fr) / 17.4fr 11.8fr 31fr 11.8fr 17.4fr;
+  gap: 14px 1.6vw;
+  padding: 10px 2vw 26px;
 }
 .alley li {
   display: contents;
 }
 .lantern {
   position: relative;
-  margin-bottom: 20px;
+  grid-row: calc(2 * var(--row) + 1) / span 2;
+  align-self: center;
   color: #f3ecdc;
   font-weight: 700;
-  font-size: 13.5px;
+  font-size: 14.5px;
   line-height: 1.24;
-  text-shadow: 0 0 5px var(--ink), 0 0 9px var(--ink);
+  text-shadow: 0 0 3px var(--ink), 0 0 5px var(--ink), 0 0 8px var(--ink), 0 0 12px var(--ink);
   transition: color 0.3s;
 }
 li:nth-child(4n + 1) .lantern {
@@ -1078,28 +1075,28 @@ li:nth-child(4n + 3) .lantern {
 li:nth-child(4n) .lantern {
   grid-column: 4;
 }
-/* The ones in the middle hang lower: they are further away. */
 li:nth-child(4n + 3) .lantern,
 li:nth-child(4n) .lantern {
-  margin-top: min(48px, 5svh);
+  grid-row-start: calc(2 * var(--row) + 2);
 }
+/* Its name is in front of the glow, its own and that of the next one. */
 .lantern b {
+  position: relative;
+  z-index: 1;
   display: block;
 }
-/* The cord. The first ones go up to the roof. */
+/* The cord goes up to the roof, behind the other lanterns and their names: a `z-index` */
+/* on a lantern would bring its cord to the front.                                        */
 .lantern::before,
 .view::before {
   content: "";
   position: absolute;
+  z-index: -1;
   left: 50%;
   bottom: 100%;
   width: 2px;
-  height: 20px;
-  background: var(--ink);
-}
-.view::before,
-li:nth-child(-n + 4) .lantern::before {
   height: 100vh;
+  background: var(--ink);
 }
 .paper {
   position: relative;
@@ -1144,13 +1141,13 @@ li:nth-child(-n + 4) .lantern::before {
   box-shadow: 0 0 14px #ffb04a1c;
 }
 .lantern:is(:hover, :focus-visible) {
-  z-index: 2;
   color: var(--light);
 }
 .lantern:is(:hover, :focus-visible) .paper {
   --veil: #ffffff10;
   scale: 1.07;
-  box-shadow: 0 0 60px 14px #ffc873cc;
+  /* Most of the glow goes up: its name is below. */
+  box-shadow: 0 -9px 60px 5px #ffc873cc;
 }
 .view {
   grid-column: 3;
@@ -1158,7 +1155,7 @@ li:nth-child(-n + 4) .lantern::before {
   align-self: start;
   position: sticky;
   top: max(96px, 50svh - 250px);
-  margin-top: min(56px, 6svh);
+  margin-top: 24px;
   display: flex;
   flex-direction: column;
   min-height: min(47svh, 440px);
@@ -1208,6 +1205,97 @@ li:nth-child(-n + 4) .lantern::before {
 /* The pointer wins over a link still focused by the keyboard. */
 .posts:has(.lantern:hover) li:not(:has(.lantern:hover)) .view.view {
   visibility: hidden;
+}
+
+/* The lists: strips of cloth on a bamboo rod. */
+.picks {
+  --fall: clamp(144px, 17vh, 164px);
+  position: relative;
+  padding-top: 11px;
+}
+.picks .rod {
+  top: 0;
+}
+.picks ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding-inline: var(--side);
+}
+.picks li:nth-child(3n + 2) {
+  --dye: #234a88;
+}
+.picks li:nth-child(3n) {
+  --dye: #1b3463;
+}
+.picks a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: var(--fall);
+  padding: 22px 10px 20px;
+  background:
+    url("./images/weave.webp") 0 0 / 240px,
+    url("./images/folds.webp") calc(var(--i, 0) * 25%) 0 / 500% 100%,
+    linear-gradient(90deg, #060c2077, #0000 9%, #0000 91%, #060c2077),
+    linear-gradient(var(--dye, #235a90) 45%, var(--foot, #0c1938));
+  color: #fff;
+  font: 400 clamp(22px, 1.95vw, 30px) / 1.05 var(--stencil);
+  letter-spacing: 0.02em;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 1px) 40%, calc(100% - 5px) 100%, 50% calc(100% - 5px), 4px calc(100% - 1px), 1px 40%);
+  transform: perspective(900px) rotateX(0deg);
+  transform-origin: 50% 0;
+  transition: transform 0.7s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.picks a:hover {
+  transform: perspective(900px) rotateX(-16deg);
+}
+.picks a:focus-visible {
+  outline-offset: -9px;
+}
+.picks b {
+  font-weight: 400;
+}
+/* The number is in a ring, like a crest. */
+.picks a span {
+  order: -1;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--cream);
+  border-radius: 50%;
+  font: 800 28px / 1 var(--title);
+  letter-spacing: 0;
+}
+.picks li:nth-child(2) {
+  --i: 1;
+}
+.picks li:nth-child(3) {
+  --i: 2;
+}
+.picks li:nth-child(4) {
+  --i: 3;
+}
+.picks li:nth-child(5) {
+  --i: 4;
+}
+/* At the end of the alley, the one of all the articles is red. */
+@media (min-width: 760px) and (min-height: 501px) {
+  .posts .picks {
+    --fall: clamp(112px, 13vh, 130px);
+  }
+}
+.posts .picks a {
+  height: 100%;
+}
+.picks a[aria-current],
+.posts .picks li:first-child a {
+  --dye: #a92913;
+  --foot: #8d1f0b;
 }
 /* The lanterns light up one after the other as the alley is scrolled into view. */
 @supports (animation-timeline: view()) {
@@ -1820,17 +1908,14 @@ li:nth-child(-n + 4) .lantern::before {
   .view {
     display: none;
   }
-  .posts .head .link {
-    margin: 0;
-  }
   .alley {
-    grid-template: none / repeat(auto-fill, minmax(150px, 1fr));
+    grid-template: none / repeat(5, minmax(0, 1fr));
     gap: 26px 18px;
-    padding: 12px var(--side) 0;
+    padding: 12px var(--side) 26px;
   }
   .alley li .lantern {
-    grid-column: auto;
-    margin: 0;
+    grid-area: auto;
+    align-self: start;
   }
   .alley li .lantern::before {
     height: 26px;
@@ -2091,6 +2176,63 @@ li:nth-child(-n + 4) .lantern::before {
   }
   .part .button {
     justify-content: center;
+  }
+  /* Narrow strips: their names read from top to bottom. */
+  .picks {
+    --fall: 258px;
+  }
+  .picks ul {
+    gap: 3px;
+    padding-inline: 8px;
+  }
+  .picks a {
+    align-content: start;
+    padding: 22px 0 18px;
+    font-size: 22px;
+  }
+  .picks b {
+    writing-mode: vertical-rl;
+  }
+  .picks a span {
+    width: 44px;
+    height: 44px;
+    border-width: 3px;
+    font-size: 20px;
+  }
+}
+/* On a phone, the six latest articles. On paper, all ten. */
+@media screen and (max-width: 759px) {
+  .alley {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .alley li:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media screen and (max-width: 499px) {
+  .alley {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A phone on its side: short cloths, and names that read across. */
+@media (max-height: 500px) {
+  .picks {
+    --fall: 94px;
+  }
+  .picks a {
+    align-content: center;
+    gap: 5px;
+    padding: 17px 6px 12px;
+    font-size: 19px;
+  }
+  .picks b {
+    writing-mode: horizontal-tb;
+  }
+  .picks a span {
+    width: 36px;
+    height: 36px;
+    border-width: 2.5px;
+    font-size: 17px;
   }
 }
 

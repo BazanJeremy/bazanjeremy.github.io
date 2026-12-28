@@ -20,12 +20,9 @@
   --below: clamp(76px, 7vw, 110px);
   --end: calc(var(--below) + 70px);
   --me: 64px;
-  --tip: 30px;
   /* The yellow diamond of the Swiss footpaths. */
   --blaze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 2.5 57.5 30 30 57.5 2.5 30Z' fill='%23ffd36b' stroke='%230b1620' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M30 9 51 30 30 51 9 30Z' fill='none' stroke='%230b1620' stroke-width='1.5'/%3E%3C/svg%3E");
-  /* The point of a sign: white, red, white, as on the mountain paths. */
-  --point: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H8L30 25 8 50H0V48H7.1L27.3 25 7.1 2H0Z' fill='%230b1620'/%3E%3C/svg%3E");
-  --point-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cg transform='matrix(-1 0 0 1 30 0)'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H8L30 25 8 50H0V48H7.1L27.3 25 7.1 2H0Z' fill='%230b1620'/%3E%3C/g%3E%3C/svg%3E");
+  /* The point of a tall sign. */
   --point-high: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H7.8L30 25 7.8 50H0V49.2H7.2L28.6 25 7.2 .8H0Z' fill='%230b1620'/%3E%3C/svg%3E");
   --point-back-high: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cg transform='matrix(-1 0 0 1 30 0)'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H7.8L30 25 7.8 50H0V49.2H7.2L28.6 25 7.2 .8H0Z' fill='%230b1620'/%3E%3C/g%3E%3C/svg%3E");
   /* The trail: dashes that wind, and their edge of night. */
@@ -42,27 +39,7 @@
 .reading .menu .name:hover { color: var(--sun); }
 .reading :is(.menu, .foot) [role="group"] a { min-width: 44px; min-height: 44px; }
 
-/* A sign: the yellow plate and its white, red and white point ------------- */
-.sign, .facts .tag, .folios > a {
-  --plate: var(--sun);
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin-right: var(--tip);
-  background: var(--plate);
-  /* The point is painted outside of the box, and the edge inside: the text keeps its plain background. */
-  border-image: var(--point) 0 30 0 0 / 0 var(--tip) 0 0 / 0 var(--tip) 0 0;
-  box-shadow: inset 0 2px var(--night), inset 0 -2px var(--night), inset 2px 0 var(--night);
-  color: var(--night);
-  font-family: var(--tall);
-  font-style: italic;
-  font-weight: 900;
-  line-height: 1;
-  transition: translate 0.18s, background 0.18s, color 0.18s;
-}
-/* It moves the way it points; the hand stays on it. */
-.sign::before, .facts .tag::before, .folios > a::before { content: ""; position: absolute; inset: 0 100% 0 -8px; }
-.sign:hover, .facts .tag:hover, .folios > a:hover { --plate: var(--night); translate: 7px 0; color: var(--sun); }
+/* A sign that leads backwards ------------------------------------------- */
 .reading [rel="prev"] {
   margin: 0 0 0 var(--tip);
   border-image: var(--point-back) 0 0 0 30 / 0 0 0 var(--tip) / 0 0 0 var(--tip);
@@ -290,12 +267,8 @@
   text-shadow: -0.018em 0.013em 0 var(--coral), -0.036em 0.026em 0 var(--sun);
 }
 .catalog-head p { grid-area: 2 / 1 / auto / -2; max-width: 31em; padding: 20px 20px 0 var(--pad); font-size: clamp(18px, 1.5vw, 23px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
-/* The categories: a post and its signs, set on the pass between two summits. */
-.picks { grid-area: 1 / -2 / 3 / -1; position: relative; display: grid; align-content: end; justify-items: start; gap: 7px; margin-left: -20px; }
-.pole { position: absolute; left: 14px; top: -20px; bottom: -440px; width: 13px; background: linear-gradient(90deg, #3d6476, #d5e2e2 38%, #6c909d 62%, #27485a); border-radius: 6px 6px 0 0; }
-.picks .sign { justify-content: space-between; gap: 26px; min-width: min(300px, 78%); min-height: 46px; padding: 0 10px 3px 40px; font-size: 27px; }
-.picks b { margin-right: auto; }
-.picks span { font-size: 24px; }
+/* The post is set on the pass between two summits. */
+.catalog-head .picks { grid-area: 1 / -2 / 3 / -1; align-content: end; margin-left: -20px; }
 /* Where we are: the white plate of the post. */
 .picks .sign[aria-current] { --plate: #fff; gap: 10px; padding-left: 9px; border-image: none; box-shadow: inset 0 0 0 2px var(--night); }
 .picks [aria-current]::before { position: static; flex: none; width: 23px; height: 23px; margin-top: 3px; border: 4px solid var(--night); border-radius: 50%; background: var(--coral); }
@@ -377,7 +350,7 @@
   .catalog h1 { max-width: calc(2.75em + var(--pad)); font-size: 16.4vw; }
 }
 @media (max-width: 760px) {
-  .reading { --map: 300px; --neck: 30px; --gap: 14px; --mid: 15px; --foot: 58vw; --peak: 26px; --me: 34px; --below: 56px; --sway: 4.8px; --stride: 24px 96px; --bends: 96px; --tip: 22px; }
+  .reading { --map: 300px; --neck: 30px; --gap: 14px; --mid: 15px; --foot: 58vw; --peak: 26px; --me: 34px; --below: 56px; --sway: 4.8px; --stride: 24px 96px; --bends: 96px; }
   /* The name and the languages, then the menu across the page. */
   .reading .menu { gap: 0; padding: 4px 14px 2px; }
   .reading .menu nav { order: 1; flex-basis: 100%; }
@@ -418,10 +391,7 @@
   .catalog-head { display: block; padding: 14px 0 10px; }
   .catalog h1 { max-width: none; font-size: 19.4vw; }
   .catalog-head p { padding-top: 12px; }
-  .picks { display: flex; flex-wrap: wrap; gap: 10px 5px; margin: 18px 0 0; padding: 0 8px 0 var(--pad); }
-  .pole { display: none; }
-  .picks .sign { gap: 10px; min-width: 0; min-height: 46px; padding: 0 5px 3px 12px; font-size: 22px; }
-  .picks span { font-size: 20px; }
+  .catalog-head .picks { margin: 18px 0 0; padding: 0 8px 0 var(--pad); }
   .picks .sign[aria-current] { margin-right: 14px; padding: 0 12px 3px 9px; }
   .ground { padding-bottom: 34px; }
 }
@@ -464,14 +434,14 @@
   .folios:has(> a ~ a) > [rel="next"] { margin-left: 14px; }
 }
 
-/* In high contrast, a sign, a marker and the trail keep their colours. */
+/* In high contrast, a marker and the trail keep their colours. */
 @media (forced-colors: active) {
-  .sign, .facts .tag, .folios > a, .pole, .trail, .prose h2::before, .prose ul > li::before, .prose summary::before { forced-color-adjust: none; }
+  .facts .tag, .folios > a, .trail, .prose h2::before, .prose ul > li::before, .prose summary::before { forced-color-adjust: none; }
 }
 
 /* On paper: the title, the drawing and the text. */
 @media print {
-  :is(.sky, .far, .giant, .range, .shore, .rail, .trail, .pole, .article::after, .peaks .summit) { display: none !important; }
+  :is(.sky, .far, .giant, .range, .shore, .rail, .trail, .article::after, .peaks .summit) { display: none !important; }
   .prose h2::before, .peaks a::before, .peaks a::after { content: none; }
   .article, .titles, .leaf { display: block; padding: 0; }
   .article { background: none; }

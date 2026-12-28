@@ -40,7 +40,8 @@ src/
 │   ├── guitare/blog/, japon/blog/, sport/blog/, jeu-video/blog/   # the same pages in the other worlds, also under en/
 │   ├── rayons-x/, guitare/, japon/, sport/, jeu-video/   # the article drawings, redrawn at build time for each world
 │   └── wrapia-2026-[lang].txt.ts   # /wrapia-2026-{fr,en}.txt, extracted from the article
-├── lists.ts        # splits the articles into pages, six at a time, overall and per category
+├── lists.ts        # splits the articles into pages, six at a time, overall and per category; picks the ten latest
+                    #   for the home pages, with a link to each list
 ├── page-numbers.ts # which page numbers to show (1 2 … 10 … 19 20)
 ├── posts.ts        # article list per language, with the automatic date and the drawing
 └── worlds/         # the five worlds: xray/, guitar/, japan/, sport/, game/ (components, stylesheets, images),

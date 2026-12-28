@@ -1,8 +1,8 @@
 ---
-/** Every article is a page of the grimoire: the one pointed at is open. */
+/** The latest articles are pages of the grimoire: the one pointed at is open. */
 import { useTranslations, type Locale } from '../../i18n/utils';
-import { blogPath } from '../addresses';
-import { getCards } from '../content';
+import { getLatest } from '../../lists';
+import Picks from './Picks.astro';
 
 interface Props {
   lang: Locale;
@@ -12,14 +12,11 @@ interface Props {
 
 const { lang, except } = Astro.props;
 const t = useTranslations(lang);
-const posts = (await getCards('game', lang)).filter(({ slug }) => slug !== except);
+const { posts, choices } = await getLatest('game', lang, except);
 ---
 
 <section id={t.blog.id} class="posts">
-  <div class="posts-head">
-    <h2>{t.game.posts.heading}</h2>
-    <a class="choice" href={blogPath('game', lang)}>{t.blog.all}</a>
-  </div>
+  <h2>{t.game.posts.heading}</h2>
   <ul>
     {
       posts.map(({ href, title, day, tag, excerpt, drawing }) => (
@@ -45,4 +42,5 @@ const posts = (await getCards('game', lang)).filter(({ slug }) => slug !== excep
       ))
     }
   </ul>
+  <Picks lang={lang} choices={choices} />
 </section>

@@ -122,7 +122,9 @@ const TOLERATED_INCOMPLETE: Readonly<Record<World, Tolerated>> = {
     '.menu': ['bgImage'], // fond nuit, sous l'échantillon qui dépasse
     '.opening': ['bgOverlap', 'pseudoContent', 'shortTextContent'], // le texte sur l'eau, les lettres de la toile
     '.tools': ['bgGradient', 'pseudoContent'], // les noms sur l'indigo, l'outil sur la lumière
-    '.posts': ['bgImage', 'bgGradient', 'pseudoContent'], // la ruelle de nuit, et la grande lanterne
+    // La ruelle de nuit, la grande lanterne, et les nombres des tentures, trop courts pour axe :
+    // 3,7 pour 1 au pire, mesuré le 27.12, en grands caractères, où il en faut 3.
+    '.posts': ['bgImage', 'bgGradient', 'pseudoContent', 'shortTextContent'],
     '.journey': ['bgGradient', 'pseudoContent'], // le ciel du soir, le tissu du panneau
     '.contact': ['bgGradient', 'pseudoContent'], // le bois, la carte
   },

@@ -14,7 +14,7 @@
 import { test, expect, type Locator } from '@playwright/test';
 import { homesOf, opacityOf } from '../fixtures/home.ts';
 import { dict, repos } from '../fixtures/i18n.ts';
-import { articlesByLang } from '../fixtures/pages.ts';
+import { LATEST, newestFirst } from '../fixtures/pages.ts';
 import { gotoStyled } from '../fixtures/styled-page.ts';
 
 const INPUTS = ['souris', 'clavier'] as const;
@@ -76,11 +76,10 @@ test.describe('Japon', () => {
       });
 
       test(`${path} — chaque lanterne se lit en grand, au milieu de la ruelle (${input})`, async ({ page }) => {
-        test.slow(); // une lanterne par article : la durée monte avec eux
         await gotoStyled(page, path);
         const lanterns = page.locator('.lantern');
         const large = page.locator('.view').filter({ visible: true });
-        const posts = articlesByLang(lang);
+        const posts = newestFirst(lang).slice(0, LATEST.wide);
         await expect(lanterns).toHaveCount(posts.length);
         for (let i = 0; i < posts.length; i++) {
           const lantern = lanterns.nth(i);

@@ -1,0 +1,22 @@
+---
+/** The way to each list: a menu, with the number of articles of each line. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import type { Choice } from '../../lists';
+
+interface Props {
+  lang: Locale;
+  choices: Choice[];
+}
+
+const { lang, choices } = Astro.props;
+---
+
+<nav class="picks window" aria-label={useTranslations(lang).blog.tag_choice}>
+  {
+    choices.map(({ label, count, href, current }) => (
+      <a class="choice" href={href} aria-current={current ? 'true' : undefined}>
+        {label} {count}
+      </a>
+    ))
+  }
+</nav>

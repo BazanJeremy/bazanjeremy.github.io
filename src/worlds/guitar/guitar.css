@@ -924,41 +924,25 @@ main > * {
   bottom: 44px;
   rotate: -41deg;
 }
-.sheet-head {
-  /* Over the tape that holds the sheet: it would cover the button. */
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 24px;
-  margin-bottom: clamp(6px, 1.4vh, 14px);
-}
 .sheet h2 {
+  margin-bottom: clamp(6px, 1.4vh, 14px);
   font-size: clamp(40px, 4.4vw, 64px);
-}
-.sheet .button {
-  background: #1c0a05;
-  color: #fff4de;
-  box-shadow: none;
-}
-.sheet .button:hover {
-  background: #9e1f05;
 }
 .sheet li > a {
   position: relative;
   display: grid;
-  grid-template-columns: 1.5em 82px minmax(0, 1fr);
+  grid-template-columns: 1.4em 118px minmax(0, 1fr);
   gap: 0 12px;
   align-items: center;
-  min-height: clamp(35px, 4.9vh, 48px);
-  font: 400 clamp(18px, 1.9vw, 34px)/1 var(--title);
+  min-height: clamp(44px, 6.6vh, 64px);
+  font: 400 clamp(21px, 2.02vw, 36px)/1 var(--title);
   letter-spacing: 0.004em;
   text-transform: uppercase;
   transition: color 0.2s;
 }
 .sheet li > a b {
+  /* Room for the lines of a long title. */
+  padding-block: 4px;
   font-weight: 400;
 }
 .rank {
@@ -966,8 +950,8 @@ main > * {
   text-align: right;
 }
 .sheet li > a img {
-  width: 82px;
-  height: 30px;
+  width: 118px;
+  height: clamp(36px, 5.4vh, 43px);
   object-fit: cover;
   border-radius: 2px;
   background: #43110a;
@@ -1062,6 +1046,52 @@ main > * {
 /* The pointer wins over a link still focused by the keyboard. */
 .posts:has(li > a:hover) li:not(:has( > a:hover)) .view.view {
   visibility: hidden;
+}
+
+/* A pick for each list. */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.picks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 6px 26px 9px;
+  background: linear-gradient(160deg, #6b1608, #3b0c05);
+  color: #fff1d6;
+  font-size: 19px;
+  border-radius: 26px 26px 30px 30px / 20px 20px 40px 40px;
+  box-shadow: 0 6px 12px #3a0f0488, inset 0 2px 0 #ff9a5a66;
+  transition: translate 0.18s;
+}
+.picks a:hover {
+  translate: 0 -4px;
+  background: #9e1f05;
+}
+.picks span {
+  font-weight: 800;
+  opacity: 0.86;
+}
+/* On the set list, the one of all the articles is golden. */
+.sheet .picks {
+  /* Over the tape that holds the sheet: it would cover the last one. */
+  position: relative;
+  z-index: 1;
+  gap: 9px;
+  margin-top: 22px;
+}
+.sheet .picks a {
+  min-height: 48px;
+  padding: 5px 17px 8px;
+  font-size: 18px;
+}
+.picks [aria-current],
+.sheet .picks a:first-child {
+  background: linear-gradient(160deg, #ffe08c, #f5a01d);
+  color: var(--ebony);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1443,6 +1473,7 @@ main > * {
   }
   .posts {
     display: block;
+    min-height: 0;
     padding: 0 24px 0 0;
   }
   .view {
@@ -1584,6 +1615,18 @@ main > * {
     padding: 9px 0;
     font-size: 22px;
   }
+  .sheet li > a b {
+    padding-block: 0;
+  }
+  .sheet li > a img {
+    width: 82px;
+    height: 30px;
+  }
+  .picks a {
+    min-height: 46px;
+    padding-inline: 18px;
+    font-size: 17px;
+  }
   .track {
     height: 150px;
   }
@@ -1643,6 +1686,12 @@ main > * {
   }
   .contact:has(#strum:checked) .strum {
     translate: -50% calc(-72% - 286px);
+  }
+}
+/* On a phone, the six latest articles. On paper, all ten. */
+@media screen and (max-width: 760px) {
+  .sheet li:nth-child(n + 7) {
+    display: none;
   }
 }
 /* A short phone: the job and the gesture still show without a scroll. */

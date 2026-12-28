@@ -80,6 +80,10 @@
   /* The drawings are made for a screen of 1440 by 900. */
   --v: calc(100vw / 1440);
   --side: calc(40 * var(--v));
+  /* The point of a sign: white, red, white, as on the mountain paths. */
+  --tip: 30px;
+  --point: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H8L30 25 8 50H0V48H7.1L27.3 25 7.1 2H0Z' fill='%230b1620'/%3E%3C/svg%3E");
+  --point-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='50' viewBox='0 0 30 50' preserveAspectRatio='none'%3E%3Cg transform='matrix(-1 0 0 1 30 0)'%3E%3Cpath d='M0 0H7.6L29 25 7.6 50H0Z' fill='%23fff'/%3E%3Cpath d='M7.6 0 17 11V39L7.6 50Z' fill='%23e8502f'/%3E%3Cpath d='M0 0H8L30 25 8 50H0V48H7.1L27.3 25 7.1 2H0Z' fill='%230b1620'/%3E%3C/g%3E%3C/svg%3E");
   --menu: 64px;
   --footer: 44px;
   /* For the switch. */
@@ -744,49 +748,42 @@ main svg {
 .posts {
   /* The sky and the summits get lower with the screen. */
   --w: min(100vw / 1440, 100svh / 850);
+  /* The width of the signs, on the right of the sky. */
+  --signs: 292px;
   min-height: min(100svh, 72vw);
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  /* From top to bottom: the title, the sky, the summits, their names. */
+  grid-template: auto 1fr / repeat(10, 1fr);
   background: linear-gradient(var(--mist), #dfe6e1 45%, var(--chalk) 72%);
 }
-.posts .head .link {
-  min-height: 44px;
-  margin-left: auto;
-  font-size: 24px;
+.posts .head {
+  grid-area: 1 / 1 / auto / -1;
 }
-/* From top to bottom: the sky, the summits, their names. */
-.ridge {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(var(--across), 1fr);
-  grid-template-rows: 1fr;
-}
+.ridge,
 .ridge li {
   display: contents;
 }
 /* The glow of the horizon, and the ground. */
 .ridge::before {
   content: "";
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 3 / 1 / auto / -1;
   background: linear-gradient(#ffc79f00 34%, #ffc79f 73%, #0f212d 96%);
 }
 .ridge::after {
   content: "";
-  grid-area: 3 / 1 / span 9 / -1;
+  grid-area: 4 / 1 / auto / -1;
   z-index: 30;
   background: var(--night);
 }
 .ridge a {
   position: relative;
   z-index: 31;
-  grid-area: calc(3 + 2 * var(--line)) / calc(var(--column) + 1);
+  grid-area: 4 / calc(var(--i) + 1);
   display: flex;
   flex-direction: column;
   padding: 6px calc(5 * var(--v)) 0 calc(7 * var(--v));
   color: var(--chalk);
-  /* The longest word of a title is 4.5 times as wide as its letters are high: from seventeen
-     summits on, they get smaller, and it stays on one line. */
-  font: 600 clamp(12.5px, (100vw / var(--across) - 12 * var(--v)) / 4.7, max(14.5px, 16.5 * var(--v))) / 1.1 var(--tall);
+  font: 600 max(17px, 19 * var(--v)) / 1.1 var(--tall);
   overflow-wrap: anywhere;
 }
 /* The summit leads to the article too. */
@@ -832,8 +829,9 @@ main svg {
 }
 
 .summit {
-  grid-area: calc(2 + 2 * var(--line)) / calc(var(--column) + 1);
-  z-index: var(--rank);
+  grid-area: 3 / calc(var(--i) + 1);
+  /* In front of the post of the signs. */
+  z-index: calc(var(--rank) + 1);
   width: 100%;
   height: calc(330 * var(--w));
   margin-bottom: calc(-34 * var(--w));
@@ -869,10 +867,10 @@ main svg {
 
 /* All the articles share one place in the sky: it is as high as the longest one. */
 .view {
-  grid-area: 1 / 1 / auto / -1;
+  grid-area: 2 / 1 / auto / -1;
   align-self: start;
   display: grid;
-  grid-template-columns: calc(640 * var(--w)) 1fr;
+  grid-template-columns: calc(560 * var(--w)) minmax(0, 1fr) var(--signs);
   align-items: center;
   gap: calc(44 * var(--v));
   padding: calc(6 * var(--w)) var(--side) 0;
@@ -923,7 +921,7 @@ main svg {
 
 /* Someone runs along the ridge, as fast as the page goes by. */
 .runner svg {
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 3 / 1 / auto / -1;
   z-index: 29;
   width: 100%;
   height: calc(330 * var(--w));
@@ -958,6 +956,85 @@ main svg {
   from {
     offset-distance: 0%;
   }
+}
+
+/* The lists: a post and its signs, yellow with a white, red and white point. */
+.picks {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+.pole {
+  position: absolute;
+  left: 14px;
+  top: -20px;
+  bottom: -440px;
+  width: 13px;
+  background: linear-gradient(90deg, #3d6476, #d5e2e2 38%, #6c909d 62%, #27485a);
+  border-radius: 6px 6px 0 0;
+}
+.sign,
+.facts .tag,
+.folios > a {
+  --plate: var(--sun);
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-right: var(--tip);
+  background: var(--plate);
+  /* The point is painted outside of the box, and the edge inside: the text keeps its plain background. */
+  border-image: var(--point) 0 30 0 0 / 0 var(--tip) 0 0 / 0 var(--tip) 0 0;
+  box-shadow: inset 0 2px var(--night), inset 0 -2px var(--night), inset 2px 0 var(--night);
+  color: var(--night);
+  font-family: var(--tall);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  transition: translate 0.18s, background 0.18s, color 0.18s;
+}
+/* It moves the way it points; the hand stays on it. */
+.sign::before,
+.facts .tag::before,
+.folios > a::before {
+  content: "";
+  position: absolute;
+  inset: 0 100% 0 -8px;
+}
+.sign:hover,
+.facts .tag:hover,
+.folios > a:hover {
+  --plate: var(--night);
+  translate: 7px 0;
+  color: var(--sun);
+}
+.picks .sign {
+  justify-content: space-between;
+  gap: 26px;
+  min-width: min(300px, 78%);
+  min-height: 46px;
+  padding: 0 10px 3px 40px;
+  font-size: 27px;
+}
+.picks b {
+  margin-right: auto;
+}
+.picks span {
+  font-size: 24px;
+}
+/* Beside the ridge, they are in the sky, and the foot of the post is behind the summits. */
+.posts .picks {
+  grid-area: 1 / 1 / 3 / -1;
+  justify-self: end;
+  align-content: start;
+  width: var(--signs);
+  margin: calc(62 * var(--w)) calc(var(--side) - 8px) 0 0;
+}
+.posts .pole {
+  bottom: calc(-290 * var(--w));
+}
+.posts .sign {
+  min-width: calc(100% - var(--tip));
 }
 
 /* The slices of a summit, from the back to the front: in the shade, then in the sun. */
@@ -1476,16 +1553,19 @@ body:has(label:hover) .point input.visually-hidden:not(:focus-visible) {
 /* -------------------------------------------------------------------------- */
 @media (max-width: 1199px) {
   .posts {
+    display: block;
     min-height: 0;
     background: linear-gradient(var(--mist), var(--chalk) 24vw);
   }
   .ridge {
+    --count: 10;
     position: relative;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    grid-template-rows: none;
+    display: grid;
+    /* Two columns at most. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, 34%)), 1fr));
     gap: 0 28px;
-    padding: 26vw var(--side) 24px;
-    background: linear-gradient(#ffc79f00 8vw, #ffc79f 17vw, #0f212d 23vw, var(--night) 25vw);
+    padding: calc(374 * var(--w)) var(--side) 24px;
+    background: linear-gradient(#ffc79f00 calc(115 * var(--w)), #ffc79f calc(245 * var(--w)), #0f212d calc(331 * var(--w)), var(--night) calc(360 * var(--w)));
   }
   .ridge::before,
   .ridge::after,
@@ -1537,8 +1617,60 @@ body:has(label:hover) .point input.visually-hidden:not(:focus-visible) {
     margin: 0;
     border: 0;
   }
+  /* The signs are on the ground, in a row, without their post. */
+  .posts .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 5px;
+    width: auto;
+    margin: 0;
+    padding: 4px var(--side) 26px;
+    background: var(--night);
+  }
+  .posts .pole {
+    display: none;
+  }
+  .posts .sign {
+    gap: 14px;
+    min-width: 0;
+    padding-left: 14px;
+  }
 }
 
+/* On a phone, on any page, the signs follow one another. */
+@media (max-width: 760px) {
+  :root {
+    --tip: 22px;
+  }
+}
+@media (max-width: 599px) {
+  .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 5px;
+  }
+  .pole {
+    display: none;
+  }
+  .picks .sign {
+    gap: 10px;
+    min-width: 0;
+    padding: 0 5px 3px 12px;
+    font-size: 22px;
+  }
+  .picks span {
+    font-size: 20px;
+  }
+}
+/* On a phone, the six latest articles. On paper, all ten. */
+@media screen and (max-width: 760px) {
+  .ridge {
+    --count: 6;
+  }
+  .ridge li:nth-child(n + 7) {
+    display: none;
+  }
+}
 /* -------------------------------------------------------------------------- */
 /* Small screens                                                              */
 /* -------------------------------------------------------------------------- */
@@ -1769,7 +1901,9 @@ body:has(label:hover) .point input.visually-hidden:not(:focus-visible) {
   /* A drawing keeps its colours, and the ground it was made for. */
   .opening .scenery,
   .map,
-  .ridge img {
+  .ridge img,
+  .sign,
+  .pole {
     forced-color-adjust: none;
   }
   .map,

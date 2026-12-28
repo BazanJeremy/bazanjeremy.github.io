@@ -135,3 +135,9 @@ body:has(label:hover) input.visually-hidden:not(:focus-visible) {
     transition: none !important;
   }
 }
+/* On paper, the way to another list leads nowhere. */
+@media print {
+  .picks {
+    display: none !important;
+  }
+}

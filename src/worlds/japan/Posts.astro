@@ -1,8 +1,8 @@
 ---
-/** The articles: an alley at night. One article, one lantern: point at one to see it from close up. */
+/** The latest articles: an alley at night. One article, one lantern: point at one to see it from close up. */
 import { useTranslations, type Locale } from '../../i18n/utils';
-import { blogPath } from '../addresses';
-import { getCards } from '../content';
+import { getLatest } from '../../lists';
+import Picks from './Picks.astro';
 
 interface Props {
   lang: Locale;
@@ -12,7 +12,7 @@ interface Props {
 
 const { lang, except } = Astro.props;
 const t = useTranslations(lang);
-const posts = (await getCards('japan', lang)).filter(({ slug }) => slug !== except);
+const { posts, choices } = await getLatest('japan', lang, except);
 const copy = t.japan.posts;
 ---
 
@@ -20,13 +20,12 @@ const copy = t.japan.posts;
   <div class="head">
     <h2>{copy.heading}</h2>
     <p>{copy.lead} <span class="if-mouse">{copy.hover}</span></p>
-    <a class="link" href={blogPath('japan', lang)}>{t.blog.all}</a>
   </div>
-  <ol class="alley" style={`--rows:${Math.ceil(posts.length / 4)}`}>
+  <ol class="alley">
     {
       posts.map(({ href, title, day, tag, excerpt, drawing }, i) => (
         <li>
-          <a class="lantern" href={href} style={`--n:${i}`}>
+          <a class="lantern" href={href} style={`--n:${i};--row:${Math.floor(i / 4)}`}>
             <span class="paper">
               <img src={`/japon/${drawing}.svg`} alt="" width="720" height="264" loading="lazy" />
             </span>
@@ -47,4 +46,5 @@ const copy = t.japan.posts;
       ))
     }
   </ol>
+  <Picks lang={lang} choices={choices} />
 </section>

@@ -995,13 +995,7 @@ main > * {
 .posts :is(ul, li) {
   display: contents;
 }
-.posts-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
 .posts h2 {
-  margin-bottom: 12px;
   font-size: 48px;
   line-height: 56px;
   white-space: nowrap;
@@ -1113,6 +1107,32 @@ main > * {
 /* The pointer wins over a link still focused by the keyboard. */
 .posts:has(li > a:hover) li:not(:has( > a:hover)) .view {
   visibility: hidden !important;
+}
+
+/* The lists: a menu under the book, already on its first line. */
+.posts .picks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 26px;
+  margin-top: 6px;
+  padding: 6px 26px;
+}
+.posts .choice {
+  padding-left: 30px;
+  font-size: 27px;
+}
+.picks [aria-current],
+.posts .choice:first-child {
+  color: var(--flame);
+}
+.picks [aria-current]::before,
+.posts .choice:first-child::before {
+  opacity: 1;
+}
+.picks:has(a:hover, a:focus-visible) :is([aria-current], .posts :first-child):not(:hover, :focus-visible)::before {
+  opacity: 0;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1551,16 +1571,29 @@ main > * {
   .commands {
     margin: 0 28px 32px;
   }
+  /* The page first, then the links: two rows of five. */
   .posts {
-    grid-template-columns: repeat(auto-fill, 240px);
+    grid-template-columns: repeat(auto-fill, 160px);
+    gap: 18px;
+    padding-inline: max(14px, 50% - 450px);
   }
-  .posts-head,
+  .posts li > a {
+    --px: 2px;
+  }
+  .posts h2,
   .view {
     grid-area: auto;
     grid-column: 1/-1;
   }
   .view {
     grid-row: 2;
+  }
+  .view img {
+    height: auto;
+  }
+  .posts .picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   }
   .journey {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1846,10 +1879,6 @@ main > * {
     margin: 0 6px;
     padding: 18px;
   }
-  .view img {
-    max-width: 100%;
-    height: auto;
-  }
   .view-title {
     font-size: 35px;
     line-height: 31px;
@@ -1917,6 +1946,13 @@ main > * {
   }
   .posts li > a > i {
     width: 132px;
+  }
+}
+
+/* On a phone, the six latest articles. On paper, all ten. */
+@media screen and (max-width: 760px) {
+  .posts li:nth-child(n + 7) {
+    display: none;
   }
 }
 

@@ -1,0 +1,27 @@
+---
+/** The way to each list: a strip of cloth on a bamboo rod, with its number of articles in a ring. */
+import { useTranslations, type Locale } from '../../i18n/utils';
+import type { Choice } from '../../lists';
+
+interface Props {
+  lang: Locale;
+  choices: Choice[];
+}
+
+const { lang, choices } = Astro.props;
+---
+
+<nav class="picks" aria-label={useTranslations(lang).blog.tag_choice}>
+  <span class="rod" aria-hidden="true"></span>
+  <ul>
+    {
+      choices.map(({ label, count, href, current }) => (
+        <li>
+          <a href={href} aria-current={current ? 'true' : undefined}>
+            <b>{label}</b> <span>{count}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
