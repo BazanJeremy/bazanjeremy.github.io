@@ -19,7 +19,7 @@ I have never used one. I got there by keeping up with the field, reading how res
 
 ## What a JEPA does
 
-JEPA stands for *Joint Embedding Predictive Architecture*. Yann LeCun put the idea forward in 2022. A language model predicts the next word. A JEPA predicts a numerical summary of what is hidden from it: the rest of a video, for instance.
+JEPA stands for *Joint Embedding Predictive Architecture*. Yann LeCun put the idea forward in 2022. A language model predicts the next word. A JEPA predicts a numerical summary of what is hidden from it: the rest of a video, for instance. I compared the two [in a separate article](/en/blog/jepa-or-llm).
 
 That summary can leave out unpredictable details. To expect a ball to come back down, the model does not have to guess every leaf on the tree behind it. The approach therefore appeals to people who work with cameras, sensors or robots. AMI Labs, the company Yann LeCun co-founded after leaving Meta, is aiming at industry, robotics and healthcare.
 
