@@ -10,7 +10,17 @@ Texte déplacé tel quel de `CLAUDE.md` le 25.12.2026 (T70) : « ce fichier » y
 
 ## Dernier état mesuré
 
-**État de la suite QA au 28.12 (T82), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2763 tests,
+**État de la suite QA au 29.12 (T83), sous Astro 7.5.1, sharp 0.35.5 et Playwright 1.64.0** : **2793 tests,
+9 projets**, trente de plus avec un article, donc 270 pages. **Ensemble bloquant : 1159 sur 1159**, contre un serveur statique, en trois
+parts de deux processus : 9,1 min. Au premier passage, un rouge dans `a11y/axe`, au Japon, page 2 de la liste, sur un motif nouveau.
+L'article y décale les cartes d'un rang, et la première porte maintenant neuf lignes d'extrait. Axe s'arrête d'ordinaire au fil de la
+lampe (`pseudoContent`), tant que ce fil couvre plus du quart de la surface du texte ; ici 13 964 px² pour un quart de 16 602 : il continue et
+bute sur le bas du fond de nuit, derrière la lampe (`elmPartiallyObscuring`). Vérifié : extrait ramené à sept lignes, ou fond retiré, le
+motif disparaît. La page n'a pas de défaut : 10,2 pour 1 au pire, à trois tailles et dans les deux langues, et aucun pixel ne change
+sous le texte si la nuit devient magenta. Motif admis, puis les 138 contrôles d'axe relancés : 138 passés. **Un article publié peut donc
+rougir un contrôle d'axe sans défaut de page** : mesurer, puis admettre. Firefox et WebKit : pas lancés, rien du code ni des styles du
+site ne change.
+Avant, en T82 : **2763 tests,
 9 projets**, un de plus par moteur, dans `gate/blog-reading`. **Ensemble bloquant : 1145 sur 1145**, contre un serveur statique,
 en quatre parts de deux processus : 12,7 min, processeur à 100 % et presque plus de mémoire. Ne pas dépasser six processus en tout.
 `gate/blog-reading` dans WebKit puis Firefox, ici : 31 sur 31 chacun. Sous Linux : résultat dans la PR de T82.

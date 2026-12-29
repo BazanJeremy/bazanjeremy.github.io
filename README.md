@@ -118,7 +118,8 @@ Draw it at 1200×440 in the nine colors listed in `src/worlds/drawings.ts`, whic
 replaces with its own, and with no text inside: the same file
 serves both languages, and the vocabulary check cannot read an image. It does read the
 alternative text, which is published copy, and must name no color, since each world has its
-own. The cards of the article show the same drawing: the site finds it in the article, so
+own. In the X-ray world the title covers the bottom of the drawing: keep what matters above
+y = 300. The cards of the article show the same drawing: the site finds it in the article, so
 there is nothing else to declare. An article without a drawing gets a plain suitcase.
 
 Then run `npm run build && node scripts/og-image.mjs`: it draws the image shown when the
