@@ -81,8 +81,8 @@ dans `src/i18n/fr.json`. Exception, sous les clés `worlds`, `xray`, `guitar`, `
 
 Historique des tâches : `docs/JOURNAL.md`, à consulter par ligne ciblée, jamais en entier.
 
-**Suite de tests, mesurée le 28.12 (T82)** : 2763 tests dans 9 projets ;
-**ensemble bloquant : 1145 sur 1145**, celui que la CI applique. Les sautés sont voulus
+**Suite de tests, mesurée le 29.12 (T83)** : 2793 tests dans 9 projets ;
+**ensemble bloquant : 1159 sur 1159**, celui que la CI applique. Les sautés sont voulus
 (liste en lien). Le compte change avec chaque article : ce n'est pas un signal.
 Ne pas écrire « suite verte » sans l'avoir relancée. [Détail](docs/etat-qa.md#dernier-état-mesuré)
 

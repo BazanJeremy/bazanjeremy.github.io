@@ -160,7 +160,9 @@ const ON_THE_BLOG: Readonly<Record<World, Tolerated>> = {
   japan: {
     ...TOLERATED_INCOMPLETE.japan,
     '.article': ['bgGradient', 'pseudoContent', 'elmPartiallyObscured'], // la nuit, le papier, un tableau qui défile
-    '.catalog': ['bgGradient', 'pseudoContent', 'shortTextContent'], // les lampes, les nombres
+    // Les lampes, les nombres. Derrière un extrait de neuf lignes, la nuit s'arrête en chemin : la lampe
+    // est opaque, rien n'en passe. 10,2 pour 1 au pire, mesuré le 29.12, à trois tailles.
+    '.catalog': ['bgGradient', 'pseudoContent', 'shortTextContent', 'elmPartiallyObscuring'],
   },
   sport: {
     ...TOLERATED_INCOMPLETE.sport,

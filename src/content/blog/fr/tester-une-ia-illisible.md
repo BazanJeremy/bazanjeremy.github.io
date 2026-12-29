@@ -19,7 +19,7 @@ Je n'en ai jamais utilisé. J'y suis arrivé par ma veille, en lisant comment le
 
 ## Ce que fait une JEPA
 
-JEPA signifie *Joint Embedding Predictive Architecture*. Yann LeCun en a proposé l'idée en 2022. Un modèle de langage prédit le mot suivant. Une JEPA prédit un résumé, en nombres, de ce qu'on lui cache : la suite d'une vidéo, par exemple.
+JEPA signifie *Joint Embedding Predictive Architecture*. Yann LeCun en a proposé l'idée en 2022. Un modèle de langage prédit le mot suivant. Une JEPA prédit un résumé, en nombres, de ce qu'on lui cache : la suite d'une vidéo, par exemple. J'ai comparé les deux [dans un article à part](/blog/jepa-ou-llm).
 
 Ce résumé peut laisser de côté les détails imprévisibles. Pour prévoir qu'une balle va retomber, le modèle n'a pas à deviner chaque feuille de l'arbre derrière elle. L'approche intéresse donc ceux qui travaillent avec des caméras, des capteurs ou des robots. AMI Labs, la société que Yann LeCun a cofondée après son départ de Meta, vise l'industrie, la robotique et la santé.
 

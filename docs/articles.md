@@ -123,7 +123,7 @@ ou `public/og-image-en.png` (EN), que `Head.astro` choisit selon `lang`.
 ⚠️ **Titre ou dessin changé → `npm run build && node scripts/og-image.mjs`**, sinon
 `invariants/og-copy` bloque la PR. Le build d'abord, parce que le dessin est pris dans
 `dist/rayons-x/`. Chaque PNG porte l'empreinte de son texte, de son dessin et de la mise en page :
-toucher à `og-image.html` les périme donc toutes les 36.
+toucher à `og-image.html` les périme donc toutes.
 
 Trois fichiers, dans `scripts/` : `og-cards.mjs` dit ce que montre chaque image et calcule son
 empreinte, `og-image.html` est la mise en page, `og-image.mjs` l'ouvre dans le Chromium de Playwright et
